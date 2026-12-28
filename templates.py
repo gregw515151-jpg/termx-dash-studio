@@ -278,9 +278,73 @@ THEMES = {
         "bg_style": "m_stripe_obsidian",
         "card_style": "motorsport_bevel",
     },
+    "rd_ice_cockpit": {
+        "id": "rd_ice_cockpit",
+        "name": "RealDash Ice-Blue OEM Virtual Cockpit",
+        "bg": "#020408",
+        "card": "#050A14",
+        "border": "#1E3A5F",
+        "accent": "#38BDF8",
+        "secondary": "#0EA5E9",
+        "text": "#F8FAFC",
+        "muted": "#7DD3FC",
+        "needle": "#EF4444",
+        "bezel": "#38BDF8",
+        "bg_style": "rd_ice_horizon",
+        "card_style": "realdash_floating",
+    },
+    "rd_crimson_shroud": {
+        "id": "rd_crimson_shroud",
+        "name": "RealDash Crimson Chrome Shroud OLED",
+        "bg": "#030203",
+        "card": "#0C0608",
+        "border": "#450A0A",
+        "accent": "#EF4444",
+        "secondary": "#F87171",
+        "text": "#FFFFFF",
+        "muted": "#9CA3AF",
+        "needle": "#EF4444",
+        "bezel": "#CBD5E1",
+        "bg_style": "rd_crimson_eclipse",
+        "card_style": "realdash_floating",
+    },
+    "rd_gold_minimal": {
+        "id": "rd_gold_minimal",
+        "name": "RealDash Luxury Champagne Gold Halo",
+        "bg": "#020203",
+        "card": "#0A0805",
+        "border": "#453314",
+        "accent": "#F59E0B",
+        "secondary": "#FDE68A",
+        "text": "#FFFBEB",
+        "muted": "#A8A29E",
+        "needle": "#F59E0B",
+        "bezel": "#D97706",
+        "bg_style": "rd_champagne_aura",
+        "card_style": "realdash_floating",
+    },
+    "rd_cyan_mist": {
+        "id": "rd_cyan_mist",
+        "name": "RealDash AMG / BMW Aqua Mist Glass",
+        "bg": "#020508",
+        "card": "#051018",
+        "border": "#155E75",
+        "accent": "#22D3EE",
+        "secondary": "#38BDF8",
+        "text": "#F0FDFA",
+        "muted": "#67E8F9",
+        "needle": "#EF4444",
+        "bezel": "#22D3EE",
+        "bg_style": "rd_cyber_teal_mist",
+        "card_style": "realdash_floating",
+    },
 }
 
 BG_STYLES = [
+    {"id": "rd_ice_horizon",          "name": "RealDash Ice-Blue Horizon Bloom (OLED Glass)"},
+    {"id": "rd_crimson_eclipse",      "name": "RealDash Crimson Velvet Eclipse (OLED Stealth)"},
+    {"id": "rd_champagne_aura",       "name": "RealDash Luxury Champagne Gold Halo (OLED)"},
+    {"id": "rd_cyber_teal_mist",      "name": "RealDash Aqua-Cyan Mist Cockpit (OLED)"},
     {"id": "carbon_weave",            "name": "3K Forged Carbon Fiber"},
     {"id": "engine_turned_machined",  "name": "Engine-Turned Jewelled Aluminum (Bugatti / Trans Am)"},
     {"id": "alcantara_red_stitch",    "name": "Alcantara Suede & Red Double-Stitch (Porsche / Ferrari)"},
@@ -304,10 +368,11 @@ BG_STYLES = [
 ]
 
 CARD_STYLES = [
-    {"id": "motorsport_bevel", "name": "Motorsport Chamfered Bevel"},
-    {"id": "chrome_bezel",     "name": "Classic Chrome / Billet Bezel"},
-    {"id": "glass_glow",       "name": "Smoked Glass + Neon Glow"},
-    {"id": "minimal_flat",     "name": "Stealth Minimal Matte"},
+    {"id": "realdash_floating", "name": "RealDash Borderless Glass (No Clunky Boxes)"},
+    {"id": "motorsport_bevel",  "name": "Motorsport Chamfered Bevel"},
+    {"id": "chrome_bezel",      "name": "Classic Chrome / Billet Bezel"},
+    {"id": "glass_glow",        "name": "Smoked Glass + Neon Glow"},
+    {"id": "minimal_flat",      "name": "Stealth Minimal Matte"},
 ]
 
 
@@ -561,6 +626,135 @@ TEMPLATES = {
                     {"id": "tt_fpsi", "type": "digital",    "channel": "fuel_psi",  "label": "FUEL PSI",          "x": 600, "y": 358, "w": 184, "h": 76,  "color": "#EF4444"},
                 ],
             },
+        ],
+    },
+    "rd_ice_virtual_cockpit": {
+        "id": "rd_ice_virtual_cockpit",
+        "name": 'RealDash Ice-Blue OEM Virtual Cockpit (Mercedes / Audi Glass)',
+        "description": "Ultra-clean OEM glass cockpit on pure OLED black with electric ice-blue horizon bloom! Twin glowing edge-lit Speedo & Tach dials with integrated bottom Fuel & Temp sub-arcs, hollow red laser needles, and borderless floating MPH / Gear ladder!",
+        "board_id": "waveshare_s3_5",
+        "width": 800,
+        "height": 480,
+        "shift_light": default_shift_light(),
+        "alerts": default_alerts(),
+        "settings": make_settings("rd_ice_cockpit"),
+        "pages": [
+            {
+                "id": "rd_ice_main",
+                "name": "OEM ICE COCKPIT",
+                "widgets": [
+                    {"id": "ri_tl",   "type": "status_pill",   "channel": "turn_left",  "label": "LEFT",      "x": 18,  "y": 8,   "w": 72,  "h": 26, "color": "#22C55E", "popup_only": True},
+                    {"id": "ri_hi",   "type": "status_pill",   "channel": "high_beam",  "label": "HI BEAM",   "x": 364, "y": 8,   "w": 72,  "h": 26, "color": "#3B82F6", "popup_only": True},
+                    {"id": "ri_tr",   "type": "status_pill",   "channel": "turn_right", "label": "RIGHT",     "x": 710, "y": 8,   "w": 72,  "h": 26, "color": "#22C55E", "popup_only": True},
+
+                    {"id": "ri_spd",  "type": "rd_glass_dial", "channel": "vss",        "label": "MPH",       "x": 18,  "y": 46,  "w": 292, "h": 292, "color": "#38BDF8", "needle_color": "#EF4444", "min": 0, "max": 160, "redline": 140},
+                    {"id": "ri_hud",  "type": "rd_center_hud", "channel": "vss",        "label": "CLASSIC",   "x": 312, "y": 46,  "w": 176, "h": 292, "color": "#38BDF8"},
+                    {"id": "ri_tach", "type": "rd_glass_dial", "channel": "rpm",        "label": "x1000/min", "x": 490, "y": 46,  "w": 292, "h": 292, "color": "#38BDF8", "needle_color": "#EF4444", "min": 0, "max": 8000, "redline": 6500},
+
+                    {"id": "ri_bst",  "type": "rd_clean_stack","channel": "boost_psi",  "label": "BOOST PSI", "x": 24,  "y": 352, "w": 144, "h": 76, "color": "#38BDF8"},
+                    {"id": "ri_afr",  "type": "rd_clean_stack","channel": "afr1",       "label": "WIDEBAND",  "x": 178, "y": 352, "w": 144, "h": 76, "color": "#22C55E"},
+                    {"id": "ri_oil",  "type": "rd_clean_stack","channel": "oil_psi",    "label": "OIL PSI",   "x": 330, "y": 352, "w": 140, "h": 76, "color": "#38BDF8"},
+                    {"id": "ri_trns", "type": "rd_clean_stack","channel": "trans_temp", "label": "TRANS °F",  "x": 478, "y": 352, "w": 144, "h": 76, "color": "#FB923C"},
+                    {"id": "ri_batt", "type": "rd_clean_stack","channel": "batt",       "label": "BATTERY",   "x": 632, "y": 352, "w": 144, "h": 76, "color": "#38BDF8"},
+                ],
+            }
+        ],
+    },
+    "rd_crimson_shroud_hero": {
+        "id": "rd_crimson_shroud_hero",
+        "name": 'RealDash Iconic Red-Ring Chrome Shroud 3-Pod (800x480)',
+        "description": "The signature RealDash hero cluster! Massive 3D Brushed-Chrome Shroud center Tachometer with glowing crimson inner ring, digital MPH & huge Gear, flanked by recessed dark glass Boost & Vitals pods on pure OLED black!",
+        "board_id": "waveshare_s3_5",
+        "width": 800,
+        "height": 480,
+        "shift_light": default_shift_light(),
+        "alerts": default_alerts(),
+        "settings": make_settings("rd_crimson_shroud"),
+        "pages": [
+            {
+                "id": "rd_shroud_main",
+                "name": "CRIMSON SHROUD",
+                "widgets": [
+                    {"id": "rs_tl",   "type": "status_pill",     "channel": "turn_left",  "label": "LEFT",      "x": 18,  "y": 8,   "w": 72,  "h": 26, "color": "#22C55E", "popup_only": True},
+                    {"id": "rs_hi",   "type": "status_pill",     "channel": "high_beam",  "label": "HI BEAM",   "x": 364, "y": 8,   "w": 72,  "h": 26, "color": "#3B82F6", "popup_only": True},
+                    {"id": "rs_tr",   "type": "status_pill",     "channel": "turn_right", "label": "RIGHT",     "x": 710, "y": 8,   "w": 72,  "h": 26, "color": "#22C55E", "popup_only": True},
+
+                    {"id": "rs_left", "type": "rd_glass_dial",   "channel": "boost_psi",  "label": "BOOST PSI", "x": 16,  "y": 78,  "w": 222, "h": 222, "color": "#EF4444", "needle_color": "#EF4444", "min": -15, "max": 28, "redline": 22},
+                    {"id": "rs_right","type": "rd_glass_dial",   "channel": "vss",        "label": "MPH",       "x": 562, "y": 78,  "w": 222, "h": 222, "color": "#EF4444", "needle_color": "#EF4444", "min": 0,   "max": 160,"redline": 140},
+                    {"id": "rs_core", "type": "rd_center_shroud","channel": "rpm",        "label": "RPM x1000", "x": 222, "y": 32,  "w": 356, "h": 356, "color": "#DC2626", "needle_color": "#FFFFFF", "min": 0, "max": 8000, "redline": 6500},
+
+                    {"id": "rs_oil",  "type": "rd_clean_stack",  "channel": "oil_psi",    "label": "OIL PSI",   "x": 20,  "y": 334, "w": 100, "h": 88, "color": "#F59E0B"},
+                    {"id": "rs_afr",  "type": "rd_clean_stack",  "channel": "afr1",       "label": "AFR",       "x": 124, "y": 334, "w": 100, "h": 88, "color": "#22C55E"},
+                    {"id": "rs_fpsi", "type": "rd_clean_stack",  "channel": "fuel_psi",   "label": "FUEL PSI",  "x": 576, "y": 334, "w": 100, "h": 88, "color": "#EF4444"},
+                    {"id": "rs_batt", "type": "rd_clean_stack",  "channel": "batt",       "label": "VOLTS",     "x": 680, "y": 334, "w": 100, "h": 88, "color": "#34D399"},
+                ],
+            }
+        ],
+    },
+    "rd_luxury_gold_halo": {
+        "id": "rd_luxury_gold_halo",
+        "name": 'RealDash Minimalist Champagne Gold Halo (OLED Luxury)',
+        "description": "Ultra-minimalist luxury supercar OLED cockpit! Single floating champagne-gold comet-trail concentric tachometer dead-center with giant Gear & MPH, flanked by borderless floating telemetry typography — zero clutter!",
+        "board_id": "waveshare_s3_5",
+        "width": 800,
+        "height": 480,
+        "shift_light": default_shift_light(),
+        "alerts": default_alerts(),
+        "settings": make_settings("rd_gold_minimal"),
+        "pages": [
+            {
+                "id": "rd_gold_main",
+                "name": "GOLD HALO OLED",
+                "widgets": [
+                    {"id": "rg_tl",   "type": "status_pill",    "channel": "turn_left",  "label": "LEFT",      "x": 18,  "y": 8,   "w": 72,  "h": 26, "color": "#22C55E", "popup_only": True},
+                    {"id": "rg_hi",   "type": "status_pill",    "channel": "high_beam",  "label": "HI BEAM",   "x": 364, "y": 8,   "w": 72,  "h": 26, "color": "#3B82F6", "popup_only": True},
+                    {"id": "rg_tr",   "type": "status_pill",    "channel": "turn_right", "label": "RIGHT",     "x": 710, "y": 8,   "w": 72,  "h": 26, "color": "#22C55E", "popup_only": True},
+
+                    {"id": "rg_bst",  "type": "rd_clean_stack", "channel": "boost_psi",  "label": "BOOST PSI", "x": 24,  "y": 54,  "w": 170, "h": 82, "color": "#F59E0B"},
+                    {"id": "rg_oil",  "type": "rd_clean_stack", "channel": "oil_psi",    "label": "OIL PSI",   "x": 24,  "y": 148, "w": 170, "h": 82, "color": "#F59E0B"},
+                    {"id": "rg_fpsi", "type": "rd_clean_stack", "channel": "fuel_psi",   "label": "FUEL PSI",  "x": 24,  "y": 242, "w": 170, "h": 82, "color": "#F59E0B"},
+                    {"id": "rg_batt", "type": "rd_clean_stack", "channel": "batt",       "label": "BATTERY V", "x": 24,  "y": 336, "w": 170, "h": 82, "color": "#FDE68A"},
+
+                    {"id": "rg_halo", "type": "rd_gold_halo",   "channel": "rpm",        "label": "RPM",       "x": 212, "y": 38,  "w": 376, "h": 376, "color": "#F59E0B", "min": 0, "max": 8000, "redline": 6500},
+
+                    {"id": "rg_fuel", "type": "rd_clean_stack", "channel": "fuel_level", "label": "FUEL %",    "x": 606, "y": 54,  "w": 170, "h": 82, "color": "#22C55E"},
+                    {"id": "rg_afr",  "type": "rd_clean_stack", "channel": "afr1",       "label": "WIDEBAND",  "x": 606, "y": 148, "w": 170, "h": 82, "color": "#F59E0B"},
+                    {"id": "rg_clt",  "type": "rd_clean_stack", "channel": "clt",        "label": "COOLANT °F","x": 606, "y": 242, "w": 170, "h": 82, "color": "#FB923C"},
+                    {"id": "rg_trns", "type": "rd_clean_stack", "channel": "trans_temp", "label": "TRANS °F",  "x": 606, "y": 336, "w": 170, "h": 82, "color": "#FDE68A"},
+                ],
+            }
+        ],
+    },
+    "rd_bmw_cyan_stealth": {
+        "id": "rd_bmw_cyan_stealth",
+        "name": 'RealDash Aqua-Cyan Mist Twin-Dial Cockpit (BMW / AMG)',
+        "description": "Razor-clean dark OLED twin-dial glass cluster glowing with a soft aqua-cyan horizon mist! Twin borderless glass Tach & Speedo dials with embedded Fuel/Coolant arcs, floating center MPH/Gear bridge, and clean hairline vitals!",
+        "board_id": "waveshare_s3_5",
+        "width": 800,
+        "height": 480,
+        "shift_light": default_shift_light(),
+        "alerts": default_alerts(),
+        "settings": make_settings("rd_cyan_mist"),
+        "pages": [
+            {
+                "id": "rd_cyan_main",
+                "name": "AQUA MIST COCKPIT",
+                "widgets": [
+                    {"id": "rc_tl",   "type": "status_pill",   "channel": "turn_left",  "label": "LEFT",      "x": 18,  "y": 8,   "w": 72,  "h": 26, "color": "#22C55E", "popup_only": True},
+                    {"id": "rc_hi",   "type": "status_pill",   "channel": "high_beam",  "label": "HI BEAM",   "x": 364, "y": 8,   "w": 72,  "h": 26, "color": "#3B82F6", "popup_only": True},
+                    {"id": "rc_tr",   "type": "status_pill",   "channel": "turn_right", "label": "RIGHT",     "x": 710, "y": 8,   "w": 72,  "h": 26, "color": "#22C55E", "popup_only": True},
+
+                    {"id": "rc_tach", "type": "rd_glass_dial", "channel": "rpm",        "label": "x1000/min", "x": 18,  "y": 46,  "w": 292, "h": 292, "color": "#22D3EE", "needle_color": "#22D3EE", "min": 0, "max": 8000, "redline": 6500},
+                    {"id": "rc_hud",  "type": "rd_center_hud", "channel": "vss",        "label": "SPORT",     "x": 312, "y": 46,  "w": 176, "h": 292, "color": "#22D3EE"},
+                    {"id": "rc_spd",  "type": "rd_glass_dial", "channel": "vss",        "label": "MPH",       "x": 490, "y": 46,  "w": 292, "h": 292, "color": "#22D3EE", "needle_color": "#22D3EE", "min": 0, "max": 160, "redline": 140},
+
+                    {"id": "rc_bst",  "type": "rd_clean_stack","channel": "boost_psi",  "label": "BOOST",     "x": 24,  "y": 352, "w": 144, "h": 76, "color": "#22D3EE"},
+                    {"id": "rc_afr",  "type": "rd_clean_stack","channel": "afr1",       "label": "AFR",       "x": 178, "y": 352, "w": 144, "h": 76, "color": "#34D399"},
+                    {"id": "rc_oil",  "type": "rd_clean_stack","channel": "oil_psi",    "label": "OIL PSI",   "x": 330, "y": 352, "w": 140, "h": 76, "color": "#22D3EE"},
+                    {"id": "rc_rng",  "type": "rd_clean_stack","channel": "fuel_range", "label": "RANGE MI",  "x": 478, "y": 352, "w": 144, "h": 76, "color": "#22D3EE"},
+                    {"id": "rc_batt", "type": "rd_clean_stack","channel": "batt",       "label": "VOLTS",     "x": 632, "y": 352, "w": 144, "h": 76, "color": "#22D3EE"},
+                ],
+            }
         ],
     },
     "exotic_lfa_supercar": {

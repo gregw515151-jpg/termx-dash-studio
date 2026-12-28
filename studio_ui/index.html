@@ -20,7 +20,7 @@
     <div class="top-controls">
       <input id="projNameInput" class="input-dark" type="text" value="Pro-Touring Analog Wagon" title="Project Name" />
       <select id="boardSelect" class="select-dark" title="Target ESP32 Display Board"></select>
-      <button id="btnOpenTemplates" class="btn btn-secondary" title="Browse All 29 Dash Templates">Templates (29)</button>
+      <button id="btnOpenTemplates" class="btn btn-secondary" title="Browse All 33 Dash Templates">Templates (33)</button>
     </div>
 
     <div class="top-actions">
@@ -71,6 +71,14 @@
       </div>
 
       <div class="panel-section">
+        <div class="section-header"><span>REALDASH / OEM GLASS COCKPIT</span></div>
+        <div class="palette-grid" style="margin-bottom:10px">
+          <button class="palette-btn palette-realdash" data-add="rd_glass_dial"><b>💠</b><span>OEM Glass Dial</span></button>
+          <button class="palette-btn palette-realdash" data-add="rd_center_shroud"><b>⭕</b><span>Chrome Shroud</span></button>
+          <button class="palette-btn palette-realdash" data-add="rd_gold_halo"><b>✨</b><span>Gold Halo Ring</span></button>
+          <button class="palette-btn palette-realdash" data-add="rd_center_hud"><b>≡</b><span>Floating HUD</span></button>
+          <button class="palette-btn palette-realdash" data-add="rd_clean_stack"><b>—</b><span>No-Box Stat</span></button>
+        </div>
         <div class="section-header"><span>SUPERCAR ALL-IN-ONE (MULTI-GAUGE)</span></div>
         <div class="palette-grid" style="margin-bottom:10px">
           <button class="palette-btn palette-supercar" data-add="combo_lfa_ring"><b>⭕</b><span>LFA All-In-One</span></button>
@@ -222,6 +230,13 @@
         <div class="field">
           <label>Gauge / Widget Design</label>
           <select id="wType" class="select-dark">
+            <optgroup label="RealDash / OEM Virtual Cockpit (Glass &amp; No-Box)">
+              <option value="rd_glass_dial">RealDash Edge-Lit Glass Dial (+ Bottom Fuel/Temp Arc)</option>
+              <option value="rd_center_shroud">RealDash 3D Chrome Shroud &amp; Glowing Ring Center Tach</option>
+              <option value="rd_gold_halo">RealDash Minimalist Champagne Gold Comet Halo</option>
+              <option value="rd_center_hud">RealDash Borderless Center MPH / Gear Ladder Bridge</option>
+              <option value="rd_clean_stack">RealDash Borderless Floating Stat (No Box)</option>
+            </optgroup>
             <optgroup label="Supercar All-In-One (Gauges Inside Gauges)">
               <option value="combo_lfa_ring">Lexus LFA / Ferrari All-In-One Ring (RPM+MPH+Fuel+Temp)</option>
               <option value="combo_bugatti_chrono">Bugatti / Pagani Watchmaker Triple-Subdial Chrono</option>
@@ -369,7 +384,7 @@
   <main id="tab-themes" class="tab-panel scroll-panel">
     <div class="card">
       <div class="section-header">
-        <h2 style="margin:0">18 One-Click Automotive &amp; Exotic Color Themes</h2>
+        <h2 style="margin:0">22 One-Click Automotive, RealDash &amp; Exotic Color Themes</h2>
         <button id="btnApplyColorsToAll" class="btn btn-secondary btn-sm">Sync All Gauges to Theme Colors</button>
       </div>
       <p class="muted">Click any theme to instantly re-skin the background artwork, bezels, needles, accents, and housing style across your entire dash.</p>

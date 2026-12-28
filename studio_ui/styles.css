@@ -340,6 +340,12 @@ html, body {
 }
 .palette-supercar b { color: #facc15; }
 .palette-supercar:hover { border-color: #facc15; background: linear-gradient(145deg, #2e2210, #1c160b); }
+.palette-realdash {
+  background: linear-gradient(145deg, #071929, #040d17);
+  border-color: #0e4a73;
+}
+.palette-realdash b { color: #38bdf8; }
+.palette-realdash:hover { border-color: #38bdf8; background: linear-gradient(145deg, #0b2640, #061524); }
 
 /* CENTER STAGE */
 .center-stage {

@@ -613,6 +613,120 @@ class DashCanvasRenderer {
       vig.addColorStop(1, "rgba(4,6,10,0.86)");
       c.fillStyle = vig;
       c.fillRect(0, 0, W, H);
+    } else if (bgStyle === "rd_ice_horizon" || bgStyle === "rd_cyber_teal_mist") {
+      // RealDash Electric Ice-Blue / Aqua-Cyan OLED Virtual Cockpit Horizon Bloom
+      const isCyan = bgStyle === "rd_cyber_teal_mist";
+      c.fillStyle = "#010306";
+      c.fillRect(0, 0, W, H);
+
+      // Luminous floating center nebula bloom bridging the two glass dials
+      const bloom = c.createRadialGradient(W * 0.5, H * 0.46, 12, W * 0.5, H * 0.46, W * 0.44);
+      if (isCyan) {
+        bloom.addColorStop(0, "rgba(34, 211, 238, 0.36)");
+        bloom.addColorStop(0.35, "rgba(6, 182, 212, 0.16)");
+        bloom.addColorStop(0.7, "rgba(8, 51, 68, 0.06)");
+        bloom.addColorStop(1, "rgba(1, 3, 6, 0)");
+      } else {
+        bloom.addColorStop(0, "rgba(56, 189, 248, 0.42)");
+        bloom.addColorStop(0.34, "rgba(2, 132, 199, 0.20)");
+        bloom.addColorStop(0.68, "rgba(12, 74, 110, 0.07)");
+        bloom.addColorStop(1, "rgba(1, 3, 6, 0)");
+      }
+      c.fillStyle = bloom;
+      c.fillRect(0, 0, W, H);
+
+      // Subtle micro dot-grid shimmer inside the center light bloom
+      for (let gx = Math.round(W * 0.24); gx < W * 0.76; gx += 12) {
+        for (let gy = Math.round(H * 0.18); gy < H * 0.78; gy += 12) {
+          const d = Math.hypot((gx - W * 0.5) / (W * 0.28), (gy - H * 0.46) / (H * 0.34));
+          if (d < 1.0) {
+            c.fillStyle = `rgba(186, 230, 253, ${(1 - d) * 0.12})`;
+            c.fillRect(gx, gy, 1.4, 1.4);
+          }
+        }
+      }
+
+      // Razor-thin luminous horizontal laser beam across the center horizon
+      const beamY = H * 0.44;
+      const beamG = c.createLinearGradient(W * 0.12, beamY, W * 0.88, beamY);
+      beamG.addColorStop(0, "rgba(56, 189, 248, 0)");
+      beamG.addColorStop(0.35, isCyan ? "rgba(34, 211, 238, 0.45)" : "rgba(56, 189, 248, 0.48)");
+      beamG.addColorStop(0.5, "rgba(224, 242, 254, 0.85)");
+      beamG.addColorStop(0.65, isCyan ? "rgba(34, 211, 238, 0.45)" : "rgba(56, 189, 248, 0.48)");
+      beamG.addColorStop(1, "rgba(56, 189, 248, 0)");
+      c.strokeStyle = beamG;
+      c.lineWidth = 1.6;
+      c.beginPath();
+      c.moveTo(W * 0.12, beamY);
+      c.lineTo(W * 0.88, beamY);
+      c.stroke();
+
+      // Subtle curved cockpit bottom hairline
+      const footG = c.createLinearGradient(W * 0.18, 0, W * 0.82, 0);
+      footG.addColorStop(0, "rgba(56,189,248,0)");
+      footG.addColorStop(0.5, "rgba(125,211,252,0.28)");
+      footG.addColorStop(1, "rgba(56,189,248,0)");
+      c.strokeStyle = footG;
+      c.lineWidth = 1;
+      c.beginPath();
+      c.moveTo(W * 0.18, H - 116);
+      c.lineTo(W * 0.82, H - 116);
+      c.stroke();
+    } else if (bgStyle === "rd_crimson_eclipse") {
+      // RealDash Crimson Velvet Eclipse OLED + Sculpted Chrome Brow Arcs
+      c.fillStyle = "#020203";
+      c.fillRect(0, 0, W, H);
+      const glow = c.createRadialGradient(W * 0.5, H * 0.46, 20, W * 0.5, H * 0.46, W * 0.52);
+      glow.addColorStop(0, "rgba(220, 38, 38, 0.30)");
+      glow.addColorStop(0.45, "rgba(127, 29, 29, 0.12)");
+      glow.addColorStop(1, "rgba(2, 2, 3, 0)");
+      c.fillStyle = glow;
+      c.fillRect(0, 0, W, H);
+
+      // Sculpted thin metallic top & bottom cluster canopy arcs
+      const arcG = c.createLinearGradient(W * 0.08, 0, W * 0.92, 0);
+      arcG.addColorStop(0, "rgba(226,232,240,0)");
+      arcG.addColorStop(0.25, "rgba(226,232,240,0.38)");
+      arcG.addColorStop(0.5, "rgba(239,68,68,0.55)");
+      arcG.addColorStop(0.75, "rgba(226,232,240,0.38)");
+      arcG.addColorStop(1, "rgba(226,232,240,0)");
+      c.strokeStyle = arcG;
+      c.lineWidth = 1.6;
+      c.beginPath();
+      c.moveTo(W * 0.06, 44);
+      c.quadraticCurveTo(W * 0.5, 4, W * 0.94, 44);
+      c.stroke();
+
+      c.beginPath();
+      c.moveTo(W * 0.08, H - 56);
+      c.quadraticCurveTo(W * 0.5, H - 22, W * 0.92, H - 56);
+      c.stroke();
+    } else if (bgStyle === "rd_champagne_aura") {
+      // RealDash Minimalist Champagne Gold Halo on Pure OLED Black
+      c.fillStyle = "#010102";
+      c.fillRect(0, 0, W, H);
+      const aura = c.createRadialGradient(W * 0.5, H * 0.47, 15, W * 0.5, H * 0.47, W * 0.42);
+      aura.addColorStop(0, "rgba(245, 158, 11, 0.22)");
+      aura.addColorStop(0.45, "rgba(180, 83, 9, 0.09)");
+      aura.addColorStop(1, "rgba(1, 1, 2, 0)");
+      c.fillStyle = aura;
+      c.fillRect(0, 0, W, H);
+
+      // Ultra-refined thin gold vertical separator hairlines framing the center halo
+      const drawVLine = (lx) => {
+        const lg = c.createLinearGradient(lx, 56, lx, H - 72);
+        lg.addColorStop(0, "rgba(245,158,11,0)");
+        lg.addColorStop(0.5, "rgba(245,158,11,0.28)");
+        lg.addColorStop(1, "rgba(245,158,11,0)");
+        c.strokeStyle = lg;
+        c.lineWidth = 1;
+        c.beginPath();
+        c.moveTo(lx, 56);
+        c.lineTo(lx, H - 72);
+        c.stroke();
+      };
+      drawVLine(204);
+      drawVLine(W - 204);
     }
 
     this.bgCacheKey = key;
@@ -639,6 +753,21 @@ class DashCanvasRenderer {
       ctx.shadowBlur = 0;
       ctx.lineWidth = 1.5;
       ctx.strokeStyle = "#FFFFFF";
+      ctx.stroke();
+      return;
+    }
+
+    if (style === "realdash_floating") {
+      // RealDash Borderless Glass — NO clunky box, just an ultra-subtle hairline bottom accent!
+      const lineG = ctx.createLinearGradient(w.x, w.y + w.h, w.x + w.w, w.y + w.h);
+      lineG.addColorStop(0, "rgba(255,255,255,0)");
+      lineG.addColorStop(0.5, (w.bezel_color || accent) + "66");
+      lineG.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.strokeStyle = lineG;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(w.x + 8, w.y + w.h - 2);
+      ctx.lineTo(w.x + w.w - 8, w.y + w.h - 2);
       ctx.stroke();
       return;
     }
@@ -1052,6 +1181,31 @@ class DashCanvasRenderer {
     }
     if (w.type === "combo_lambo_core") {
       this._drawComboLamboCore(ctx, w, sim, accent, settings, opts.sweepFrac);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "rd_glass_dial") {
+      this._drawRdGlassDial(ctx, w, meta, val, sim, accent, settings, opts.sweepFrac);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "rd_center_shroud") {
+      this._drawRdCenterShroud(ctx, w, meta, val, sim, accent, settings, opts.sweepFrac);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "rd_gold_halo") {
+      this._drawRdGoldHalo(ctx, w, meta, val, sim, accent, settings, opts.sweepFrac);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "rd_center_hud") {
+      this._drawRdCenterHud(ctx, w, sim, accent, settings, opts.sweepFrac);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "rd_clean_stack") {
+      this._drawRdCleanStack(ctx, w, meta, val, accent, settings);
       ctx.restore();
       return;
     }
@@ -5756,6 +5910,585 @@ class DashCanvasRenderer {
       cx,
       footY
     );
+  }
+
+  /* ==================== REALDASH / OEM VIRTUAL COCKPIT GLASS GAUGES ==================== */
+  _drawRdGlassDial(ctx, w, meta, val, sim, accent, settings, sweepFrac) {
+    // RealDash Mercedes / Audi Virtual Cockpit Edge-Lit Glass Dial:
+    // Zero clunky bezel — luminous edge-lit dark acrylic disc, razor-thin OEM ticks,
+    // comet-glow arc sweep, hollow-ring glowing laser needle, AND integrated bottom curved Fuel / Temp sub-arc!
+    const cx = w.x + w.w / 2;
+    const cy = w.y + w.h / 2;
+    const R = Math.min(w.w, w.h) / 2 - 4;
+    if (R < 34) return;
+
+    const minV = w.min ?? meta.min ?? 0;
+    const maxV = w.max ?? meta.max ?? 100;
+    const redline = w.redline ?? maxV * 0.85;
+    const isRpm = w.channel === "rpm";
+    const isVss = w.channel === "vss";
+    const frac = Math.max(0, Math.min(1, (val - minV) / Math.max(1e-5, maxV - minV)));
+    const redFrac = Math.max(0, Math.min(1, (redline - minV) / Math.max(1e-5, maxV - minV)));
+    const needleCol = w.needle_color || settings.theme_needle || "#EF4444";
+    const redCol = w.redline_color || "#EF4444";
+    const tickCol = w.tick_color || "#E2E8F0";
+    const textCol = w.text_color || "#FFFFFF";
+
+    // Subtle smoked glass disc with glowing inner optical edge rim
+    const discG = ctx.createRadialGradient(cx, cy, R * 0.35, cx, cy, R);
+    discG.addColorStop(0, "rgba(3, 8, 16, 0.72)");
+    discG.addColorStop(0.76, "rgba(5, 14, 28, 0.82)");
+    discG.addColorStop(0.95, accent + "28");
+    discG.addColorStop(1, accent + "55");
+    ctx.fillStyle = discG;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Scale 136° -> 404° (268° sweep, leaves a sleek 92° lower bay for the integrated Fuel / Coolant sub-arc!)
+    const startA = (136 * Math.PI) / 180;
+    const sweepA = (268 * Math.PI) / 180;
+
+    // Outer razor-thin luminous chrome/glass rim along the upper 268°
+    ctx.save();
+    ctx.strokeStyle = accent;
+    ctx.shadowColor = accent;
+    ctx.shadowBlur = 10;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R - 1, startA, startA + sweepA);
+    ctx.stroke();
+    ctx.restore();
+
+    // Comet-tail soft inner light bloom sweeping behind the live needle
+    if (frac > 0.01) {
+      const trailSteps = 18;
+      for (let s = 0; s < trailSteps; s++) {
+        const f0 = Math.max(0, frac - ((trailSteps - s) / trailSteps) * 0.28);
+        const f1 = Math.max(0, frac - ((trailSteps - s - 1) / trailSteps) * 0.28);
+        if (f1 <= f0) continue;
+        const alpha = Math.pow((s + 1) / trailSteps, 2) * 0.32;
+        ctx.strokeStyle = (frac >= redFrac ? redCol : accent) + Math.round(alpha * 255).toString(16).padStart(2, "0");
+        ctx.lineWidth = R * 0.16;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R * 0.87, startA + sweepA * f0, startA + sweepA * f1);
+        ctx.stroke();
+      }
+    }
+
+    // Subtle redline edge arc
+    if (redFrac < 0.99) {
+      ctx.strokeStyle = redCol;
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R - 2.5, startA + sweepA * redFrac, startA + sweepA);
+      ctx.stroke();
+    }
+
+    // Delicate OEM ticks & light-weight numerals
+    const majorCount = isRpm ? Math.max(6, Math.round(maxV / 1000)) : 8;
+    const minorPer = 5;
+    const totalMinor = majorCount * minorPer;
+    const numSz = Math.max(10, Math.round(R * 0.118));
+
+    for (let i = 0; i <= totalMinor; i++) {
+      const f = i / totalMinor;
+      const a = startA + sweepA * f;
+      const isMaj = i % minorPer === 0;
+      const isRedT = f >= redFrac;
+      const rOut = R - 4;
+      const rIn = isMaj ? R * 0.855 : R * 0.915;
+      ctx.strokeStyle = isRedT ? redCol : isMaj ? tickCol : "rgba(226,232,240,0.34)";
+      ctx.lineWidth = isMaj ? 1.8 : 0.9;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * rOut, cy + Math.sin(a) * rOut);
+      ctx.lineTo(cx + Math.cos(a) * rIn, cy + Math.sin(a) * rIn);
+      ctx.stroke();
+
+      if (isMaj) {
+        const valAt = minV + (maxV - minV) * f;
+        const lbl = isRpm ? String(Math.round(valAt / 1000)) : String(Math.round(valAt));
+        const nr = R * 0.725;
+        ctx.fillStyle = isRedT ? redCol : tickCol;
+        ctx.font = `500 ${numSz}px "Segoe UI", Inter, system-ui, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(lbl, cx + Math.cos(a) * nr, cy + Math.sin(a) * nr);
+      }
+    }
+
+    // Subtle unit caption under 12 o'clock (exact Mercedes/RealDash typography)
+    ctx.fillStyle = "rgba(186, 230, 253, 0.72)";
+    ctx.font = `600 ${Math.max(8.5, Math.round(R * 0.082))}px "Segoe UI", Inter, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(w.label || meta.unit || meta.short, cx, cy - R * 0.42);
+
+    // ===== INTEGRATED CURVED BOTTOM SUB-GAUGE (FUEL ON SPEEDO / COOLANT ON TACH) =====
+    const subA0 = (122 * Math.PI) / 180; // bottom-left
+    const subA1 = (58 * Math.PI) / 180;  // bottom-right (counter-clockwise sweep from left->right at bottom!)
+    const subR = R * 0.91;
+    let subFrac = 0.5, subLo = "E", subHi = "F", subMid = "1/2", subCol = accent, subRead = "";
+    if (isRpm || w.channel === "boost_psi") {
+      const clt = this._comboVal(sim, "clt", 100, 250, sweepFrac);
+      subFrac = Math.max(0, Math.min(1, (clt - 100) / 150));
+      subLo = "C"; subMid = ""; subHi = "H";
+      subCol = clt >= 215 ? "#EF4444" : accent;
+      subRead = `${Math.round(clt)}°F`;
+    } else {
+      const fuel = this._comboVal(sim, "fuel_level", 0, 100, sweepFrac);
+      subFrac = Math.max(0, Math.min(1, fuel / 100));
+      subLo = "E"; subMid = "1/2"; subHi = "F";
+      subCol = fuel <= 18 ? "#EF4444" : accent;
+      subRead = `${Math.round(fuel)}%`;
+    }
+
+    // Track
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+    ctx.lineWidth = Math.max(3, R * 0.032);
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.arc(cx, cy, subR, subA1, subA0);
+    ctx.stroke();
+
+    // Lit fill from bottom-left (subA0) toward bottom-right (subA1)
+    if (subFrac > 0.01) {
+      const fillEnd = subA0 - (subA0 - subA1) * subFrac;
+      ctx.save();
+      ctx.strokeStyle = subCol;
+      ctx.shadowColor = subCol;
+      ctx.shadowBlur = 8;
+      ctx.lineWidth = Math.max(3.4, R * 0.034);
+      ctx.beginPath();
+      ctx.arc(cx, cy, subR, fillEnd, subA0);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    const subFont = Math.max(8, Math.round(R * 0.075));
+    ctx.font = `600 ${subFont}px "Segoe UI", Inter, sans-serif`;
+    ctx.fillStyle = "#94A3B8";
+    ctx.fillText(subLo, cx + Math.cos(subA0 + 0.05) * (subR - 13), cy + Math.sin(subA0 + 0.05) * (subR - 13));
+    ctx.fillText(subHi, cx + Math.cos(subA1 - 0.05) * (subR - 13), cy + Math.sin(subA1 - 0.05) * (subR - 13));
+    if (subMid) ctx.fillText(subMid, cx, cy + subR - 13);
+
+    // Tiny clean sub-gauge readout right above the bottom arc
+    ctx.fillStyle = "rgba(241, 245, 249, 0.85)";
+    ctx.font = `600 ${Math.max(8.5, Math.round(R * 0.082))}px "Segoe UI", Inter, sans-serif`;
+    ctx.fillText((isRpm || w.channel === "boost_psi") ? `TEMP ${subRead}` : `FUEL ${subRead}`, cx, cy + R * 0.56);
+
+    // ===== HOLLOW-RING LASER NEEDLE (EXACT IMAGE 2 SIGNATURE!) =====
+    const nAng = startA + sweepA * frac;
+    const hubR = Math.max(10, R * 0.125);
+    ctx.save();
+    ctx.strokeStyle = needleCol;
+    ctx.shadowColor = needleCol;
+    ctx.shadowBlur = 12;
+    ctx.lineWidth = Math.max(2.2, R * 0.02);
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(nAng) * hubR, cy + Math.sin(nAng) * hubR);
+    ctx.lineTo(cx + Math.cos(nAng) * (R * 0.89), cy + Math.sin(nAng) * (R * 0.89));
+    ctx.stroke();
+
+    // Hollow glowing center ring hub
+    ctx.fillStyle = "rgba(2, 6, 12, 0.88)";
+    ctx.beginPath();
+    ctx.arc(cx, cy, hubR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = Math.max(2.2, R * 0.022);
+    ctx.strokeStyle = needleCol;
+    ctx.stroke();
+    ctx.restore();
+
+    // For non-RPM/VSS dials (like Boost), display crisp digital value inside hollow ring!
+    if (!isRpm && !isVss) {
+      ctx.fillStyle = textCol;
+      ctx.font = `700 ${Math.max(12, Math.round(R * 0.17))}px "Segoe UI", Inter, sans-serif`;
+      ctx.fillText(this.fmtValue(w.channel, val), cx, cy + R * 0.30);
+    }
+  }
+
+  _drawRdCenterShroud(ctx, w, meta, val, sim, accent, settings, sweepFrac) {
+    // RealDash Iconic 3D Chrome-Shroud & Glowing Color-Ring Center Tachometer (Image 3 Hero!)
+    const cx = w.x + w.w / 2;
+    const cy = w.y + w.h / 2;
+    const R = Math.min(w.w, w.h) / 2 - 4;
+    if (R < 40) return;
+
+    const minV = w.min ?? 0;
+    const maxV = w.max ?? 8000;
+    const redline = w.redline ?? 6500;
+    const frac = Math.max(0, Math.min(1, (val - minV) / Math.max(1e-5, maxV - minV)));
+    const redFrac = Math.max(0, Math.min(1, (redline - minV) / Math.max(1e-5, maxV - minV)));
+    const vss = this._comboVal(sim, "vss", 0, 160, sweepFrac);
+    const fuel = this._comboVal(sim, "fuel_level", 0, 100, sweepFrac);
+    const clt = this._comboVal(sim, "clt", 100, 250, sweepFrac);
+    const gear = Math.round(sim.values.gear ?? 0);
+
+    // 1. Sculpted 3D Brushed-Chrome Outer Shroud Ring
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.88)";
+    ctx.shadowBlur = 24;
+    const chromeG = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+    chromeG.addColorStop(0, "#FFFFFF");
+    chromeG.addColorStop(0.20, "#CBD5E1");
+    chromeG.addColorStop(0.45, "#334155");
+    chromeG.addColorStop(0.68, "#F8FAFC");
+    chromeG.addColorStop(0.88, "#64748B");
+    chromeG.addColorStop(1, "#0F172A");
+    ctx.fillStyle = chromeG;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Inner recessed dark metallic channel
+    ctx.fillStyle = "#08090C";
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * 0.89, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 2. Iconic Deep Glowing Anodized Color Ring (Red / Gold / Ice-Blue!)
+    const ringOuter = R * 0.86;
+    const ringInner = R * 0.56;
+    const ringMid = (ringOuter + ringInner) / 2;
+    const ringW = ringOuter - ringInner;
+    ctx.save();
+    const colG = ctx.createRadialGradient(cx, cy - R * 0.25, ringInner * 0.7, cx, cy, ringOuter);
+    colG.addColorStop(0, accent);
+    colG.addColorStop(0.65, accent + "CC");
+    colG.addColorStop(1, "#1C0507");
+    ctx.strokeStyle = colG;
+    ctx.lineWidth = ringW;
+    ctx.beginPath();
+    ctx.arc(cx, cy, ringMid, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Glossy metallic sheen highlight across upper half of colored ring
+    ctx.strokeStyle = "rgba(255,255,255,0.22)";
+    ctx.lineWidth = ringW * 0.35;
+    ctx.beginPath();
+    ctx.arc(cx, cy, ringOuter - ringW * 0.25, Math.PI * 1.12, Math.PI * 1.88);
+    ctx.stroke();
+    ctx.restore();
+
+    // 3. Outer Scale Ticks & Numerals (135° -> 405°) right on the glowing ring
+    const startA = (135 * Math.PI) / 180;
+    const sweepA = (270 * Math.PI) / 180;
+    const maxK = Math.max(6, Math.round(maxV / 1000));
+
+    // Active white/luminous sweep highlight riding the outer track
+    if (frac > 0.01) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(255,255,255,0.85)";
+      ctx.shadowColor = "#FFFFFF";
+      ctx.shadowBlur = 10;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(cx, cy, ringOuter - 3, startA, startA + sweepA * frac);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    for (let i = 0; i <= maxK * 5; i++) {
+      const f = i / (maxK * 5);
+      const a = startA + sweepA * f;
+      const isMaj = i % 5 === 0;
+      const r1 = ringOuter - 2;
+      const r2 = isMaj ? ringOuter - ringW * 0.42 : ringOuter - ringW * 0.22;
+      ctx.strokeStyle = isMaj ? "#FFFFFF" : "rgba(255,255,255,0.55)";
+      ctx.lineWidth = isMaj ? 2.2 : 1;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+      ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
+      ctx.stroke();
+
+      if (isMaj) {
+        const nr = ringMid - ringW * 0.05;
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = `800 ${Math.max(10, Math.round(R * 0.095))}px Inter, system-ui, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(String(Math.round((minV + (maxV - minV) * f) / 1000)), cx + Math.cos(a) * nr, cy + Math.sin(a) * nr);
+      }
+    }
+
+    // Glowing needle pointer tip riding the anodized ring
+    const curA = startA + sweepA * frac;
+    ctx.save();
+    ctx.strokeStyle = w.needle_color || "#FFFFFF";
+    ctx.shadowColor = "#FFFFFF";
+    ctx.shadowBlur = 14;
+    ctx.lineWidth = 4;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(curA) * (ringInner + 2), cy + Math.sin(curA) * (ringInner + 2));
+    ctx.lineTo(cx + Math.cos(curA) * (ringOuter + 2), cy + Math.sin(curA) * (ringOuter + 2));
+    ctx.stroke();
+    ctx.restore();
+
+    // 4. Deep Jet-Black Center Core with Thin Chrome Ring (Digital MPH + Giant GEAR + Vitals)
+    ctx.fillStyle = "#040508";
+    ctx.beginPath();
+    ctx.arc(cx, cy, ringInner, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#CBD5E1";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Digital MPH (top inside core)
+    ctx.fillStyle = w.text_color || "#FFFFFF";
+    ctx.font = `800 ${Math.max(16, Math.round(R * 0.21))}px "Segoe UI", Inter, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(String(Math.round(vss)), cx, cy - ringInner * 0.42);
+    ctx.fillStyle = "#94A3B8";
+    ctx.font = `700 ${Math.max(8, Math.round(R * 0.068))}px Inter, sans-serif`;
+    ctx.fillText("MPH", cx, cy - ringInner * 0.16);
+
+    // Massive Center GEAR
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = `900 ${Math.max(24, Math.round(R * 0.34))}px Inter, system-ui, sans-serif`;
+    ctx.fillText(gear <= 0 ? "N" : String(gear), cx, cy + ringInner * 0.22);
+
+    // Bottom micro-vitals inside core (Fuel % · CLT °)
+    ctx.fillStyle = "#94A3B8";
+    ctx.font = `700 ${Math.max(7.5, Math.round(R * 0.066))}px Cascadia Code, Consolas, monospace`;
+    ctx.fillText(`FUEL ${Math.round(fuel)}% · ${Math.round(clt)}°`, cx, cy + ringInner * 0.64);
+  }
+
+  _drawRdGoldHalo(ctx, w, meta, val, sim, accent, settings, sweepFrac) {
+    // RealDash Minimalist Luxury Champagne-Gold Concentric Halo (Images 1 & 2 Gold Center Dash!)
+    const cx = w.x + w.w / 2;
+    const cy = w.y + w.h / 2;
+    const R = Math.min(w.w, w.h) / 2 - 6;
+    if (R < 40) return;
+
+    const minV = w.min ?? 0;
+    const maxV = w.max ?? 8000;
+    const redline = w.redline ?? 6500;
+    const frac = Math.max(0, Math.min(1, (val - minV) / Math.max(1e-5, maxV - minV)));
+    const redFrac = Math.max(0, Math.min(1, (redline - minV) / Math.max(1e-5, maxV - minV)));
+    const vss = this._comboVal(sim, "vss", 0, 160, sweepFrac);
+    const fuel = this._comboVal(sim, "fuel_level", 0, 100, sweepFrac);
+    const gear = Math.round(sim.values.gear ?? 0);
+    const redCol = w.redline_color || "#EF4444";
+
+    const startA = (135 * Math.PI) / 180;
+    const sweepA = (270 * Math.PI) / 180;
+
+    // Soft ambient radial glow inside pure OLED black
+    const halo = ctx.createRadialGradient(cx, cy, R * 0.45, cx, cy, R * 1.04);
+    halo.addColorStop(0, "rgba(0,0,0,0)");
+    halo.addColorStop(0.72, accent + "14");
+    halo.addColorStop(0.92, accent + "28");
+    halo.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * 1.04, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Ultra-thin concentric luxury rings
+    ctx.strokeStyle = accent + "40";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = accent + "26";
+    ctx.beginPath(); ctx.arc(cx, cy, R * 0.72, 0, Math.PI * 2); ctx.stroke();
+
+    // Smooth luminous comet-trail arc sweep behind live RPM!
+    const segs = 48;
+    const litSegs = Math.floor(frac * segs);
+    for (let i = 0; i < litSegs; i++) {
+      const f0 = i / segs;
+      const f1 = (i + 1.05) / segs;
+      const distFromTip = (litSegs - i) / Math.max(8, litSegs);
+      const alpha = Math.max(0.10, Math.pow(1 - distFromTip * 0.82, 1.5));
+      const cCol = f0 >= redFrac ? redCol : accent;
+      ctx.strokeStyle = cCol + Math.round(alpha * 230).toString(16).padStart(2, "0");
+      ctx.lineWidth = R * 0.145;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R * 0.87, startA + sweepA * f0, startA + sweepA * f1);
+      ctx.stroke();
+    }
+
+    // Crisp leading light edge
+    const tipA = startA + sweepA * frac;
+    ctx.save();
+    ctx.strokeStyle = frac >= redFrac ? "#FCA5A5" : "#FEF3C7";
+    ctx.shadowColor = frac >= redFrac ? redCol : accent;
+    ctx.shadowBlur = 14;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(tipA) * (R * 0.76), cy + Math.sin(tipA) * (R * 0.76));
+    ctx.lineTo(cx + Math.cos(tipA) * (R * 0.99), cy + Math.sin(tipA) * (R * 0.99));
+    ctx.stroke();
+    ctx.restore();
+
+    // Ultra-delicate laser ticks & numerals
+    const maxK = Math.max(6, Math.round(maxV / 1000));
+    for (let i = 0; i <= maxK * 5; i++) {
+      const f = i / (maxK * 5);
+      const a = startA + sweepA * f;
+      const isMaj = i % 5 === 0;
+      const isRedT = f >= redFrac;
+      ctx.strokeStyle = isRedT ? redCol : isMaj ? "#FEF3C7" : "rgba(253,230,138,0.28)";
+      ctx.lineWidth = isMaj ? 1.6 : 0.8;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * (R * 0.98), cy + Math.sin(a) * (R * 0.98));
+      ctx.lineTo(cx + Math.cos(a) * (R * (isMaj ? 0.88 : 0.93)), cy + Math.sin(a) * (R * (isMaj ? 0.88 : 0.93)));
+      ctx.stroke();
+
+      if (isMaj) {
+        const nr = R * 0.78;
+        ctx.fillStyle = isRedT ? redCol : "rgba(254,243,199,0.88)";
+        ctx.font = `500 ${Math.max(9.5, Math.round(R * 0.088))}px "Segoe UI", Inter, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(String(Math.round((minV + (maxV - minV) * f) / 1000)), cx + Math.cos(a) * nr, cy + Math.sin(a) * nr);
+      }
+    }
+
+    // Minimalist Floating Center Typography (MPH above, Giant thin GEAR center, RPM + Fuel below)
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#FEF3C7";
+    ctx.font = `300 ${Math.max(16, Math.round(R * 0.175))}px "Segoe UI", Inter, sans-serif`;
+    ctx.fillText(`${Math.round(vss)} MPH`, cx, cy - R * 0.36);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = `300 ${Math.max(36, Math.round(R * 0.44))}px "Segoe UI", Inter, sans-serif`;
+    ctx.fillText(gear <= 0 ? "N" : String(gear), cx, cy + R * 0.02);
+
+    ctx.fillStyle = accent;
+    ctx.font = `600 ${Math.max(8.5, Math.round(R * 0.072))}px "Segoe UI", Inter, sans-serif`;
+    ctx.fillText("GEAR", cx, cy + R * 0.28);
+
+    ctx.fillStyle = "rgba(214,211,209,0.75)";
+    ctx.font = `500 ${Math.max(9, Math.round(R * 0.08))}px Cascadia Code, Consolas, monospace`;
+    ctx.fillText(`${Math.round(val)} RPM  ·  FUEL ${Math.round(fuel)}%`, cx, cy + R * 0.46);
+  }
+
+  _drawRdCenterHud(ctx, w, sim, accent, settings, sweepFrac) {
+    // RealDash Floating Center Bridge (Image 2 Center Column — ZERO Clunky Box!)
+    const cx = w.x + w.w / 2;
+    const y = w.y, W = w.w, H = w.h;
+    const vss = this._comboVal(sim, "vss", 0, 160, sweepFrac);
+    const rpm = this._comboVal(sim, "rpm", 0, 8000, sweepFrac);
+    const trip = sim.values.trip_miles ?? 421.4;
+    const iat = this._comboVal(sim, "iat", 60, 180, sweepFrac);
+    const gear = Math.round(sim.values.gear ?? 0);
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    // Top tiny ambient header (Temp & Mode)
+    ctx.fillStyle = "rgba(226, 232, 240, 0.72)";
+    ctx.font = `500 11px "Segoe UI", Inter, sans-serif`;
+    ctx.fillText(`IAT ${Math.round(iat)}°F   ·   HOLLEY`, cx, y + 18);
+
+    // Giant Ultra-Clean Lightweight Digital MPH (Image 2 Signature!)
+    ctx.fillStyle = w.text_color || "#FFFFFF";
+    ctx.font = `300 ${Math.max(36, Math.round(H * 0.22))}px "Segoe UI", Inter, system-ui, sans-serif`;
+    ctx.fillText(String(Math.round(vss)), cx, y + H * 0.28);
+
+    ctx.fillStyle = "rgba(186, 230, 253, 0.78)";
+    ctx.font = `600 11px "Segoe UI", Inter, sans-serif`;
+    ctx.fillText("MPH", cx, y + H * 0.43);
+
+    // Subtle glowing horizon separator
+    const sepY = y + H * 0.51;
+    const sg = ctx.createLinearGradient(w.x + 8, sepY, w.x + W - 8, sepY);
+    sg.addColorStop(0, "rgba(255,255,255,0)");
+    sg.addColorStop(0.5, accent);
+    sg.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.strokeStyle = sg;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(w.x + 8, sepY); ctx.lineTo(w.x + W - 8, sepY); ctx.stroke();
+
+    // Trip Miles + Live Digital RPM
+    ctx.fillStyle = "#E2E8F0";
+    ctx.font = `500 14px "Segoe UI", Inter, sans-serif`;
+    ctx.fillText(`${Number(trip).toFixed(1)} mi`, cx, y + H * 0.60);
+
+    ctx.fillStyle = "rgba(148, 163, 184, 0.85)";
+    ctx.font = `500 12px Cascadia Code, Consolas, monospace`;
+    ctx.fillText(`${Math.round(rpm)} RPM`, cx, y + H * 0.69);
+
+    // Sleek OEM Gear Ladder (P  R  N  [4])
+    const ladderY = y + H * 0.83;
+    const activeGearStr = gear <= 0 ? "N" : String(gear);
+    const items = ["P", "R", "N", activeGearStr === "N" ? "D" : activeGearStr];
+    const activeIdx = activeGearStr === "N" ? 2 : 3;
+    const spacing = Math.min(34, W / 4.8);
+    const startX = cx - spacing * 1.5;
+    items.forEach((lbl, idx) => {
+      const gx = startX + idx * spacing;
+      const isAct = idx === activeIdx;
+      if (isAct) {
+        this.roundRect(ctx, gx - 13, ladderY - 13, 26, 26, 4);
+        ctx.fillStyle = accent + "26";
+        ctx.fill();
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      }
+      ctx.fillStyle = isAct ? "#FFFFFF" : "rgba(148,163,184,0.45)";
+      ctx.font = `${isAct ? "700 14px" : "500 12px"} "Segoe UI", Inter, sans-serif`;
+      ctx.fillText(lbl, gx, ladderY + 0.5);
+    });
+
+    // Bottom subtle mode underline (CLASSIC / SPORT)
+    const modeY = y + H - 12;
+    ctx.fillStyle = "rgba(226, 232, 240, 0.8)";
+    ctx.font = `600 9.5px "Segoe UI", Inter, sans-serif`;
+    ctx.fillText((w.label || "CLASSIC").toUpperCase(), cx, modeY);
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(cx - 26, modeY + 8);
+    ctx.lineTo(cx + 26, modeY + 8);
+    ctx.stroke();
+  }
+
+  _drawRdCleanStack(ctx, w, meta, val, accent, settings) {
+    // RealDash Borderless Floating Telemetry Readout (Zero Clunky Box — Pure Clean Typography + Hairline Bar!)
+    const cx = w.x + w.w / 2;
+    const cy = w.y + w.h / 2;
+    const minV = w.min ?? meta.min ?? 0;
+    const maxV = w.max ?? meta.max ?? 100;
+    const frac = Math.max(0, Math.min(1, (val - minV) / Math.max(1e-5, maxV - minV)));
+    const valStr = this.fmtValue(w.channel, val);
+
+    // Subtle floating label above
+    ctx.fillStyle = "rgba(148, 163, 184, 0.82)";
+    ctx.font = `600 ${Math.max(9, Math.min(11, w.h * 0.14))}px "Segoe UI", Inter, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText((w.label || meta.short).toUpperCase(), cx, w.y + w.h * 0.23);
+
+    // Clean ultra-readable floating number
+    const numSz = Math.max(18, Math.min(34, Math.min(w.h * 0.42, w.w * 0.26)));
+    ctx.fillStyle = w.text_color || "#F8FAFC";
+    ctx.font = `300 ${numSz}px "Segoe UI", Inter, system-ui, sans-serif`;
+    ctx.fillText(valStr, cx, cy + 3);
+
+    // Razor-thin luminous hairline progress bar along the bottom (no boxy border!)
+    const barW = Math.max(36, w.w - 22);
+    const bx = cx - barW / 2;
+    const by = w.y + w.h - 10;
+    ctx.fillStyle = "rgba(148, 163, 184, 0.16)";
+    ctx.fillRect(bx, by, barW, 2.2);
+
+    const fillW = barW * frac;
+    if (fillW > 1) {
+      ctx.save();
+      ctx.fillStyle = accent;
+      ctx.shadowColor = accent;
+      ctx.shadowBlur = 7;
+      ctx.fillRect(bx, by, fillW, 2.4);
+      ctx.restore();
+    }
   }
 
   _drawFooter(ctx, W, H, pageName, settings) {

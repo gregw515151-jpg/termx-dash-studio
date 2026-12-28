@@ -332,6 +332,11 @@ function addWidgetOfType(type) {
   const W = state.project.width;
   const H = state.project.height;
   const defaults = {
+    rd_glass_dial:        { w: 280, h: 280, channel: "vss",        label: "MPH",            color: "#38BDF8", needle_color: "#EF4444", min: 0, max: 160, redline: 140 },
+    rd_center_shroud:     { w: 340, h: 340, channel: "rpm",        label: "RPM x1000",      color: "#DC2626", needle_color: "#FFFFFF", min: 0, max: 8000, redline: 6500 },
+    rd_gold_halo:         { w: 350, h: 350, channel: "rpm",        label: "RPM",            color: "#F59E0B", min: 0, max: 8000, redline: 6500 },
+    rd_center_hud:        { w: 176, h: 280, channel: "vss",        label: "CLASSIC",        color: "#38BDF8" },
+    rd_clean_stack:       { w: 148, h: 76,  channel: "boost_psi",  label: "BOOST PSI",      color: "#38BDF8" },
     combo_lfa_ring:       { w: 320, h: 320, channel: "rpm",        label: "LFA ALL-IN-ONE", color: "#FACC15", min: 0, max: 8500, redline: 7000 },
     combo_bugatti_chrono: { w: 316, h: 316, channel: "rpm",        label: "RPM CHRONO",     color: "#38BDF8", min: 0, max: 8000, redline: 6500 },
     combo_porsche_pod:    { w: 256, h: 256, channel: "rpm",        label: "GT3 TACH",       color: "#FACC15", bg_color: "#EAB308", tick_color: "#09090B", needle_color: "#DC2626", min: 0, max: 8500, redline: 7000 },
@@ -1070,7 +1075,7 @@ function bindEvents() {
       if (!w) return;
       const hex = dot.dataset.hex;
       w.color = hex;
-      if (["analog_dial", "combo_lfa_ring", "combo_bugatti_chrono", "combo_porsche_pod", "gauge_3d_chrono", "mustang_65", "mustang_fox", "mustang_cobra", "mustang_s550", "vintage_ivory", "muscle_69", "autometer_white", "ribbon_sweep", "vintage_pod", "gnx_square"].includes(w.type)) {
+      if (["analog_dial", "rd_glass_dial", "rd_center_shroud", "combo_lfa_ring", "combo_bugatti_chrono", "combo_porsche_pod", "gauge_3d_chrono", "mustang_65", "mustang_fox", "mustang_cobra", "mustang_s550", "vintage_ivory", "muscle_69", "autometer_white", "ribbon_sweep", "vintage_pod", "gnx_square"].includes(w.type)) {
         w.needle_color = hex;
       }
       syncInspector();
