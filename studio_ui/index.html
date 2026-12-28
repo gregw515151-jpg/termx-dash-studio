@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TermX Dash Studio — Holley Terminator X Max ESP32 Builder</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- TOP COMMAND HEADER -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">TX</div>
+      <div>
+        <div class="brand-title">TERMX DASH STUDIO</div>
+        <div class="brand-sub">Holley Terminator X Max · Custom Gauge &amp; Artwork Studio</div>
+      </div>
+    </div>
+
+    <div class="top-controls">
+      <input id="projNameInput" class="input-dark" type="text" value="Pro-Touring Analog Wagon" title="Project Name" />
+      <select id="boardSelect" class="select-dark" title="Target ESP32 Display Board"></select>
+      <button id="btnOpenTemplates" class="btn btn-secondary" title="Browse All 29 Dash Templates">Templates (29)</button>
+    </div>
+
+    <div class="top-actions">
+      <button id="btnKeySweep" class="btn btn-secondary" title="Play Key-On Needle Sweep & Lamp Test">⚡ Sweep</button>
+      <button id="btnNightMode" class="btn btn-secondary" title="Toggle Headlights-On Night Auto-Dimmer">🌙 Night</button>
+      <button id="btnPreviewBoot" class="btn btn-secondary" title="Play Custom Boot Video/Image on Dash">▶ Boot</button>
+      <button id="btnSave" class="btn btn-secondary">Save</button>
+      <button id="btnDownloadZip" class="btn btn-secondary">ZIP</button>
+      <button id="btnQuickFlash" class="btn btn-primary">Flash ESP32</button>
+    </div>
+  </header>
+
+  <!-- MAIN NAVIGATION TABS -->
+  <nav class="mode-tabs">
+    <button class="mode-tab active" data-tab="designer">1. Visual Dash Designer</button>
+    <button class="mode-tab" data-tab="themes">2. Themes, Artwork &amp; Boot Video</button>
+    <button class="mode-tab" data-tab="alerts">3. Fuel, Shift Lights &amp; Alarms</button>
+    <button class="mode-tab" data-tab="canmap">4. Holley CAN &amp; Wiring</button>
+    <button class="mode-tab" data-tab="flash">5. Build, Flash &amp; SD Export</button>
+    <button class="mode-tab mode-tab-guide" data-tab="guide">6. 📖 How-To, Parts &amp; Phone Guide</button>
+    <div class="tab-spacer"></div>
+    <div id="resBadge" class="res-badge">800 × 480 · ESP32-S3 · ONBOARD CAN</div>
+  </nav>
+
+  <!-- ==================== TAB 1: VISUAL DESIGNER ==================== -->
+  <main id="tab-designer" class="tab-panel active designer-layout">
+    <!-- LEFT PANEL: PAGES + QUICK THEME + WIDGET PALETTE -->
+    <aside class="panel left-panel">
+      <div class="panel-section">
+        <div class="section-header">
+          <span>DASH PAGES</span>
+          <button id="btnAddPage" class="btn-mini">+ Page</button>
+        </div>
+        <div id="pageList" class="page-list"></div>
+      </div>
+
+      <div class="panel-section">
+        <div class="section-header"><span>QUICK LOOK &amp; BACKGROUND</span></div>
+        <div class="field" style="margin-bottom:7px">
+          <select id="quickThemeSelect" class="select-dark full-w" title="Instant Color Theme"></select>
+        </div>
+        <div class="field" style="margin-bottom:7px">
+          <select id="quickBgSelect" class="select-dark full-w" title="Background Artwork"></select>
+        </div>
+        <div class="field">
+          <select id="quickCardSelect" class="select-dark full-w" title="Gauge Housing Style"></select>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="section-header"><span>SUPERCAR ALL-IN-ONE (MULTI-GAUGE)</span></div>
+        <div class="palette-grid" style="margin-bottom:10px">
+          <button class="palette-btn palette-supercar" data-add="combo_lfa_ring"><b>⭕</b><span>LFA All-In-One</span></button>
+          <button class="palette-btn palette-supercar" data-add="combo_bugatti_chrono"><b>⌚</b><span>Bugatti Chrono</span></button>
+          <button class="palette-btn palette-supercar" data-add="combo_porsche_pod"><b>🟡</b><span>Porsche GT3 Pod</span></button>
+          <button class="palette-btn palette-supercar" data-add="combo_lambo_core"><b>⬡</b><span>Lambo Hex Core</span></button>
+        </div>
+        <div class="section-header"><span>3D MECHANICAL, BADGES &amp; SWITCHES</span></div>
+        <div class="palette-grid" style="margin-bottom:10px">
+          <button class="palette-btn palette-3d" data-add="anim_pistons"><b>⚙</b><span>V8 Pistons</span></button>
+          <button class="palette-btn palette-3d" data-add="anim_blower"><b>💨</b><span>Roots Blower</span></button>
+          <button class="palette-btn palette-3d" data-add="gauge_3d_turbine"><b>🌀</b><span>3D Spin Turbo</span></button>
+          <button class="palette-btn palette-3d" data-add="anim_liquid_tank"><b>⛽</b><span>Slosh Tank</span></button>
+          <button class="palette-btn palette-3d" data-add="gauge_3d_chrono"><b>💎</b><span>3D Billet Dial</span></button>
+          <button class="palette-btn palette-3d" data-add="gauge_3d_bar"><b>🧊</b><span>3D LED Bar</span></button>
+          <button class="palette-btn palette-3d" data-add="gauge_3d_pod"><b>📦</b><span>3D Metal Pod</span></button>
+          <button class="palette-btn palette-hi" data-add="logo_badge"><b>🛡</b><span>Logo / Badge</span></button>
+          <button class="palette-btn palette-hi" data-add="touch_btn"><b>🔘</b><span>Touch Switch</span></button>
+          <button class="palette-btn palette-3d" data-add="g_meter"><b>🎯</b><span>G-Force Radar</span></button>
+        </div>
+        <div class="section-header"><span>FORD MUSTANG ERAS</span></div>
+        <div class="palette-grid" style="margin-bottom:10px">
+          <button class="palette-btn palette-ford" data-add="mustang_65"><b>🐎</b><span>65 Mustang GT</span></button>
+          <button class="palette-btn palette-ford" data-add="mustang_fox"><b>5.0</b><span>Fox Body 5.0</span></button>
+          <button class="palette-btn palette-ford" data-add="mustang_cobra"><b>🐍</b><span>03 SVT Cobra</span></button>
+          <button class="palette-btn palette-ford" data-add="mustang_s550"><b>GT</b><span>S550 Shelby</span></button>
+        </div>
+        <div class="section-header"><span>RETRO / EXOTIC / AVIATION</span></div>
+        <div class="palette-grid" style="margin-bottom:10px">
+          <button class="palette-btn palette-exotic" data-add="knight_kitt"><b>⚡</b><span>84 KITT VFD</span></button>
+          <button class="palette-btn palette-exotic" data-add="retro_nixie"><b>🔥</b><span>Nixie Tubes</span></button>
+          <button class="palette-btn palette-exotic" data-add="retro_drum"><b>🎞</b><span>60s Spin Drum</span></button>
+          <button class="palette-btn palette-exotic" data-add="retro_aircraft"><b>✈</b><span>P-51 Cockpit</span></button>
+          <button class="palette-btn palette-exotic" data-add="retro_vfd_80s"><b>📟</b><span>80s JDM VFD</span></button>
+          <button class="palette-btn palette-exotic" data-add="retro_gto"><b>🏎</b><span>68 GTO Hood</span></button>
+        </div>
+        <div class="section-header"><span>OLD-SCHOOL ANALOG GAUGES</span></div>
+        <div class="palette-grid" style="margin-bottom:10px">
+          <button class="palette-btn palette-retro" data-add="vintage_ivory"><b>🕰</b><span>50s Ivory Dial</span></button>
+          <button class="palette-btn palette-retro" data-add="muscle_69"><b>🏁</b><span>69 Muscle Pod</span></button>
+          <button class="palette-btn palette-retro" data-add="autometer_white"><b>⚪</b><span>White Pro-Comp</span></button>
+          <button class="palette-btn palette-retro" data-add="ribbon_sweep"><b>══</b><span>60s Ribbon Spd</span></button>
+          <button class="palette-btn palette-retro" data-add="vintage_pod"><b>◔</b><span>Classic Aux Pod</span></button>
+          <button class="palette-btn palette-retro" data-add="gnx_square"><b>▣</b><span>80s Square Pod</span></button>
+        </div>
+        <div class="section-header"><span>MODERN &amp; DIGITAL GAUGES</span></div>
+        <div class="palette-grid">
+          <button class="palette-btn palette-hi" data-add="analog_dial"><b>🧭</b><span>Chrome Analog</span></button>
+          <button class="palette-btn palette-hi" data-add="swept_tach"><b>⟋</b><span>Swept Tach</span></button>
+          <button class="palette-btn palette-hi" data-add="semi_gauge"><b>◠</b><span>180° Arch</span></button>
+          <button class="palette-btn" data-add="arc_gauge"><b>◎</b><span>Neon Arc</span></button>
+          <button class="palette-btn" data-add="digital"><b>123</b><span>Digital Tile</span></button>
+          <button class="palette-btn" data-add="bar_gauge"><b>▬</b><span>Fuel / Bar</span></button>
+          <button class="palette-btn" data-add="dual_compare"><b>A/T</b><span>Dual Target</span></button>
+          <button class="palette-btn" data-add="chart"><b>∿</b><span>Live Chart</span></button>
+          <button class="palette-btn" data-add="shift_bar"><b>●●●</b><span>Shift Lenses</span></button>
+          <button class="palette-btn" data-add="status_pill"><b>◀▶</b><span>Indicator</span></button>
+          <button class="palette-btn" data-add="drag_timer"><b>⏱</b><span>0-60 / Drag</span></button>
+          <button class="palette-btn" data-add="media_video"><b>▶</b><span>Video / Art</span></button>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="section-header"><span>CANVAS TOOLS</span></div>
+        <div class="tool-row">
+          <label class="toggle-inline"><input type="checkbox" id="chkGrid" checked /> Snap Grid (8px)</label>
+          <label class="toggle-inline"><input type="checkbox" id="chkShowBounds" /> Edit Outlines</label>
+        </div>
+        <div class="tool-row" style="margin-top:8px">
+          <button id="btnAutoScale" class="btn btn-secondary btn-sm full-w">Auto-Fit Layout to Board</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER STAGE: LIVE INTERACTIVE ESP32 DISPLAY + SIMULATOR -->
+    <section class="center-stage">
+      <div class="canvas-bezel">
+        <div class="bezel-header">
+          <span id="bezelBoardLabel">Waveshare ESP32-S3 5" Touch (800×480)</span>
+          <span class="bezel-hint">Drag to move · Drag ANY corner or edge handle to resize · Arrow keys nudge · Del removes</span>
+        </div>
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="dashCanvas" width="800" height="480"></canvas>
+          <div id="bootOverlay" class="boot-overlay hidden" title="Click to skip boot preview">
+            <img id="bootImg" class="boot-media hidden" alt="Custom Boot Animation" />
+            <video id="bootVid" class="boot-media hidden" muted playsinline></video>
+            <div class="boot-bar-wrap"><div id="bootBarFill" class="boot-bar-fill"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LIVE HOLLEY TERMINATOR X MAX SIMULATOR STRIP -->
+      <div class="sim-dock">
+        <div class="sim-header">
+          <div class="sim-title">
+            <span class="pulse-dot"></span>
+            HOLLEY TERMINATOR X MAX LIVE SIMULATOR
+          </div>
+          <div class="sim-modes">
+            <button class="sim-mode-btn active" data-sim="street">Street Wagon Cruise</button>
+            <button class="sim-mode-btn" data-sim="drag">WOT Rip / Drag</button>
+            <button class="sim-mode-btn" data-sim="idle">Cam Idle</button>
+            <button class="sim-mode-btn" data-sim="manual">Manual Sliders</button>
+          </div>
+          <div class="sim-quick-btns">
+            <button id="btnEngineAudio" class="btn-mini btn-audio-mini" title="Hear Live Synthesized V8 + Turbo Spool + BOV + Blinker Relay!">🔊 V8 Audio</button>
+            <button id="btnSimLeft" class="btn-mini">◀ Blink L</button>
+            <button id="btnSimHiBeam" class="btn-mini">Hi Beam</button>
+            <button id="btnSimRight" class="btn-mini">Blink R ▶</button>
+            <button id="btnResetPeaks" class="btn-mini">Reset Peaks</button>
+            <button id="btnTriggerFuel" class="btn-mini btn-warn-mini">Low Fuel</button>
+            <button id="btnTriggerOil" class="btn-mini btn-danger-mini">Low Oil</button>
+            <button id="btnTriggerLean" class="btn-mini btn-danger-mini">Lean</button>
+          </div>
+        </div>
+
+        <div id="manualSliders" class="manual-sliders hidden">
+          <label>RPM <input type="range" id="slRpm" min="0" max="7500" value="2800" /><span id="vlRpm">2800</span></label>
+          <label>BOOST <input type="range" id="slBoost" min="-15" max="28" step="0.5" value="6" /><span id="vlBoost">6.0</span></label>
+          <label>AFR <input type="range" id="slAfr" min="9.5" max="17" step="0.1" value="13.8" /><span id="vlAfr">13.8</span></label>
+          <label>FUEL % <input type="range" id="slFuelLvl" min="0" max="100" value="72" /><span id="vlFuelLvl">72</span></label>
+          <label>OIL PSI <input type="range" id="slOil" min="0" max="90" value="54" /><span id="vlOil">54</span></label>
+          <label>FUEL PSI <input type="range" id="slFuel" min="0" max="90" value="62" /><span id="vlFuel">62</span></label>
+          <label>CLT °F <input type="range" id="slClt" min="100" max="250" value="188" /><span id="vlClt">188</span></label>
+          <label>TRANS °F <input type="range" id="slTrans" min="100" max="250" value="175" /><span id="vlTrans">175</span></label>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: SELECTED WIDGET INSPECTOR -->
+    <aside class="panel right-panel">
+      <div class="section-header">
+        <span>WIDGET INSPECTOR</span>
+        <div id="inspectorActions" class="inline-actions hidden">
+          <button id="btnDupWidget" class="btn-mini">Copy</button>
+          <button id="btnDelWidget" class="btn-mini btn-danger-mini">Delete</button>
+        </div>
+      </div>
+
+      <div id="inspectorEmpty" class="empty-state">
+        Click any gauge or tile on the dash canvas to change its style, Holley channel, colors, or size — or drag any of its 8 white resize handles!
+      </div>
+
+      <div id="inspectorForm" class="inspector-form hidden">
+        <div class="field">
+          <label>Label</label>
+          <input id="wLabel" type="text" class="input-dark" />
+        </div>
+        <div class="field">
+          <label>Gauge / Widget Design</label>
+          <select id="wType" class="select-dark">
+            <optgroup label="Supercar All-In-One (Gauges Inside Gauges)">
+              <option value="combo_lfa_ring">Lexus LFA / Ferrari All-In-One Ring (RPM+MPH+Fuel+Temp)</option>
+              <option value="combo_bugatti_chrono">Bugatti / Pagani Watchmaker Triple-Subdial Chrono</option>
+              <option value="combo_porsche_pod">Porsche 911 GT3 RS Center Pod (Tach+MPH+OLED)</option>
+              <option value="combo_lambo_core">Lamborghini / McLaren Hex Core (RPM+MPH+Fuel+Boost)</option>
+            </optgroup>
+            <optgroup label="3D Animated Mechanical, Badges &amp; Switches">
+              <option value="anim_pistons">Live Pumping 3D V8 Pistons &amp; Spark RPM</option>
+              <option value="anim_blower">Live Spinning 3D Roots Blower Boost</option>
+              <option value="gauge_3d_turbine">Live Spinning 3D Turbo / Turbine Gauge</option>
+              <option value="anim_liquid_tank">Live Sloshing 3D Liquid Fuel / Coolant Tank</option>
+              <option value="gauge_3d_chrono">3D Deep-Well Billet Chronometer (Sapphire Dome)</option>
+              <option value="gauge_3d_bar">3D Extruded Isometric LED Bar (Fuel / RPM)</option>
+              <option value="gauge_3d_pod">3D Extruded Metallic Digital Pod</option>
+              <option value="logo_badge">Custom / Baked-In Logo Crest Badge</option>
+              <option value="touch_btn">Interactive Touch Relay / Function Button</option>
+            </optgroup>
+            <optgroup label="Ford Mustang Eras">
+              <option value="mustang_65">1965–66 Ford Mustang GT (Chrome Ring)</option>
+              <option value="mustang_fox">1987–93 Fox Body Mustang 5.0 GT</option>
+              <option value="mustang_cobra">2003–04 SVT Terminator Cobra (Aqua Glow)</option>
+              <option value="mustang_s550">2015–23 S550 Mustang / Shelby GT350</option>
+            </optgroup>
+            <optgroup label="Retro Exotic, Aviation &amp; Digital VFD">
+              <option value="knight_kitt">1984 C4 Corvette / Knight Rider KITT VFD</option>
+              <option value="retro_nixie">Hot-Rod Glowing Vacuum Nixie Tubes</option>
+              <option value="retro_drum">1960s Toronado Revolving Drum Speedo</option>
+              <option value="retro_aircraft">WWII P-51 Mustang Fighter Cockpit Dial</option>
+              <option value="retro_vfd_80s">1980s JDM 300ZX Digital VFD Bar</option>
+              <option value="retro_gto">1968 Pontiac GTO / Firebird Hood Tach</option>
+              <option value="g_meter">Live 3D G-Force / Accelerometer Radar</option>
+            </optgroup>
+            <optgroup label="Old-School / Vintage Analog">
+              <option value="vintage_ivory">1950s–60s Classic Cream / Ivory Dial</option>
+              <option value="muscle_69">1969 Muscle Deep-Dish Pod (Teal Glow)</option>
+              <option value="autometer_white">AutoMeter Pro-Comp White-Face Dial</option>
+              <option value="ribbon_sweep">1960s Wagon Horizontal Ribbon Speedo</option>
+              <option value="vintage_pod">Classic Fan-Sweep Aux Pod (Fuel/Oil/Temp)</option>
+              <option value="gnx_square">1980s Square-Pod Analog (GNX / Squarebody)</option>
+            </optgroup>
+            <optgroup label="Modern Motorsport &amp; Digital">
+              <option value="analog_dial">Pro-Touring Billet Chrome Analog</option>
+              <option value="swept_tach">Curved Swept RPM Tach (Holley / F1)</option>
+              <option value="semi_gauge">180° Half-Moon Arch Gauge</option>
+              <option value="arc_gauge">Pro 270° Neon Arc Gauge</option>
+              <option value="digital">Motorsport Digital Tile</option>
+              <option value="bar_gauge">Segmented LED Bar / Fuel E-F</option>
+              <option value="dual_compare">Dual Actual vs Target + Delta Bar</option>
+              <option value="chart">Live Glowing Waveform Chart</option>
+              <option value="shift_bar">Recessed Shift Light Lenses</option>
+              <option value="status_pill">Backlit Status / Turn Indicator</option>
+              <option value="drag_timer">0-60 / Drag Slip Timer</option>
+              <option value="media_video">Custom Video / Artwork Box</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="field" id="wChannelWrap">
+          <label>Holley CAN Channel</label>
+          <select id="wChannel" class="select-dark"></select>
+        </div>
+        <div class="field hidden" id="wMediaWrap">
+          <label>Assigned Video / Custom PNG</label>
+          <select id="wMediaSelect" class="select-dark"></select>
+        </div>
+        <div class="field hidden" id="wBadgeWrap">
+          <label>Logo / Crest Style</label>
+          <select id="wBadgePreset" class="select-dark">
+            <option value="wagon_crest">WAGON Winged Chrome Crest</option>
+            <option value="holley_efi">Holley Terminator X Max Shield</option>
+            <option value="bowtie_retro">Classic Street Gold/Chrome Bowtie</option>
+            <option value="ford_oval">Classic Blue &amp; Chrome Oval</option>
+            <option value="turbo_snail">Chrome Turbocharger Snail</option>
+            <option value="v8_shield">Classic Chrome V8 Shield</option>
+            <option value="checkered_flags">Crossed Checkered Racing Flags</option>
+            <option value="custom_upload">Custom Uploaded PNG / Logo (Pick Above)</option>
+          </select>
+        </div>
+        <div class="field hidden" id="wTouchBtnWrap">
+          <label>Touch Button Function</label>
+          <select id="wBtnAction" class="select-dark">
+            <option value="relay">Toggle Hardware Relay Output (GPIO)</option>
+            <option value="night_mode">Toggle Day / Night Auto-Dimmer</option>
+            <option value="sd_log">Start / Stop SD Card Datalog</option>
+            <option value="reset_peaks">Reset Peaks &amp; 0-60 Timer</option>
+          </select>
+          <div class="field" style="margin-top:6px">
+            <label>ESP32 Relay GPIO Pin (0 = Virtual Action)</label>
+            <input id="wBtnGpio" type="number" min="0" max="48" value="38" class="input-dark" />
+          </div>
+        </div>
+        <div class="field" id="wSecondaryWrap">
+          <label>Target / Compare Channel</label>
+          <select id="wSecondary" class="select-dark"></select>
+        </div>
+        <div class="field-grid-2">
+          <div class="field"><label>X (px)</label><input id="wX" type="number" class="input-dark" /></div>
+          <div class="field"><label>Y (px)</label><input id="wY" type="number" class="input-dark" /></div>
+          <div class="field"><label>Width</label><input id="wW" type="number" class="input-dark" /></div>
+          <div class="field"><label>Height</label><input id="wH" type="number" class="input-dark" /></div>
+        </div>
+        <div class="field-grid-2">
+          <div class="field"><label>Min Scale</label><input id="wMin" type="number" step="0.1" class="input-dark" /></div>
+          <div class="field"><label>Max Scale</label><input id="wMax" type="number" step="0.1" class="input-dark" /></div>
+        </div>
+        <div class="field-grid-2">
+          <div class="field"><label>Redline</label><input id="wRedline" type="number" step="10" class="input-dark" /></div>
+          <div class="field"><label>Accent / Glow</label><input id="wColor" type="color" class="color-dark" /></div>
+        </div>
+
+        <div class="inspector-divider">GAUGE COLORS</div>
+        <div class="swatch-row" id="wQuickSwatches">
+          <button type="button" class="swatch-dot" data-hex="#EF4444" style="background:#EF4444" title="Holley Red"></button>
+          <button type="button" class="swatch-dot" data-hex="#F97316" style="background:#F97316" title="Race Orange"></button>
+          <button type="button" class="swatch-dot" data-hex="#FACC15" style="background:#FACC15" title="Gold Amber"></button>
+          <button type="button" class="swatch-dot" data-hex="#22C55E" style="background:#22C55E" title="Acid Green"></button>
+          <button type="button" class="swatch-dot" data-hex="#38BDF8" style="background:#38BDF8" title="Cyber Cyan"></button>
+          <button type="button" class="swatch-dot" data-hex="#3B82F6" style="background:#3B82F6" title="Cobalt Blue"></button>
+          <button type="button" class="swatch-dot" data-hex="#A855F7" style="background:#A855F7" title="Ultraviolet"></button>
+          <button type="button" class="swatch-dot" data-hex="#F8FAFC" style="background:#F8FAFC" title="Pure White"></button>
+        </div>
+        <div class="field-grid-2">
+          <div class="field"><label>Needle Color</label><input id="wNeedleColor" type="color" class="color-dark" /></div>
+          <div class="field"><label>Face / BG</label><input id="wBgColor" type="color" class="color-dark" /></div>
+          <div class="field"><label>Bezel / Rim</label><input id="wBezelColor" type="color" class="color-dark" /></div>
+          <div class="field"><label>Value Text</label><input id="wTextColor" type="color" class="color-dark" /></div>
+          <div class="field"><label>Ticks / Scale</label><input id="wTickColor" type="color" class="color-dark" /></div>
+          <div class="field"><label>Redline Zone</label><input id="wRedlineColor" type="color" class="color-dark" /></div>
+        </div>
+        <div class="tool-row" style="margin-top:4px">
+          <button type="button" id="btnApplyGaugeColorsAll" class="btn-mini" style="flex:1">Apply to All on Page</button>
+          <button type="button" id="btnResetGaugeColors" class="btn-mini">Reset Theme</button>
+        </div>
+
+        <label class="toggle-inline" style="margin-top:6px">
+          <input type="checkbox" id="wShowPeak" /> Show Peak Hold Badge
+        </label>
+        <label class="toggle-inline hidden" id="wPopupOnlyWrap" style="margin-top:4px;color:#38bdf8;font-weight:700">
+          <input type="checkbox" id="wPopupOnly" /> Pop-Up Only When ON (Hidden When Off)
+        </label>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ==================== TAB 2: THEMES, ARTWORK & BOOT VIDEO ==================== -->
+  <main id="tab-themes" class="tab-panel scroll-panel">
+    <div class="card">
+      <div class="section-header">
+        <h2 style="margin:0">18 One-Click Automotive &amp; Exotic Color Themes</h2>
+        <button id="btnApplyColorsToAll" class="btn btn-secondary btn-sm">Sync All Gauges to Theme Colors</button>
+      </div>
+      <p class="muted">Click any theme to instantly re-skin the background artwork, bezels, needles, accents, and housing style across your entire dash.</p>
+      <div id="themeSwatches" class="theme-grid"></div>
+    </div>
+
+    <div class="two-col-grid" style="margin-top:16px">
+      <!-- BACKGROUND ARTWORK & CUSTOM COLORS -->
+      <div class="card">
+        <h2>Background Artwork &amp; Custom Colors</h2>
+        <p class="muted">Pick a procedural motorsport/classic artwork background, or upload your own wagon photo / custom graphic and set it as the dash background!</p>
+
+        <div class="field">
+          <label>Background Artwork Style</label>
+          <select id="bgStyleSelect" class="select-dark"></select>
+        </div>
+        <div class="field" style="margin-top:10px">
+          <label>Gauge Card / Bezel Housing Style</label>
+          <select id="cardStyleSelect" class="select-dark"></select>
+        </div>
+        <div class="field" style="margin-top:10px">
+          <label>Custom Background Dimmer (keeps gauges super readable over photos): <b id="bgDimVal">45%</b></label>
+          <input id="setBgDim" type="range" min="0" max="85" value="45" style="accent-color:#38bdf8" />
+        </div>
+
+        <h3 style="margin:16px 0 8px;font-size:13px;color:#cbd5e1">Day &amp; Night Auto-Dimmer (Headlight Trigger)</h3>
+        <div class="field-grid-2">
+          <div class="field"><label>Day Brightness (%)</label><input id="setDayBright" type="number" min="40" max="100" value="95" class="input-dark" /></div>
+          <div class="field"><label>Night Brightness (%)</label><input id="setNightBright" type="number" min="15" max="80" value="35" class="input-dark" /></div>
+          <div class="field">
+            <label>Night Vision Tint</label>
+            <select id="setNightTint" class="select-dark">
+              <option value="dim_only">Clean Low-Glare Dim</option>
+              <option value="warm_amber">Warm Amber Night Drive</option>
+              <option value="red_cockpit">Deep Red Stealth Cockpit</option>
+            </select>
+          </div>
+          <div class="field"><label>Headlight 12V→3.3V GPIO</label><input id="setHeadlightGpio" type="number" min="-1" max="48" value="11" class="input-dark" /></div>
+        </div>
+
+        <h3 style="margin:16px 0 8px;font-size:13px;color:#cbd5e1">Fine-Tune Custom Palette Colors</h3>
+        <div class="color-grid-4">
+          <div class="field"><label>Primary Accent</label><input id="colAccent" type="color" class="color-dark" /></div>
+          <div class="field"><label>Analog Needle</label><input id="colNeedle" type="color" class="color-dark" /></div>
+          <div class="field"><label>Chrome / Bezel</label><input id="colBezel" type="color" class="color-dark" /></div>
+          <div class="field"><label>Numbers / Text</label><input id="colText" type="color" class="color-dark" /></div>
+          <div class="field"><label>Card Surface</label><input id="colCard" type="color" class="color-dark" /></div>
+          <div class="field"><label>Card Border</label><input id="colBorder" type="color" class="color-dark" /></div>
+          <div class="field"><label>Base BG</label><input id="colBg" type="color" class="color-dark" /></div>
+          <div class="field"><label>Secondary</label><input id="colSecondary" type="color" class="color-dark" /></div>
+        </div>
+      </div>
+
+      <!-- CUSTOM BOOT VIDEO / IMAGE & ARTWORK UPLOADER -->
+      <div class="card">
+        <div class="section-header">
+          <h2 style="margin:0">Custom Boot Video, Background Art &amp; Video Library</h2>
+          <button id="btnPreviewBoot2" class="btn btn-primary btn-sm">▶ Preview Boot</button>
+        </div>
+        <p class="muted">
+          Upload any <b>MP4, MOV, WEBM, GIF, PNG, or JPG</b>. Use it as your <b>Power-On Boot Video/Logo</b>, your <b>Dash Background Wallpaper</b>, or loop it in a <b>Show/Video Widget</b>!
+        </p>
+
+        <div id="uploadDropzone" class="dropzone">
+          <input id="mediaFileInput" type="file" accept=".png,.jpg,.jpeg,.webp,.gif,.mp4,.mov,.webm,.avi" hidden />
+          <div class="dropzone-icon">🎬</div>
+          <div><b>Click or Drag &amp; Drop a Video or Artwork Image here</b></div>
+          <div class="muted" style="margin:4px 0 0;font-size:11.5px">Supports MP4, MOV, WEBM, GIF, PNG, JPG — auto-fitted to your ESP32 resolution</div>
+        </div>
+        <div id="uploadStatus" class="gen-info hidden"></div>
+
+        <div class="field-grid-2" style="margin-top:12px">
+          <div class="field">
+            <label>Boot Splash Duration (sec)</label>
+            <input id="setBootDuration" type="number" min="1" max="15" value="4" class="input-dark" />
+          </div>
+          <div class="field">
+            <label>Active Boot Screen</label>
+            <input id="activeBootLabel" type="text" class="input-dark" readonly value="Default Motorsport Splash" />
+          </div>
+        </div>
+
+        <div id="mediaGrid" class="media-grid"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== TAB 3: FUEL, SHIFT LIGHTS & SAFETY ALARMS ==================== -->
+  <main id="tab-alerts" class="tab-panel scroll-panel">
+    <div class="two-col-grid">
+      <div class="card">
+        <h2>Street Wagon Fuel Tank &amp; Sender Setup</h2>
+        <p class="muted">Calibrates Fuel Level %, Miles-to-Empty Range, and Low Fuel warning from your wagon's tank sender (wired to Holley Input #1).</p>
+        <div class="field-grid-2">
+          <div class="field"><label>Fuel Tank Size (Gallons)</label><input id="setTankGal" type="number" step="0.5" value="18" class="input-dark" /></div>
+          <div class="field">
+            <label>Fuel Level Sender Type</label>
+            <select id="setFuelSender" class="select-dark">
+              <option>GM 0-90 Ohm (Holley IO #1)</option>
+              <option>GM 40-250 Ohm (Late Model)</option>
+              <option>Ford / Mopar 73-10 Ohm</option>
+              <option>Aftermarket 240-33 Ohm</option>
+              <option>0-5V Linear Tank Sensor</option>
+            </select>
+          </div>
+        </div>
+
+        <h2 style="margin-top:18px">Sequential Shift Light Ladder</h2>
+        <div class="field-grid-2">
+          <div class="field"><label>Start RPM (Green)</label><input id="shStart" type="number" step="100" class="input-dark" /></div>
+          <div class="field"><label>Mid RPM (Amber)</label><input id="shMid" type="number" step="100" class="input-dark" /></div>
+          <div class="field"><label>Shift RPM (Red Flash)</label><input id="shShift" type="number" step="100" class="input-dark" /></div>
+          <div class="field"><label>Redline RPM</label><input id="shRedline" type="number" step="100" class="input-dark" /></div>
+          <div class="field"><label>LED Segments</label><input id="shLeds" type="number" min="6" max="20" class="input-dark" /></div>
+          <div class="field" style="justify-content:flex-end">
+            <label class="toggle-inline"><input type="checkbox" id="shEnabled" checked /> Shift Bar Enabled</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Wi-Fi Portal &amp; SD Datalogger</h2>
+        <p class="muted">Connect from your phone/laptop in the car to <b>http://192.168.4.1</b> to view live telemetry, toggle SD logging, or push Wi-Fi OTA updates.</p>
+        <div class="field-grid-2">
+          <div class="field"><label>Wi-Fi Hotspot SSID</label><input id="setWifiSsid" type="text" class="input-dark" /></div>
+          <div class="field"><label>Wi-Fi Password</label><input id="setWifiPass" type="text" class="input-dark" /></div>
+          <div class="field"><label>SD Log Rate (Hz)</label><input id="setLogHz" type="number" min="5" max="50" class="input-dark" /></div>
+          <div class="field"><label>Default Brightness (%)</label><input id="setBright" type="number" min="15" max="100" class="input-dark" /></div>
+        </div>
+        <div class="tool-row" style="margin-top:12px">
+          <label class="toggle-inline"><input type="checkbox" id="setDemoFallback" checked /> Auto Demo Mode When Off Car</label>
+          <label class="toggle-inline"><input type="checkbox" id="setAutoLog" checked /> Auto-Start SD Log on WOT Launch</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="section-header">
+        <h2 style="margin:0">Engine, Fuel &amp; Transmission Safety Alarms</h2>
+        <button id="btnAddAlert" class="btn btn-secondary btn-sm">+ Add Safety Rule</button>
+      </div>
+      <p class="muted">Smart gated alarms prevent false triggers at key-on (e.g. Low Oil Pressure only fires when RPM &gt; 600; Lean AFR only fires when Boost &gt; 4 PSI).</p>
+      <div id="alertsTableWrap" class="table-wrap"></div>
+    </div>
+  </main>
+
+  <!-- ==================== TAB 4: HOLLEY CAN BUS & WIRING ==================== -->
+  <main id="tab-canmap" class="tab-panel scroll-panel">
+    <div class="two-col-grid">
+      <div class="card">
+        <h2>Board Wiring Guide — <span id="wiringBoardName"></span></h2>
+        <p id="wiringBoardNotes" class="muted"></p>
+        <ul id="wiringList" class="wiring-list"></ul>
+        <div class="holley-plug-box">
+          <h4>Holley Terminator X Max 4-Pin CAN Harness Colors</h4>
+          <div class="wire-row"><span class="wire-dot" style="background:#f97316;border:2px solid #000"></span><b>Orange / Black</b> — CAN High (1 Mbps)</div>
+          <div class="wire-row"><span class="wire-dot" style="background:#f97316"></span><b>Solid Orange</b> — CAN Low (1 Mbps)</div>
+          <div class="wire-row"><span class="wire-dot" style="background:#ef4444"></span><b>Red / White</b> — 12V Switched Ignition (use 12V→5V 3A Buck!)</div>
+          <div class="wire-row"><span class="wire-dot" style="background:#475569"></span><b>Black / White</b> — Ground</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Holley CAN + Street Wagon Signals</h2>
+        <ul class="spec-list">
+          <li><b>Bus Speed:</b> 1,000,000 bps (1 Mbps) — ESP32 TWAI <code>LISTEN_ONLY</code> mode (100% safe passive monitor)</li>
+          <li><b>Frame Format:</b> 29-bit Extended ID masked with <code>0xFFFFF800</code>, Big-Endian 32-bit IEEE-754 float in Bytes 0..3</li>
+          <li><b>Wagon Fuel Level Sender:</b> Wire your GM 0–90Ω tank sender to Holley IO Input #1 (<code>0x1E501000</code>) for Fuel %, Range, and Low Fuel Warning!</li>
+          <li><b>Turn Signals &amp; High Beam:</b> Wire 12V→3.3V dividers to Holley I/O inputs (or spare ESP32 GPIOs) so your dash replaces the factory wagon cluster completely.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2>Live Verified Holley Terminator X Max + Street Wagon Channel Map</h2>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Channel</th>
+              <th>Category</th>
+              <th>Masked 29-bit CAN ID</th>
+              <th>Live Sim Value</th>
+              <th>Simulated Big-Endian Hex Frame</th>
+              <th>Unit</th>
+            </tr>
+          </thead>
+          <tbody id="canMapBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== TAB 5: BUILD & FLASH ESP32 ==================== -->
+  <main id="tab-flash" class="tab-panel scroll-panel">
+    <div id="cloudModeBanner" class="guide-callout callout-info hidden" style="margin:0 0 14px">
+      <b>☁️ Public Website (Cloud) Mode Active:</b> Design your dash from any phone or computer anywhere in the world! Click <b>Download Firmware + SD ZIP</b> below to get your complete ESP32 project + microSD files (or export/import your <code>.json</code> layout to share with buddies). Direct USB COM-port flashing requires running local TermX Dash Studio on the PC plugged into your ESP32.
+    </div>
+    <div class="two-col-grid">
+      <div class="card">
+        <h2>1. ESP32 Toolchain &amp; USB Port</h2>
+        <div id="toolchainStatus" class="status-box">Checking toolchain...</div>
+        <div class="tool-row" style="margin-top:12px">
+          <button id="btnInstallToolchain" class="btn btn-secondary">Install ESP32 Toolchain (PlatformIO)</button>
+          <button id="btnRefreshPorts" class="btn btn-secondary">Refresh COM Ports</button>
+        </div>
+
+        <div class="field" style="margin-top:16px">
+          <label>Connected USB COM Port</label>
+          <select id="comPortSelect" class="select-dark"></select>
+        </div>
+        <div class="tool-row" style="margin-top:14px">
+          <button id="btnExportJson" class="btn btn-secondary btn-sm">Export Layout (.json)</button>
+          <button id="btnImportJson" class="btn btn-secondary btn-sm">Import Layout (.json)</button>
+          <input id="importJsonInput" type="file" accept=".json" hidden />
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. Generate Firmware + SD Video Pack &amp; Flash</h2>
+        <p class="muted">Generates your custom C++/LVGL 9 dash firmware with your exact theme, gauge styles, boot splash (`boot_splash.h`), and microSD `.mjpeg` video files.</p>
+        <div class="flash-btn-grid">
+          <button id="btnGenOnly" class="btn btn-secondary">Generate C++ + SD Pack</button>
+          <button id="btnBuildOnly" class="btn btn-secondary">Compile Firmware (.bin)</button>
+          <button id="btnBuildFlash" class="btn btn-primary">Build &amp; Flash Over USB</button>
+          <button id="btnZip2" class="btn btn-secondary">Download Firmware + SD ZIP</button>
+        </div>
+        <div id="genResultInfo" class="gen-info hidden"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="section-header">
+        <h2 style="margin:0">Live Build &amp; USB Flash Console</h2>
+        <button id="btnClearLog" class="btn-mini">Clear Console</button>
+      </div>
+      <pre id="flashConsole" class="console-out">Ready. Pick a theme &amp; background artwork, arrange your gauges, upload a custom boot video/logo, and click "Build & Flash Over USB".</pre>
+    </div>
+  </main>
+
+  <!-- ==================== TAB 6: COMPLETE BUILD, PARTS, WIRING & PHONE GUIDE ==================== -->
+  <main id="tab-guide" class="tab-panel scroll-panel">
+    <div class="guide-hero card">
+      <div class="guide-hero-top">
+        <div>
+          <span class="guide-kicker">HOLLEY TERMINATOR X MAX · COMPLETE DIY STREET WAGON INSTALL</span>
+          <h1 style="margin:4px 0 6px;font-size:22px">Everything to Buy, Wire, Flash &amp; Control From Your Phone</h1>
+          <p class="muted" style="margin:0">
+            Complete ~$110 build guide for your <b id="guideActiveBoard">Waveshare ESP32-S3 5" Touch</b> — covers exact parts with links, Holley CAN bus hookup, safe 12V→3.3V Turn Signals / High Beam / Night-Dimmer wiring, Touch Relay switches, MicroSD boot video, and updating layouts wirelessly from your phone.
+          </p>
+        </div>
+        <button id="btnPrintGuide" class="btn btn-secondary" style="white-space:nowrap">🖨 Print / Save PDF</button>
+      </div>
+      <div class="guide-jump-bar">
+        <a class="guide-pill" href="#g-parts">🛒 1. What to Buy &amp; Links</a>
+        <a class="guide-pill" href="#g-diagram">🔌 2. Master Wiring Diagram</a>
+        <a class="guide-pill" href="#g-holley">⚡ 3. Holley CAN &amp; Power</a>
+        <a class="guide-pill" href="#g-signals">🚦 4. Turn Signals, High Beam &amp; Night-Dim</a>
+        <a class="guide-pill" href="#g-relays">🔘 5. Fuel Sender &amp; Touch Relays</a>
+        <a class="guide-pill" href="#g-phone">📱 6. Change Layouts &amp; Update via Phone</a>
+        <a class="guide-pill" href="#g-flash">💾 7. First-Time Flash &amp; SD Card</a>
+      </div>
+    </div>
+
+    <!-- SECTION 1: SHOPPING LIST -->
+    <div id="g-parts" class="card guide-section">
+      <div class="section-header">
+        <h2 style="margin:0">1. What to Buy &amp; Where (Complete Shopping List)</h2>
+        <span class="guide-cost-badge">Total Typical Build: ~$105 – $130 (vs $1,100 Holley Pro Dash!)</span>
+      </div>
+      <p class="muted">You do <b>not</b> need an external CAN adapter if you buy one of the Waveshare S3 boards below — they have an isolated CAN transceiver, screw terminals, 16MB Flash, 8MB PSRAM, and a microSD slot built right onto the back of the screen.</p>
+      <div class="table-wrap">
+        <table class="data-table guide-parts-table">
+          <thead>
+            <tr>
+              <th>Part</th>
+              <th>Need?</th>
+              <th>Est. Cost</th>
+              <th>Why You Need It</th>
+              <th>Where to Buy (Links)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>Waveshare ESP32-S3-Touch-LCD-5</b><br/><span class="muted-sm">5" 800×480 IPS + Built-In CAN + SD</span></td>
+              <td><span class="tag-req">PICK 1 SCREEN</span></td>
+              <td><b>~$48</b></td>
+              <td><b>Best all-around!</b> Crisp 5" capacitive touchscreen with built-in CAN-H / CAN-L terminal, Wi-Fi, and microSD slot. Fits classic dashes easily.</td>
+              <td class="link-cell">
+                <a target="_blank" rel="noopener" href="https://www.waveshare.com/esp32-s3-touch-lcd-5.htm">Waveshare Official ↗</a>
+                <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=Waveshare+ESP32-S3-Touch-LCD-5">Amazon ↗</a>
+                <a target="_blank" rel="noopener" href="https://www.waveshare.com/wiki/ESP32-S3-Touch-LCD-5">Pinout Wiki ↗</a>
+              </td>
+            </tr>
+            <tr>
+              <td><b>Waveshare ESP32-S3-Touch-LCD-7</b><br/><span class="muted-sm">7" 800×480 IPS + Built-In CAN + SD</span></td>
+              <td><span class="tag-opt">ALT BIGGER</span></td>
+              <td><b>~$55</b></td>
+              <td>Full 7" Holley Pro-Dash size! Same 800×480 resolution &amp; onboard CAN if you have room in the wagon cluster bezel.</td>
+              <td class="link-cell">
+                <a target="_blank" rel="noopener" href="https://www.waveshare.com/esp32-s3-touch-lcd-7.htm">Waveshare Official ↗</a>
+                <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=Waveshare+ESP32-S3-Touch-LCD-7">Amazon ↗</a>
+                <a target="_blank" rel="noopener" href="https://www.waveshare.com/wiki/ESP32-S3-Touch-LCD-7">Pinout Wiki ↗</a>
+              </td>
+            </tr>
+            <tr>
+              <td><b>Holley 558-465 CAN Bus Y-Splitter</b><br/><span class="muted-sm">4-Pin Shielded CAN Splitter Harness</span></td>
+              <td><span class="tag-req">REQUIRED*</span></td>
+              <td><b>~$35</b></td>
+              <td>Lets you keep your 3.5" Holley handheld (or laptop tuning cable) plugged in <b>at the same time</b> as your new ESP32 dash.</td>
+              <td class="link-cell">
+                <a target="_blank" rel="noopener" href="https://www.summitracing.com/parts/hly-558-465">Summit Racing ↗</a>
+                <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=Holley+558-465+CAN+splitter">Amazon ↗</a>
+              </td>
+            </tr>
+            <tr>
+              <td><b>Holley 570-229 4-Pin CAN Plug Kit</b><br/><span class="muted-sm">Or 4-Pin Holley CAN Bare Pigtail</span></td>
+              <td><span class="tag-opt">RECOMMENDED</span></td>
+              <td><b>~$15</b></td>
+              <td>Plugs cleanly into the second port of the 558-465 splitter so you never have to cut or splice your factory Holley harness!</td>
+              <td class="link-cell">
+                <a target="_blank" rel="noopener" href="https://www.summitracing.com/parts/hly-570-229">Summit Racing ↗</a>
+                <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=Holley+4+pin+CAN+pigtail+Terminator+X">Amazon ↗</a>
+              </td>
+            </tr>
+            <tr>
+              <td><b>12V→5V 3A Waterproof Automotive Buck Converter (USB-C)</b></td>
+              <td><span class="tag-req">REQUIRED</span></td>
+              <td><b>~$9</b></td>
+              <td>Steps dirty 12V–14.8V alternator power down to clean 5V 3A so engine cranking &amp; voltage spikes never reboot or fry the screen.</td>
+              <td class="link-cell">
+                <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=12V+to+5V+3A+waterproof+buck+converter+USB-C+car">Amazon ↗</a>
+              </td>
+            </tr>
+            <tr>
+              <td><b>4-Channel PC817 12V-to-3.3V Optocoupler Isolation Board</b></td>
+              <td><span class="tag-req">FOR SIGNALS</span></td>
+              <td><b>~$7</b></td>
+              <td><b>Saves your ESP32!</b> Safely translates your wagon's 12V Left Turn, Right Turn, High Beam &amp; Headlight wires into 3.3V signals with complete optical isolation.</td>
+              <td class="link-cell">
+                <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=PC817+4+channel+12V+to+3.3V+optocoupler+isolation+board">Amazon ↗</a>
+              </td>
+            </tr>
+            <tr>
+              <td><b>SanDisk 32GB Ultra MicroSDHC Card</b><br/><span class="muted-sm">Format FAT32 (stay ≤ 32GB!)</span></td>
+              <td><span class="tag-req">REQUIRED</span></td>
+              <td><b>~$8</b></td>
+              <td>Stores your custom <b>WAGON Bomb Boot Video (<code>/boot.mjpeg</code>)</b> and saves 20Hz CSV datalogs + 0–60 / 1/4-mile drag slips.</td>
+              <td class="link-cell">
+                <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=SanDisk+32GB+Ultra+microSDHC+card">Amazon ↗</a>
+              </td>
+            </tr>
+            <tr>
+              <td><b>Add-A-Circuit Fuse Tap + 5A Fuse &amp; 22 AWG Twisted-Pair Wire</b></td>
+              <td><span class="tag-req">REQUIRED</span></td>
+              <td><b>~$10</b></td>
+              <td>Clean switched ignition 12V power tap + twisted pair wire keeps the 1 Mbps Holley CAN signal completely noise-free near ignition coils.</td>
+              <td class="link-cell">
+                <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=add+a+circuit+fuse+tap+5A">Fuse Tap ↗</a>
+                <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=22+AWG+twisted+pair+shielded+CAN+bus+wire">CAN Wire ↗</a>
+              </td>
+            </tr>
+            <tr>
+              <td><b>4-Ch 3.3V Opto Relay Board + 40A Bosch Auto Relays</b></td>
+              <td><span class="tag-opt">OPTIONAL</span></td>
+              <td><b>~$18</b></td>
+              <td>Only needed if you want to wire on-screen <b>Touch Buttons</b> to trigger real car accessories (Exhaust Cutout, Fan Override, Line Lock, Fuel Pump 2).</td>
+              <td class="link-cell">
+                <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=4+channel+3.3V+relay+module+ESP32">3.3V Relay ↗</a>
+                <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=40A+12V+automotive+relay+harness+kit">40A Auto Relays ↗</a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SECTION 2: VISUAL MASTER WIRING DIAGRAM (SVG) -->
+    <div id="g-diagram" class="card guide-section">
+      <h2>2. Visual Master Wiring Diagram (Whole Car Overview)</h2>
+      <p class="muted">Every wire in the entire install — keep <b>12V car signals</b> on the left side of the Buck Converter &amp; PC817 Optocoupler, and <b>3.3V / 5V logic</b> on the ESP32 side.</p>
+      <div class="svg-diagram-wrap">
+        <svg viewBox="0 0 980 410" xmlns="http://www.w3.org/2000/svg" class="wiring-svg">
+          <defs>
+            <linearGradient id="bgBox" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#131c2e"/><stop offset="100%" stop-color="#0a101d"/></linearGradient>
+            <linearGradient id="espBox" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#18243a"/><stop offset="100%" stop-color="#0d1526"/></linearGradient>
+          </defs>
+          <!-- HOLLEY ECU BOX -->
+          <rect x="14" y="18" width="245" height="122" rx="10" fill="url(#bgBox)" stroke="#ef4444" stroke-width="2"/>
+          <text x="28" y="42" fill="#ef4444" font-size="13" font-weight="900">HOLLEY TERMINATOR X MAX</text>
+          <text x="28" y="59" fill="#94a3b8" font-size="11">4-Pin CAN Plug (via 558-465 Splitter)</text>
+          <text x="28" y="81" fill="#fb923c" font-size="11.5" font-weight="700">● Orange / Black  →  CAN HIGH (1 Mbps)</text>
+          <text x="28" y="100" fill="#f97316" font-size="11.5" font-weight="700">● Solid Orange    →  CAN LOW  (1 Mbps)</text>
+          <text x="28" y="119" fill="#cbd5e1" font-size="11.5" font-weight="700">● Black / White   →  Shared GND</text>
+
+          <!-- POWER BUCK BOX -->
+          <rect x="14" y="154" width="245" height="90" rx="10" fill="url(#bgBox)" stroke="#f59e0b" stroke-width="2"/>
+          <text x="28" y="177" fill="#f59e0b" font-size="12.5" font-weight="900">12V IGNITION + 5A FUSE</text>
+          <text x="28" y="196" fill="#e2e8f0" font-size="11">Wagon Key-On 12V  ──►  12V→5V 3A</text>
+          <text x="28" y="213" fill="#e2e8f0" font-size="11">Automotive Buck Converter (Waterproof)</text>
+          <text x="28" y="232" fill="#4ade80" font-size="11" font-weight="800">Clean 5V 3A Out → ESP32 USB-C / 5V</text>
+
+          <!-- WAGON 12V SIGNALS -> OPTOCOUPLER -->
+          <rect x="14" y="258" width="245" height="136" rx="10" fill="url(#bgBox)" stroke="#22c55e" stroke-width="2"/>
+          <text x="28" y="281" fill="#22c55e" font-size="12.5" font-weight="900">WAGON 12V DASH SIGNALS</text>
+          <text x="28" y="301" fill="#86efac" font-size="11.5">● Left Turn Flasher (+12V)   → IN1+</text>
+          <text x="28" y="320" fill="#86efac" font-size="11.5">● Right Turn Flasher (+12V) → IN2+</text>
+          <text x="28" y="339" fill="#60a5fa" font-size="11.5">● High Beam Wire (+12V)     → IN3+</text>
+          <text x="28" y="358" fill="#fde047" font-size="11.5">● Park / Dash Lights (+12V) → IN4+</text>
+          <text x="28" y="380" fill="#94a3b8" font-size="10.5">All IN- terminals → Chassis Ground</text>
+
+          <!-- PC817 OPTO ISOLATOR BOX -->
+          <rect x="308" y="264" width="168" height="124" rx="10" fill="#0f1b16" stroke="#22c55e" stroke-width="2" stroke-dasharray="5,3"/>
+          <text x="392" y="287" text-anchor="middle" fill="#4ade80" font-size="12" font-weight="900">PC817 4-CH OPTO</text>
+          <text x="392" y="304" text-anchor="middle" fill="#94a3b8" font-size="10.5">12V IN  ⚡  3.3V OUT</text>
+          <text x="392" y="324" text-anchor="middle" fill="#e2e8f0" font-size="10.5">100% Optical Isolation</text>
+          <text x="392" y="344" text-anchor="middle" fill="#fca5a5" font-size="10.5" font-weight="800">NEVER put 12V directly</text>
+          <text x="392" y="359" text-anchor="middle" fill="#fca5a5" font-size="10.5" font-weight="800">on ESP32 GPIO pins!</text>
+          <text x="392" y="378" text-anchor="middle" fill="#38bdf8" font-size="10.5">VCC = 3.3V · GND = GND</text>
+
+          <!-- CENTER ESP32 SCREEN -->
+          <rect x="524" y="32" width="230" height="346" rx="14" fill="url(#espBox)" stroke="#38bdf8" stroke-width="2.5"/>
+          <text x="639" y="58" text-anchor="middle" fill="#38bdf8" font-size="14" font-weight="900">WAVESHARE ESP32-S3</text>
+          <text x="639" y="76" text-anchor="middle" fill="#cbd5e1" font-size="11">5" or 7" 800×480 Touch + CAN</text>
+          <rect x="542" y="90" width="194" height="58" rx="7" fill="#080d16" stroke="#334155"/>
+          <text x="554" y="110" fill="#fb923c" font-size="11" font-weight="800">CAN_H  ◄─ Orange/Black</text>
+          <text x="554" y="126" fill="#f97316" font-size="11" font-weight="800">CAN_L  ◄─ Solid Orange</text>
+          <text x="554" y="142" fill="#94a3b8" font-size="10.5">120Ω Switch: ON if end of bus</text>
+
+          <rect x="542" y="160" width="194" height="44" rx="7" fill="#080d16" stroke="#334155"/>
+          <text x="554" y="179" fill="#f59e0b" font-size="11" font-weight="800">5V / USB-C ◄─ 3A Buck Out</text>
+          <text x="554" y="195" fill="#94a3b8" font-size="10.5">MicroSD Slot: /boot.mjpeg + Logs</text>
+
+          <rect x="542" y="216" width="194" height="72" rx="7" fill="#080d16" stroke="#334155"/>
+          <text x="554" y="234" fill="#4ade80" font-size="11" font-weight="800">3.3V Signal Inputs (from Opto)</text>
+          <text x="554" y="250" fill="#e2e8f0" font-size="10.5">OUT1 → Left Turn · OUT2 → Right</text>
+          <text x="554" y="265" fill="#e2e8f0" font-size="10.5">OUT3 → High Beam</text>
+          <text x="554" y="280" fill="#fde047" font-size="10.5">OUT4 → Headlight Night-Dimmer</text>
+
+          <rect x="542" y="300" width="194" height="62" rx="7" fill="#080d16" stroke="#334155"/>
+          <text x="554" y="319" fill="#c084fc" font-size="11" font-weight="800">Wi-Fi AP + Optional Relays</text>
+          <text x="554" y="335" fill="#e2e8f0" font-size="10.5">Phone Portal: 192.168.4.1</text>
+          <text x="554" y="351" fill="#e2e8f0" font-size="10.5">Touch Out: GPIO 38 / 39 / 40</text>
+
+          <!-- RIGHT SIDE: PHONE + RELAYS -->
+          <rect x="794" y="32" width="172" height="148" rx="12" fill="url(#bgBox)" stroke="#818cf8" stroke-width="2"/>
+          <text x="880" y="56" text-anchor="middle" fill="#a5b4fc" font-size="12.5" font-weight="900">📱 YOUR PHONE</text>
+          <text x="880" y="74" text-anchor="middle" fill="#94a3b8" font-size="10.5">Wi-Fi: TermX-Wagon</text>
+          <text x="880" y="94" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="800">http://192.168.4.1</text>
+          <text x="808" y="116" fill="#e2e8f0" font-size="10.5">• Switch Dash Layouts</text>
+          <text x="808" y="133" fill="#e2e8f0" font-size="10.5">• Brightness / Night</text>
+          <text x="808" y="150" fill="#e2e8f0" font-size="10.5">• Flash New .bin (OTA)</text>
+          <text x="808" y="167" fill="#e2e8f0" font-size="10.5">• Upload Boot .mjpeg</text>
+
+          <rect x="794" y="216" width="172" height="162" rx="12" fill="url(#bgBox)" stroke="#f43f5e" stroke-width="2"/>
+          <text x="880" y="240" text-anchor="middle" fill="#fb7185" font-size="12" font-weight="900">OPTIONAL RELAYS</text>
+          <text x="880" y="257" text-anchor="middle" fill="#94a3b8" font-size="10.5">3.3V Board → 40A Auto</text>
+          <text x="808" y="280" fill="#e2e8f0" font-size="10.5">● CH1: Exhaust Cutout</text>
+          <text x="808" y="300" fill="#e2e8f0" font-size="10.5">● CH2: Cooling Fan Ovr</text>
+          <text x="808" y="320" fill="#e2e8f0" font-size="10.5">● CH3: Line Lock / 2-Step</text>
+          <text x="808" y="340" fill="#e2e8f0" font-size="10.5">● CH4: Fuel Pump / Aux</text>
+          <text x="808" y="364" fill="#94a3b8" font-size="10">Tap touch button on screen!</text>
+
+          <!-- CONNECTING LINES -->
+          <path d="M 259 80 L 542 106" stroke="#fb923c" stroke-width="3" fill="none"/>
+          <path d="M 259 98 L 542 122" stroke="#f97316" stroke-width="3" fill="none"/>
+          <path d="M 259 198 L 542 178" stroke="#f59e0b" stroke-width="3" fill="none"/>
+          <path d="M 259 325 L 308 325" stroke="#22c55e" stroke-width="3" fill="none"/>
+          <path d="M 476 325 L 502 325 L 502 252 L 542 252" stroke="#4ade80" stroke-width="3" fill="none"/>
+          <path d="M 754 110 L 794 110" stroke="#818cf8" stroke-width="2.5" stroke-dasharray="6,4" fill="none"/>
+          <path d="M 736 346 L 770 346 L 770 298 L 794 298" stroke="#f43f5e" stroke-width="2.5" fill="none"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- SECTION 3: HOLLEY CAN & POWER -->
+    <div id="g-holley" class="two-col-grid guide-section">
+      <div class="card">
+        <h2>3A. Holley Terminator X Max CAN Wiring</h2>
+        <ol class="guide-steps">
+          <li><b>Plug in the Holley 558-465 Y-Splitter</b> onto your Terminator X Max main harness CAN plug. Plug your 3.5" handheld back into Port 1, and plug your bare-wire CAN pigtail (570-229) into Port 2.</li>
+          <li><b>Connect ONLY 2 Data Wires + Ground</b> to the Waveshare CAN screw terminal:
+            <ul>
+              <li>Holley <b>Orange / Black</b> → Board <b>CAN_H</b></li>
+              <li>Holley <b>Solid Orange</b> → Board <b>CAN_L</b></li>
+              <li>Holley <b>Black / White</b> (or Chassis) → Board <b>GND</b></li>
+            </ul>
+          </li>
+          <li><b>Twist the CAN-H &amp; CAN-L pair</b> (~1 twist per inch) all the way from the ECU to the dash. Keep away from spark plug wires &amp; ignition coils.</li>
+          <li><b>120Ω Termination Jumper:</b> Turn the little onboard <code>120R</code> switch <b>ON</b> if this dash is the last device on the CAN branch; leave <b>OFF</b> if your handheld is already terminating the end.</li>
+          <li><b>Why It's 100% Safe for Your ECU:</b> TermX firmware runs ESP32 TWAI in <code>LISTEN_ONLY</code> mode at 1 Mbps — it passively reads live Holley broadcasts and can <i>never</i> write or corrupt your tune!</li>
+        </ol>
+        <div class="guide-callout callout-warn">
+          <b>Holley Tip:</b> Whenever you update your Holley Terminator X ECU firmware with a laptop, unplug the CAN splitter and plug your laptop cable straight into the main harness (Holley official recommendation).
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>3B. Safe Car Power Wiring (Do NOT Skip!)</h2>
+        <ol class="guide-steps">
+          <li>Find a <b>Switched Ignition 12V</b> slot in your wagon fuse box (power ONLY when key is ON/RUN — like Gauges, Radio, or Wipers).</li>
+          <li>Plug in an <b>Add-A-Circuit Fuse Tap</b> with a <b>5A fuse</b> for the new dash circuit.</li>
+          <li>Wire that 12V Switched lead + Chassis Ground into the <b>12V IN</b> side of your <b>12V→5V 3A Automotive Buck Converter</b>.</li>
+          <li>Plug the buck converter's <b>5V 3A USB-C output</b> straight into the Waveshare ESP32-S3 USB-C port (or 5V VIN header).</li>
+        </ol>
+        <div class="guide-callout callout-danger">
+          <b>CRITICAL:</b> Car electrical systems spike to <b>14.8V–18V</b> when the alternator charges or relays kick off. Even if a board advertises 12V VIN, using a $9 waterproof 12V→5V 3A automotive buck converter prevents random brownouts during starter cranking and saves your screen!
+        </div>
+        <div class="guide-callout callout-info">
+          <b>Bench Testing at Home:</b> Just plug the ESP32 into your PC or a phone charger over USB-C! After 2.5 seconds with no Holley CAN traffic, the built-in <b>Turbo LS + 4L80E Demo Simulator</b> automatically wakes up so you can test every gauge on your desk.
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 4: TURN SIGNALS, HIGH BEAM & NIGHT DIMMER -->
+    <div id="g-signals" class="card guide-section">
+      <h2>4. How to Hook Up Turn Signals, High Beam &amp; Headlight Auto-Dimmer</h2>
+      <div class="guide-callout callout-danger" style="margin-bottom:14px">
+        <b>STOP — READ BEFORE WIRING CAR LIGHTS:</b> Your wagon's turn signal, high beam, and dash-light wires carry <b>+12V to +14.8V</b>. ESP32 GPIO pins are <b>3.3V MAX</b>. Touching a 12V car wire directly to an ESP32 pin will <b>instantly burn out the chip</b>! Always go through either the <b>$7 4-Channel PC817 Optocoupler Board</b> (Option A below) OR a spare 12V-tolerant <b>Holley Terminator X Max Input</b> (Option B).
+      </div>
+
+      <div class="two-col-grid">
+        <div>
+          <h3 class="guide-subhead">Option A (Easiest &amp; Recommended): $7 PC817 4-Channel Optocoupler Board</h3>
+          <p class="muted">You can tap these 4 wires right behind your wagon's factory speedometer plug (test each wire with a $10 test light first!):</p>
+          <table class="data-table">
+            <thead>
+              <tr><th>Car Function</th><th>Classic GM / Ford Wire Color Example</th><th>Opto 12V Input</th><th>Opto 3.3V Output → ESP32</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><b>Left Turn Signal</b></td><td>GM: Light Blue · Ford: Lt Green/White</td><td><code>IN1+</code> (+12V blink)</td><td><code>OUT1</code> → ESP32 Left Turn GPIO</td></tr>
+              <tr><td><b>Right Turn Signal</b></td><td>GM: Dark Blue · Ford: White/Blue</td><td><code>IN2+</code> (+12V blink)</td><td><code>OUT2</code> → ESP32 Right Turn GPIO</td></tr>
+              <tr><td><b>High Beam Indicator</b></td><td>GM: Light Green · Ford: Lt Green/Black</td><td><code>IN3+</code> (+12V on Hi)</td><td><code>OUT3</code> → ESP32 High Beam GPIO</td></tr>
+              <tr><td><b>Headlights / Night Dim</b></td><td>GM: Brown or Gray · Ford: Brown</td><td><code>IN4+</code> (+12V Park/Dash)</td><td><code>OUT4</code> → <b id="guideHeadlightGpio">GPIO 11</b> (Tab 2)</td></tr>
+            </tbody>
+          </table>
+          <ul class="guide-bullets" style="margin-top:10px">
+            <li>Connect all four <code>IN1- / IN2- / IN3- / IN4-</code> terminals on the 12V side to <b>Chassis Ground</b>.</li>
+            <li>Connect <code>VCC</code> on the output side to ESP32 <b>3.3V</b> and <code>GND</code> to ESP32 <b>GND</b>.</li>
+            <li><b>Pro Tip (Pop-Up Icons):</b> On your Left/Right/High Beam widgets in Tab 1, check <b>"Pop-Up Only When ON"</b> — they stay completely invisible while driving and pop up bright green arrows / blue headlight icon only when active!</li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="guide-subhead">Option B: Through Holley Terminator X Max Inputs (No Extra Wires to Dash!)</h3>
+          <p class="muted">Because Holley Terminator X Max has 4 built-in programmable inputs (and already sends them over the 2 CAN wires!), you can wire signals into Holley's I/O plug instead:</p>
+          <ol class="guide-steps">
+            <li>Open Holley Terminator X software → <b>Inputs / Outputs ICF</b>.</li>
+            <li>Set an unused Input to <b>12V+ Trigger</b> (Holley inputs are already 12V-tolerant!).</li>
+            <li>Wire your Turn Signal / High Beam wire to that Holley input pin.</li>
+            <li>Holley broadcasts Inputs #1–#4 straight onto the 1 Mbps CAN bus automatically — zero extra wires running up to your screen!</li>
+          </ol>
+          <div class="guide-callout callout-info" style="margin-top:10px">
+            <b>Real-World Tip:</b> Most street wagons use <b>Holley Input #1</b> for the <b>Fuel Tank Level Sender</b> (below), Input #2 for <b>Flex Fuel / Ethanol</b>, and the $7 PC817 Optocoupler board behind the dash for Left Turn, Right Turn, High Beam, and Night Auto-Dimmer!
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 5: FUEL SENDER & TOUCH RELAYS -->
+    <div id="g-relays" class="two-col-grid guide-section">
+      <div class="card">
+        <h2>5A. Wagon Fuel Tank Sender Wiring Example (GM 0–90Ω / Ford 73–10Ω)</h2>
+        <p class="muted">Old-school gas tanks use a resistance sender to ground. Here is the exact 5-minute way to feed it into Holley Terminator X Max so your dash shows <b>Fuel %, Sloshing Tank, Miles-to-Empty Range &amp; Low Fuel Warning</b>:</p>
+        <ol class="guide-steps">
+          <li>Connect a <b>100Ω (1/2 Watt) resistor</b> between Holley <b>+5V Sensor Reference</b> and <b>Holley Input #1</b> (this acts as a voltage divider pull-up).</li>
+          <li>Connect your wagon's original <b>Fuel Tank Sender Wire</b> (usually Tan or Pink on GM wagons; Yellow/White on Ford) to that same <b>Holley Input #1</b> wire.</li>
+          <li>In Holley software → <b>Inputs/Outputs → Input #1</b> → Type = <b>Custom 0–5V</b>, Units = <b>%</b>:
+            <ul>
+              <li><b>GM 0–90Ω Tank:</b> <code>0.00V = 0% (Empty)</code> · <code>2.37V = 100% (Full)</code></li>
+              <li><b>Ford 73–10Ω Tank:</b> <code>2.11V = 0% (Empty)</code> · <code>0.45V = 100% (Full)</code></li>
+              <li><b>Aftermarket 240–33Ω:</b> <code>3.53V = 0% (Empty)</code> · <code>1.24V = 100% (Full)</code></li>
+            </ul>
+          </li>
+          <li>Set your tank gallons in <b>Tab 3</b> (e.g., 18 Gal) — the dash calculates live Miles-to-Empty automatically!</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <h2>5B. Wiring On-Screen Touch Buttons (Exhaust Cutout, Fan, Line Lock)</h2>
+        <p class="muted">Never wire a heavy car accessory directly to the ESP32! Use a tiny <b>3.3V relay board</b> to trigger a heavy-duty <b>40A Bosch automotive relay</b>:</p>
+        <ol class="guide-steps">
+          <li>In Tab 1, add a <b>Touch Switch</b> button and set its GPIO (default: <code>GPIO 38</code> Exhaust Cutout, <code>GPIO 39</code> Fan Override, <code>GPIO 40</code> Line Lock).</li>
+          <li>Wire ESP32 <code>GPIO 38</code> → 3.3V Relay Module <code>IN1</code> (plus 3.3V &amp; GND).</li>
+          <li>Wire the 3.3V Relay's dry contacts (<code>COM</code> &amp; <code>NO</code>) to send 12V to <b>Pin 86</b> of a 40A Bosch relay (Pin 85 → Ground).</li>
+          <li>Wire <b>Fused 12V Battery</b> → Bosch <b>Pin 30</b>, and Bosch <b>Pin 87</b> → your Electric Fan / Exhaust Cutout / Line Lock solenoid!</li>
+        </ol>
+        <div class="guide-callout callout-info">
+          <b>Virtual Touch Buttons (Zero Wiring!):</b> Setting a Touch Switch to <b>Toggle Day/Night</b>, <b>Start/Stop SD Log</b>, or <b>Reset Peaks</b> uses <code>GPIO 0</code> and works right out of the box with zero extra hardware!
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 6: PHONE WI-FI CONTROL & UPDATING LAYOUTS -->
+    <div id="g-phone" class="card guide-section">
+      <h2>6. How to Control, Change Layouts &amp; Update Your Dash From Your Phone (Zero Cables!)</h2>
+      <p class="muted">Every time you turn the key ON, your ESP32 dash creates its own private Wi-Fi hotspot right inside the car — no cell service or internet needed!</p>
+
+      <div class="three-col-grid">
+        <div class="phone-step-card">
+          <div class="step-num">A</div>
+          <h3>Switch Layouts Instantly From Your Phone</h3>
+          <ol class="guide-steps">
+            <li><b>Pro Tip Before Flashing:</b> Click <b>+ Page</b> in Tab 1 to load 3–6 different styles into ONE project (e.g. Page 1 = <i>LFA Supercar</i>, Page 2 = <i>60s Wagon Ribbon</i>, Page 3 = <i>3D Pistons</i>, Page 4 = <i>Drag Strip</i>).</li>
+            <li>On your iPhone or Android, open Wi-Fi Settings and join <b class="mono" id="guideWifiSsid">TermX-Wagon</b> (Password: <b class="mono" id="guideWifiPass">holley1234</b>).</li>
+            <li>Open Safari or Chrome and go to <b class="mono">http://192.168.4.1</b>.</li>
+            <li>Tap any layout button under <b>"1. Switch Dash Layout / Page"</b> — your dash switches instantly! You can also drag the <b>Brightness Slider</b>, toggle <b>Night Mode</b>, view live Holley gauges, or start/stop SD logging from your phone.</li>
+          </ol>
+        </div>
+
+        <div class="phone-step-card">
+          <div class="step-num">B</div>
+          <h3>Flash a Brand-New Layout / Theme Over Wi-Fi (OTA)</h3>
+          <ol class="guide-steps">
+            <li>Never pull the screen back out of your dash! Anytime you want a brand-new template, color theme, or gauge layout:</li>
+            <li>Design it here in <b>TermX Dash Studio</b> on your PC, then go to <b>Tab 5 → Compile Firmware (<code>.bin</code>)</b>.</li>
+            <li>Send that tiny <code>firmware.bin</code> file (found in <code>generated_firmware/&lt;project&gt;/.pio/build/.../firmware.bin</code>) to your phone via AirDrop, Email, or Google Drive — <i>or connect your laptop directly to <code>TermX-Wagon</code> Wi-Fi in the driveway!</i></li>
+            <li>Open <b class="mono">http://192.168.4.1</b> → scroll to <b>"4. Update Layout / Theme Over Wi-Fi (OTA)"</b> → pick <code>firmware.bin</code> → tap <b>Flash New Layout Over Wi-Fi</b>.</li>
+            <li>Wait ~15 seconds — the dash automatically reboots into your new design!</li>
+          </ol>
+        </div>
+
+        <div class="phone-step-card">
+          <div class="step-num">C</div>
+          <h3>Swap Your Boot Video From Your Phone</h3>
+          <ol class="guide-steps">
+            <li>Want a new startup video or car-show loop without pulling the microSD card out?</li>
+            <li>Upload any MP4, GIF, or image in <b>Tab 2</b> — Studio automatically converts it to an ESP32 <code>.mjpeg</code> file in <code>media_uploads/</code>.</li>
+            <li>Open <b class="mono">http://192.168.4.1</b> on your phone or laptop → scroll to <b>"5. Upload New Boot Video (.mjpeg)"</b>.</li>
+            <li>Select the <code>.mjpeg</code> file and tap <b>Upload Boot Video to SD</b> — the ESP32 saves it straight to <code>/boot.mjpeg</code> on the microSD card and reboots to play it!</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 7: FIRST-TIME USB FLASH & MICROSD SETUP -->
+    <div id="g-flash" class="card guide-section">
+      <h2>7. First-Time Bench Setup (USB Flash + MicroSD Card)</h2>
+      <div class="two-col-grid">
+        <ol class="guide-steps">
+          <li><b>Pick Your Board &amp; Layout:</b> At the top bar of TermX Dash Studio, select your exact board (e.g. <code>Waveshare 5" S3</code>), pick a template or customize gauges, and verify your <b>WAGON Bomb Boot</b> (or custom upload) in Tab 2.</li>
+          <li><b>Plug In via USB-C Data Cable:</b> Plug the Waveshare ESP32-S3 into your PC with a USB-C <i>data</i> cable (not a charge-only cable).</li>
+          <li><b>Install Toolchain Once:</b> Open <b>Tab 5 (Build, Flash &amp; SD Export)</b> and click <b>Install ESP32 Toolchain (PlatformIO)</b> if not installed yet (~1–2 min one-time setup).</li>
+        </ol>
+        <ol class="guide-steps" start="4">
+          <li><b>Click "Build &amp; Flash Over USB":</b> Pick your ESP32 COM port and hit the red <b>Build &amp; Flash Over USB</b> button. Wait for <code>SUCCESS</code>!</li>
+          <li><b>Copy Files to MicroSD Card:</b> Format your 32GB microSD card as <b>FAT32</b>, then copy everything inside the generated <code>sd_card_files/</code> folder (including <code>boot.mjpeg</code>) onto the root of the microSD card and click it into the back of the Waveshare screen.</li>
+          <li><b>Key On &amp; Enjoy!</b> Watch the custom boot explosion → needle sweep ceremony → live Holley Terminator X Max gauges!</li>
+        </ol>
+      </div>
+    </div>
+  </main>
+
+  <!-- TEMPLATE GALLERY MODAL -->
+  <div id="templateModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="section-header" style="margin-bottom:12px">
+        <h2 style="margin:0;font-size:17px">Choose a Holley Terminator X Max Dash Template</h2>
+        <button id="btnCloseTemplates" class="btn-mini btn-danger-mini">Close ✕</button>
+      </div>
+      <div id="templateGalleryGrid" class="tpl-grid"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/static/holley_sim.js"></script>
+  <script src="/static/engine_audio.js"></script>
+  <script src="/static/dash_renderer.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

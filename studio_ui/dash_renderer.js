@@ -1,0 +1,5797 @@
+/**
+ * TermX Dash Studio — Commercial-Grade Automotive Gauge & Artwork Renderer
+ * =========================================================================
+ * Features:
+ *  - 9 Procedural Artwork Backgrounds (3K Carbon Weave, Brushed Billet, 70s Walnut Woodgrain,
+ *    Crimson Halo, Gunmetal Hex, Cobalt Titanium, 80s Synthwave Grid, Motorsport Mesh, OLED Black)
+ *    + Custom Uploaded Background Artwork with dimmer
+ *  - 4 Card Housing Styles (Motorsport Bevel, Classic Chrome Bezel, Smoked Glass Glow, Stealth Matte)
+ *  - Photorealistic Classic Analog Dial (3D chrome bezel, scale numbers, redline wedge, glowing needle, hub cap)
+ *  - Curved Swept Hockey-Stick RPM Tachometer (Holley Pro Dash / F1 style)
+ *  - 180° Half-Moon Arch Gauge
+ *  - Pro Neon 270° Arc Gauge, Fuel E-F Segmented Bar, Dual Target Delta Bar, Shift Light Lens Bar,
+ *    Live Waveform Chart, Drag Timer, Custom Video Player, and Fullscreen Boot Preview
+ *  - 8-handle Figma-style mouse resizing with live WxH pixel badge
+ */
+class DashCanvasRenderer {
+  constructor(canvas, channelsById) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext("2d");
+    this.channelsById = channelsById;
+    this.mediaElements = new Map();
+    this.bgCacheKey = "";
+    this.bgOffscreen = null;
+  }
+
+  fmtValue(chId, val) {
+    if (chId === "gear") {
+      const g = Math.round(val);
+      return g <= 0 ? "N" : String(g);
+    }
+    const meta = this.channelsById[chId];
+    const dec = meta ? meta.decimals : 1;
+    return Number(val || 0).toFixed(dec);
+  }
+
+  roundRect(ctx, x, y, w, h, r) {
+    const rad = Math.max(0, Math.min(r, w / 2, h / 2));
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+
+  static getResizeHandles(w) {
+    const cx = w.x + w.w / 2;
+    const cy = w.y + w.h / 2;
+    return [
+      { id: "nw", x: w.x,       y: w.y,       cursor: "nwse-resize" },
+      { id: "n",  x: cx,        y: w.y,       cursor: "ns-resize" },
+      { id: "ne", x: w.x + w.w, y: w.y,       cursor: "nesw-resize" },
+      { id: "e",  x: w.x + w.w, y: cy,        cursor: "ew-resize" },
+      { id: "se", x: w.x + w.w, y: w.y + w.h, cursor: "nwse-resize" },
+      { id: "s",  x: cx,        y: w.y + w.h, cursor: "ns-resize" },
+      { id: "sw", x: w.x,       y: w.y + w.h, cursor: "nesw-resize" },
+      { id: "w",  x: w.x,       y: cy,        cursor: "ew-resize" },
+    ];
+  }
+
+  getOrLoadMedia(mediaObj) {
+    if (!mediaObj || !mediaObj.url) return null;
+    if (this.mediaElements.has(mediaObj.url)) return this.mediaElements.get(mediaObj.url);
+    if (mediaObj.kind === "video") {
+      const vid = document.createElement("video");
+      vid.src = mediaObj.url;
+      vid.muted = true;
+      vid.loop = true;
+      vid.playsInline = true;
+      vid.autoplay = true;
+      vid.play().catch(() => {});
+      const rec = { el: vid, kind: "video" };
+      this.mediaElements.set(mediaObj.url, rec);
+      return rec;
+    } else {
+      const img = new Image();
+      img.src = mediaObj.url;
+      const rec = { el: img, kind: "image" };
+      this.mediaElements.set(mediaObj.url, rec);
+      return rec;
+    }
+  }
+
+  drawCoverMedia(ctx, mediaRec, x, y, w, h) {
+    if (!mediaRec || !mediaRec.el) return false;
+    const el = mediaRec.el;
+    const sw = mediaRec.kind === "video" ? el.videoWidth : el.naturalWidth;
+    const sh = mediaRec.kind === "video" ? el.videoHeight : el.naturalHeight;
+    if (!sw || !sh) return false;
+    const scale = Math.max(w / sw, h / sh);
+    const dw = sw * scale;
+    const dh = sh * scale;
+    ctx.drawImage(el, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+    return true;
+  }
+
+  /* ==================== PROCEDURAL AUTOMOTIVE ARTWORK BACKGROUNDS ==================== */
+  _ensureBackgroundCache(W, H, settings) {
+    const bgStyle = settings.bg_style || "carbon_weave";
+    const key = `${W}x${H}_${bgStyle}_${settings.theme_bg}_${settings.theme_accent}`;
+    if (this.bgCacheKey === key && this.bgOffscreen) return this.bgOffscreen;
+
+    const off = document.createElement("canvas");
+    off.width = W;
+    off.height = H;
+    const c = off.getContext("2d");
+
+    c.fillStyle = settings.theme_bg || "#07090D";
+    c.fillRect(0, 0, W, H);
+
+    if (bgStyle === "carbon_weave") {
+      // Realistic 3K diagonal twill carbon fiber weave
+      const patC = document.createElement("canvas");
+      patC.width = 16; patC.height = 16;
+      const p = patC.getContext("2d");
+      p.fillStyle = "#0A0D12";
+      p.fillRect(0, 0, 16, 16);
+      for (let i = 0; i < 4; i++) {
+        const x = (i * 4) % 16;
+        const y = (i * 4) % 16;
+        const g1 = p.createLinearGradient(x, y, x + 8, y + 4);
+        g1.addColorStop(0, "#1E2532");
+        g1.addColorStop(0.5, "#11161F");
+        g1.addColorStop(1, "#080A0F");
+        p.fillStyle = g1;
+        p.fillRect(x, y, 8, 4);
+        p.fillRect((x + 8) % 16, (y + 8) % 16, 8, 4);
+      }
+      c.fillStyle = c.createPattern(patC, "repeat");
+      c.fillRect(0, 0, W, H);
+
+      // Subtle top spotlight + red ambient under-rim
+      const spot = c.createRadialGradient(W * 0.5, -H * 0.1, 20, W * 0.5, H * 0.35, W * 0.72);
+      spot.addColorStop(0, "rgba(255,255,255,0.08)");
+      spot.addColorStop(1, "rgba(0,0,0,0.45)");
+      c.fillStyle = spot;
+      c.fillRect(0, 0, W, H);
+    } else if (bgStyle === "brushed_billet") {
+      // Machined horizontal brushed billet aluminum
+      const metal = c.createLinearGradient(0, 0, W, H);
+      metal.addColorStop(0, "#1D2430");
+      metal.addColorStop(0.32, "#2E3848");
+      metal.addColorStop(0.55, "#171D27");
+      metal.addColorStop(0.82, "#27303F");
+      metal.addColorStop(1, "#11161E");
+      c.fillStyle = metal;
+      c.fillRect(0, 0, W, H);
+
+      // Fine brushed metallic hairlines
+      for (let y = 0; y < H; y += 2) {
+        const a = ((Math.sin(y * 12.7) * 43758.5) % 1) * 0.045;
+        c.fillStyle = y % 4 === 0 ? `rgba(255,255,255,${Math.abs(a)})` : `rgba(0,0,0,${Math.abs(a) * 1.4})`;
+        c.fillRect(0, y, W, 1);
+      }
+      // Recessed machined perimeter groove
+      c.strokeStyle = "rgba(255,255,255,0.16)";
+      c.lineWidth = 2;
+      c.strokeRect(5, 5, W - 10, H - 44);
+    } else if (bgStyle === "walnut_wood") {
+      // Classic 1970s American Wagon Burled Walnut Woodgrain + Chrome Molding
+      const base = c.createLinearGradient(0, 0, 0, H);
+      base.addColorStop(0, "#3D2111");
+      base.addColorStop(0.45, "#2A150A");
+      base.addColorStop(0.75, "#361B0D");
+      base.addColorStop(1, "#1D0E06");
+      c.fillStyle = base;
+      c.fillRect(0, 0, W, H);
+
+      // Flowing organic woodgrain fibers
+      for (let i = 0; i < 95; i++) {
+        const y0 = (i / 95) * H;
+        c.beginPath();
+        c.moveTo(0, y0);
+        for (let x = 0; x <= W; x += 28) {
+          const wave = Math.sin(x * 0.008 + i * 0.45) * 11 + Math.cos(x * 0.022 - i * 0.25) * 4;
+          c.lineTo(x, y0 + wave);
+        }
+        c.strokeStyle = i % 3 === 0 ? "rgba(18, 7, 2, 0.42)" : "rgba(185, 118, 52, 0.14)";
+        c.lineWidth = i % 5 === 0 ? 3.2 : 1.4;
+        c.stroke();
+      }
+      // Glossy satin varnish sheen
+      const sheen = c.createLinearGradient(0, 0, W * 0.7, H);
+      sheen.addColorStop(0, "rgba(255,235,200,0.09)");
+      sheen.addColorStop(0.5, "rgba(0,0,0,0.05)");
+      sheen.addColorStop(1, "rgba(0,0,0,0.45)");
+      c.fillStyle = sheen;
+      c.fillRect(0, 0, W, H);
+
+      // Polished chrome dash trim molding
+      const chrome = c.createLinearGradient(0, 0, W, H);
+      chrome.addColorStop(0, "#E5E7EB");
+      chrome.addColorStop(0.35, "#71717A");
+      chrome.addColorStop(0.65, "#F4F4F5");
+      chrome.addColorStop(1, "#52525B");
+      c.strokeStyle = chrome;
+      c.lineWidth = 4;
+      c.strokeRect(4, 4, W - 8, H - 42);
+    } else if (bgStyle === "crimson_halo") {
+      c.fillStyle = "#05060A";
+      c.fillRect(0, 0, W, H);
+      const halo = c.createRadialGradient(W * 0.5, H * 0.12, 20, W * 0.5, H * 0.35, W * 0.65);
+      halo.addColorStop(0, "rgba(239, 68, 68, 0.32)");
+      halo.addColorStop(0.45, "rgba(127, 29, 29, 0.12)");
+      halo.addColorStop(1, "rgba(5, 6, 10, 0)");
+      c.fillStyle = halo;
+      c.fillRect(0, 0, W, H);
+      // Glowing racing arc horizon
+      c.strokeStyle = "rgba(239, 68, 68, 0.32)";
+      c.lineWidth = 2;
+      c.beginPath();
+      c.ellipse(W / 2, H * 0.92, W * 0.56, H * 0.45, 0, Math.PI, Math.PI * 2);
+      c.stroke();
+    } else if (bgStyle === "cobalt_titanium") {
+      const g = c.createLinearGradient(0, 0, W, H);
+      g.addColorStop(0, "#071428");
+      g.addColorStop(0.5, "#0B1E3D");
+      g.addColorStop(1, "#040A14");
+      c.fillStyle = g;
+      c.fillRect(0, 0, W, H);
+      for (let y = 0; y < H; y += 3) {
+        c.fillStyle = "rgba(56, 189, 248, 0.03)";
+        c.fillRect(0, y, W, 1);
+      }
+      const glow = c.createRadialGradient(W / 2, H * 0.25, 10, W / 2, H * 0.35, W * 0.6);
+      glow.addColorStop(0, "rgba(56, 189, 248, 0.24)");
+      glow.addColorStop(1, "rgba(0,0,0,0)");
+      c.fillStyle = glow;
+      c.fillRect(0, 0, W, H);
+    } else if (bgStyle === "synthwave_grid") {
+      const g = c.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, "#0A0418");
+      g.addColorStop(0.55, "#190833");
+      g.addColorStop(1, "#070312");
+      c.fillStyle = g;
+      c.fillRect(0, 0, W, H);
+      // Perspective neon horizon grid
+      const horY = H * 0.52;
+      c.strokeStyle = "rgba(232, 121, 249, 0.22)";
+      c.lineWidth = 1;
+      for (let i = -10; i <= 10; i++) {
+        c.beginPath();
+        c.moveTo(W / 2 + i * 26, horY);
+        c.lineTo(W / 2 + i * 110, H);
+        c.stroke();
+      }
+      for (let r = 0; r < 10; r++) {
+        const yy = horY + Math.pow(r / 9, 1.8) * (H - horY);
+        c.beginPath();
+        c.moveTo(0, yy);
+        c.lineTo(W, yy);
+        c.stroke();
+      }
+      const sun = c.createRadialGradient(W / 2, horY, 10, W / 2, horY, W * 0.4);
+      sun.addColorStop(0, "rgba(34, 211, 238, 0.22)");
+      sun.addColorStop(1, "rgba(0,0,0,0)");
+      c.fillStyle = sun;
+      c.fillRect(0, 0, W, H);
+    } else if (bgStyle === "gunmetal_hex" || bgStyle === "hex_mesh") {
+      const baseCol = bgStyle === "hex_mesh" ? "#070D09" : "#101216";
+      const lineCol = bgStyle === "hex_mesh" ? "rgba(132, 204, 22, 0.13)" : "rgba(251, 146, 60, 0.12)";
+      c.fillStyle = baseCol;
+      c.fillRect(0, 0, W, H);
+      const r = 16;
+      const dx = r * 1.5;
+      const dy = r * Math.sqrt(3);
+      c.strokeStyle = lineCol;
+      c.lineWidth = 1;
+      for (let col = -1; col < W / dx + 2; col++) {
+        for (let row = -1; row < H / dy + 2; row++) {
+          const cx = col * dx;
+          const cy = row * dy + (col % 2 ? dy / 2 : 0);
+          c.beginPath();
+          for (let s = 0; s < 6; s++) {
+            const a = (Math.PI / 3) * s;
+            const px = cx + r * Math.cos(a);
+            const py = cy + r * Math.sin(a);
+            if (s === 0) c.moveTo(px, py);
+            else c.lineTo(px, py);
+          }
+          c.closePath();
+          c.stroke();
+        }
+      }
+      const vig = c.createRadialGradient(W / 2, H / 2, W * 0.15, W / 2, H / 2, W * 0.65);
+      vig.addColorStop(0, "rgba(0,0,0,0)");
+      vig.addColorStop(1, "rgba(0,0,0,0.68)");
+      c.fillStyle = vig;
+      c.fillRect(0, 0, W, H);
+    } else if (bgStyle === "engine_turned_machined") {
+      // Bugatti / Pagani / Trans Am "Perlage" Engine-Turned Jewelled Aluminum
+      const base = c.createLinearGradient(0, 0, W, H);
+      base.addColorStop(0, "#1A202B");
+      base.addColorStop(0.5, "#252D3A");
+      base.addColorStop(1, "#121720");
+      c.fillStyle = base;
+      c.fillRect(0, 0, W, H);
+
+      const swirlR = 17;
+      const stepX = 24;
+      const stepY = 18;
+      for (let row = -1; row <= Math.ceil(H / stepY) + 1; row++) {
+        for (let col = -1; col <= Math.ceil(W / stepX) + 1; col++) {
+          const sx = col * stepX + (row % 2 === 0 ? 0 : stepX * 0.5);
+          const sy = row * stepY;
+          const sg = c.createRadialGradient(sx - 4, sy - 4, 1, sx, sy, swirlR);
+          sg.addColorStop(0, "rgba(255,255,255,0.20)");
+          sg.addColorStop(0.32, "rgba(148,163,184,0.06)");
+          sg.addColorStop(0.62, "rgba(226,232,240,0.16)");
+          sg.addColorStop(0.85, "rgba(15,23,42,0.22)");
+          sg.addColorStop(1, "rgba(255,255,255,0.08)");
+          c.fillStyle = sg;
+          c.beginPath();
+          c.arc(sx, sy, swirlR, 0, Math.PI * 2);
+          c.fill();
+          c.strokeStyle = "rgba(255,255,255,0.09)";
+          c.lineWidth = 0.7;
+          c.beginPath();
+          c.arc(sx, sy, swirlR * 0.68, 0, Math.PI * 2);
+          c.stroke();
+        }
+      }
+      // Overhead metallic sheen & recessed machined edge
+      const sheen = c.createLinearGradient(0, 0, W, H * 0.8);
+      sheen.addColorStop(0, "rgba(255,255,255,0.10)");
+      sheen.addColorStop(0.45, "rgba(0,0,0,0.18)");
+      sheen.addColorStop(1, "rgba(0,0,0,0.52)");
+      c.fillStyle = sheen;
+      c.fillRect(0, 0, W, H);
+      c.strokeStyle = "rgba(226,232,240,0.22)";
+      c.lineWidth = 2;
+      c.strokeRect(5, 5, W - 10, H - 44);
+    } else if (bgStyle === "alcantara_red_stitch") {
+      // Porsche GT3 / Ferrari Matte Charcoal Alcantara Suede + Crimson Double-Stitching
+      const patC = document.createElement("canvas");
+      patC.width = 48; patC.height = 48;
+      const p = patC.getContext("2d");
+      p.fillStyle = "#121317";
+      p.fillRect(0, 0, 48, 48);
+      for (let i = 0; i < 420; i++) {
+        const rx = ((i * 73) % 48);
+        const ry = ((i * 37 + Math.floor(i / 48) * 11) % 48);
+        const light = i % 3 === 0;
+        p.fillStyle = light ? "rgba(255,255,255,0.035)" : "rgba(0,0,0,0.24)";
+        p.fillRect(rx, ry, 2, 1);
+      }
+      c.fillStyle = c.createPattern(patC, "repeat");
+      c.fillRect(0, 0, W, H);
+
+      const spot = c.createRadialGradient(W * 0.5, H * 0.35, 30, W * 0.5, H * 0.45, W * 0.68);
+      spot.addColorStop(0, "rgba(255,255,255,0.06)");
+      spot.addColorStop(1, "rgba(0,0,0,0.52)");
+      c.fillStyle = spot;
+      c.fillRect(0, 0, W, H);
+
+      // Authentic crimson twin-needle French dash seam stitching top & bottom
+      const drawStitchRow = (yy) => {
+        c.strokeStyle = "rgba(0,0,0,0.65)";
+        c.lineWidth = 2;
+        c.beginPath(); c.moveTo(0, yy); c.lineTo(W, yy); c.stroke();
+        c.strokeStyle = "#DC2626";
+        c.lineWidth = 1.6;
+        c.setLineDash([7, 5]);
+        c.beginPath(); c.moveTo(6, yy - 3.5); c.lineTo(W - 6, yy - 3.5); c.stroke();
+        c.beginPath(); c.moveTo(10, yy + 3.5); c.lineTo(W - 6, yy + 3.5); c.stroke();
+        c.setLineDash([]);
+      };
+      drawStitchRow(12);
+      drawStitchRow(H - 44);
+    } else if (bgStyle === "quilted_diamond_leather") {
+      // Bentley / Pagani Padded Diamond-Quilted Luxury Leather + Gold Stitching
+      const tile = document.createElement("canvas");
+      const tw = 64, th = 56;
+      tile.width = tw; tile.height = th;
+      const p = tile.getContext("2d");
+      p.fillStyle = "#17110E";
+      p.fillRect(0, 0, tw, th);
+
+      // Soft puffed radial cushion highlight in each diamond cell
+      const drawPuff = (cx, cy) => {
+        const g = p.createRadialGradient(cx - 4, cy - 4, 2, cx, cy, 26);
+        g.addColorStop(0, "rgba(180, 130, 88, 0.17)");
+        g.addColorStop(0.55, "rgba(65, 42, 28, 0.08)");
+        g.addColorStop(1, "rgba(0, 0, 0, 0.35)");
+        p.fillStyle = g;
+        p.beginPath();
+        p.moveTo(cx, cy - th / 2);
+        p.lineTo(cx + tw / 2, cy);
+        p.lineTo(cx, cy + th / 2);
+        p.lineTo(cx - tw / 2, cy);
+        p.closePath();
+        p.fill();
+      };
+      drawPuff(tw / 2, th / 2);
+      drawPuff(0, 0);
+      drawPuff(tw, 0);
+      drawPuff(0, th);
+      drawPuff(tw, th);
+
+      // Deep leather seam creases
+      p.strokeStyle = "rgba(0, 0, 0, 0.72)";
+      p.lineWidth = 2.4;
+      p.beginPath();
+      p.moveTo(0, th / 2); p.lineTo(tw / 2, 0); p.lineTo(tw, th / 2);
+      p.lineTo(tw / 2, th); p.closePath();
+      p.stroke();
+
+      // Champagne gold stitch dashes along seams
+      p.strokeStyle = "rgba(229, 193, 123, 0.34)";
+      p.lineWidth = 1.0;
+      p.setLineDash([4, 4]);
+      p.beginPath();
+      p.moveTo(0, th / 2); p.lineTo(tw / 2, 0); p.lineTo(tw, th / 2);
+      p.lineTo(tw / 2, th); p.closePath();
+      p.stroke();
+      p.setLineDash([]);
+
+      // Tufted intersection dimples
+      for (const [bx, by] of [[0, th / 2], [tw, th / 2], [tw / 2, 0], [tw / 2, th]]) {
+        p.fillStyle = "#080504";
+        p.beginPath(); p.arc(bx, by, 2.8, 0, Math.PI * 2); p.fill();
+        p.fillStyle = "rgba(245, 208, 138, 0.45)";
+        p.beginPath(); p.arc(bx - 0.8, by - 0.8, 1.1, 0, Math.PI * 2); p.fill();
+      }
+
+      c.fillStyle = c.createPattern(tile, "repeat");
+      c.fillRect(0, 0, W, H);
+      const vig = c.createRadialGradient(W * 0.5, H * 0.45, W * 0.14, W * 0.5, H * 0.5, W * 0.68);
+      vig.addColorStop(0, "rgba(255,235,200,0.05)");
+      vig.addColorStop(1, "rgba(0,0,0,0.58)");
+      c.fillStyle = vig;
+      c.fillRect(0, 0, W, H);
+    } else if (bgStyle === "forged_gold_carbon") {
+      // Lamborghini Marbled Forged Composite Carbon + 24K Gold-Leaf Flakes
+      c.fillStyle = "#0A0908";
+      c.fillRect(0, 0, W, H);
+      let seed = 1337;
+      const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+      // Layered angular forged carbon chips
+      for (let i = 0; i < 420; i++) {
+        const px = rnd() * W;
+        const py = rnd() * H;
+        const sz = 14 + rnd() * 34;
+        const ang = rnd() * Math.PI * 2;
+        const shade = Math.floor(14 + rnd() * 30);
+        c.save();
+        c.translate(px, py);
+        c.rotate(ang);
+        c.fillStyle = `rgb(${shade},${shade},${shade + 2})`;
+        c.beginPath();
+        c.moveTo(-sz * 0.5, -sz * 0.22);
+        c.lineTo(sz * 0.45, -sz * 0.32);
+        c.lineTo(sz * 0.52, sz * 0.25);
+        c.lineTo(-sz * 0.35, sz * 0.34);
+        c.closePath();
+        c.fill();
+        c.restore();
+      }
+      // Subtle gleaming 24K gold-leaf shards embedded in resin
+      for (let i = 0; i < 95; i++) {
+        const px = rnd() * W;
+        const py = rnd() * H;
+        const sz = 4 + rnd() * 11;
+        const ang = rnd() * Math.PI * 2;
+        c.save();
+        c.translate(px, py);
+        c.rotate(ang);
+        const gg = c.createLinearGradient(-sz, 0, sz, 0);
+        gg.addColorStop(0, "rgba(217, 119, 6, 0.25)");
+        gg.addColorStop(0.5, "rgba(253, 224, 71, 0.62)");
+        gg.addColorStop(1, "rgba(161, 98, 7, 0.22)");
+        c.fillStyle = gg;
+        c.beginPath();
+        c.moveTo(-sz * 0.5, -sz * 0.2);
+        c.lineTo(sz * 0.5, -sz * 0.15);
+        c.lineTo(sz * 0.35, sz * 0.28);
+        c.lineTo(-sz * 0.4, sz * 0.18);
+        c.closePath();
+        c.fill();
+        c.restore();
+      }
+      const vig = c.createRadialGradient(W * 0.5, H * 0.32, 30, W * 0.5, H * 0.48, W * 0.68);
+      vig.addColorStop(0, "rgba(250, 204, 21, 0.08)");
+      vig.addColorStop(1, "rgba(0,0,0,0.62)");
+      c.fillStyle = vig;
+      c.fillRect(0, 0, W, H);
+    } else if (bgStyle === "ferrari_rosso_carbon" || bgStyle === "pagani_blue_carbon") {
+      // Exposed Tinted 3K Twill Carbon Fiber (Rosso Corsa Red or Pagani Sapphire Blue)
+      const isRed = bgStyle === "ferrari_rosso_carbon";
+      const patC = document.createElement("canvas");
+      patC.width = 16; patC.height = 16;
+      const p = patC.getContext("2d");
+      p.fillStyle = isRed ? "#140406" : "#040A16";
+      p.fillRect(0, 0, 16, 16);
+      for (let i = 0; i < 4; i++) {
+        const x = (i * 4) % 16;
+        const y = (i * 4) % 16;
+        const g1 = p.createLinearGradient(x, y, x + 8, y + 4);
+        if (isRed) {
+          g1.addColorStop(0, "#5C1118");
+          g1.addColorStop(0.5, "#2C080C");
+          g1.addColorStop(1, "#120305");
+        } else {
+          g1.addColorStop(0, "#153A75");
+          g1.addColorStop(0.5, "#0B1E42");
+          g1.addColorStop(1, "#040A18");
+        }
+        p.fillStyle = g1;
+        p.fillRect(x, y, 8, 4);
+        p.fillRect((x + 8) % 16, (y + 8) % 16, 8, 4);
+      }
+      c.fillStyle = c.createPattern(patC, "repeat");
+      c.fillRect(0, 0, W, H);
+      const spot = c.createRadialGradient(W * 0.5, H * 0.2, 20, W * 0.5, H * 0.42, W * 0.7);
+      spot.addColorStop(0, isRed ? "rgba(239, 68, 68, 0.22)" : "rgba(56, 189, 248, 0.20)");
+      spot.addColorStop(1, "rgba(0,0,0,0.58)");
+      c.fillStyle = spot;
+      c.fillRect(0, 0, W, H);
+    } else if (bgStyle === "porsche_racing_green") {
+      // Aston Martin / Porsche British Racing Green Metallic Lacquer + Gold Pinstripes
+      const bg = c.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, "#052013");
+      bg.addColorStop(0.45, "#0B3620");
+      bg.addColorStop(0.8, "#062315");
+      bg.addColorStop(1, "#021009");
+      c.fillStyle = bg;
+      c.fillRect(0, 0, W, H);
+      // Subtle metallic lacquer flake
+      for (let i = 0; i < 600; i++) {
+        const fx = (i * 197) % W;
+        const fy = (i * 113) % H;
+        c.fillStyle = i % 4 === 0 ? "rgba(245, 208, 138, 0.08)" : "rgba(134, 239, 172, 0.06)";
+        c.fillRect(fx, fy, 1.5, 1.5);
+      }
+      // Classic racing gold pinstripe frame
+      c.strokeStyle = "rgba(245, 208, 138, 0.45)";
+      c.lineWidth = 1.5;
+      c.strokeRect(7, 7, W - 14, H - 48);
+      c.strokeStyle = "rgba(245, 208, 138, 0.16)";
+      c.lineWidth = 1;
+      c.strokeRect(11, 11, W - 22, H - 56);
+    } else if (bgStyle === "champagne_rose_gold") {
+      // McLaren / Rolls-Royce Satin Champagne & Smoked Bronze Metallic
+      const bg = c.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, "#1D1713");
+      bg.addColorStop(0.35, "#332820");
+      bg.addColorStop(0.62, "#19130F");
+      bg.addColorStop(1, "#0E0B09");
+      c.fillStyle = bg;
+      c.fillRect(0, 0, W, H);
+      for (let y = 0; y < H; y += 2) {
+        const a = Math.abs((Math.sin(y * 9.3) * 43758.5) % 1) * 0.04;
+        c.fillStyle = y % 4 === 0 ? `rgba(245, 208, 138, ${a})` : `rgba(0,0,0,${a * 1.4})`;
+        c.fillRect(0, y, W, 1);
+      }
+      const glow = c.createRadialGradient(W * 0.5, H * 0.25, 20, W * 0.5, H * 0.4, W * 0.65);
+      glow.addColorStop(0, "rgba(245, 208, 138, 0.14)");
+      glow.addColorStop(1, "rgba(0,0,0,0.45)");
+      c.fillStyle = glow;
+      c.fillRect(0, 0, W, H);
+    } else if (bgStyle === "m_stripe_obsidian") {
+      // Deep Obsidian Carbon + Crisp Diagonal Motorsport Tri-Color Stripes
+      c.fillStyle = "#06080E";
+      c.fillRect(0, 0, W, H);
+      // Fine subtle diagonal carbon lines
+      c.strokeStyle = "rgba(255,255,255,0.025)";
+      c.lineWidth = 1;
+      for (let x = -H; x < W + H; x += 10) {
+        c.beginPath(); c.moveTo(x, 0); c.lineTo(x + H, H); c.stroke();
+      }
+      // Iconic diagonal 3-color motorsport stripes in upper-right & lower-left accent
+      const drawTriSlash = (xStart, width, alpha) => {
+        const cols = [
+          `rgba(56, 189, 248, ${alpha})`,
+          `rgba(29, 78, 216, ${alpha})`,
+          `rgba(239, 68, 68, ${alpha})`,
+        ];
+        cols.forEach((col, idx) => {
+          const sx = xStart + idx * (width + 3);
+          c.fillStyle = col;
+          c.beginPath();
+          c.moveTo(sx, 0);
+          c.lineTo(sx + width, 0);
+          c.lineTo(sx + width - H * 0.42, H);
+          c.lineTo(sx - H * 0.42, H);
+          c.closePath();
+          c.fill();
+        });
+      };
+      drawTriSlash(W - 140, 22, 0.26);
+      const vig = c.createRadialGradient(W * 0.5, H * 0.5, W * 0.18, W * 0.5, H * 0.5, W * 0.72);
+      vig.addColorStop(0, "rgba(0,0,0,0)");
+      vig.addColorStop(1, "rgba(0,0,0,0.62)");
+      c.fillStyle = vig;
+      c.fillRect(0, 0, W, H);
+    } else if (bgStyle === "checkered_paddock") {
+      // Dark Anodized Checkered Flag Fade
+      c.fillStyle = "#080A0F";
+      c.fillRect(0, 0, W, H);
+      const sq = 26;
+      for (let row = 0; row < Math.ceil(H / sq); row++) {
+        for (let col = 0; col < Math.ceil(W / sq); col++) {
+          if ((row + col) % 2 === 0) {
+            c.fillStyle = "rgba(226, 232, 240, 0.065)";
+            c.fillRect(col * sq, row * sq, sq, sq);
+          }
+        }
+      }
+      const vig = c.createRadialGradient(W * 0.5, H * 0.45, W * 0.08, W * 0.5, H * 0.5, W * 0.65);
+      vig.addColorStop(0, "rgba(8,10,15,0.68)");
+      vig.addColorStop(0.65, "rgba(8,10,15,0.22)");
+      vig.addColorStop(1, "rgba(4,6,10,0.86)");
+      c.fillStyle = vig;
+      c.fillRect(0, 0, W, H);
+    }
+
+    this.bgCacheKey = key;
+    this.bgOffscreen = off;
+    return off;
+  }
+
+  /* ==================== CARD HOUSING STYLES ==================== */
+  _drawCardHousing(ctx, w, settings, accent, isLitPill = false) {
+    const style = settings.card_style || "motorsport_bevel";
+    const cardBg = w.bg_color || settings.theme_card || "#111622";
+    const borderCol = w.bezel_color || settings.theme_border || "#243044";
+    const bezelCol = w.bezel_color || settings.theme_bezel || "#94A3B8";
+    const isPill = w.type === "status_pill";
+    const radius = isPill ? Math.min(18, w.h / 2) : 11;
+
+    this.roundRect(ctx, w.x, w.y, w.w, w.h, radius);
+
+    if (isLitPill) {
+      ctx.fillStyle = accent;
+      ctx.shadowColor = accent;
+      ctx.shadowBlur = 16;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.stroke();
+      return;
+    }
+
+    if (style === "chrome_bezel") {
+      // Deep instrument well (or custom per-gauge face color) + metallic rim
+      const faceG = ctx.createLinearGradient(w.x, w.y, w.x, w.y + w.h);
+      if (w.bg_color) {
+        faceG.addColorStop(0, w.bg_color);
+        faceG.addColorStop(1, "#07090E");
+      } else {
+        faceG.addColorStop(0, "#1A1E26");
+        faceG.addColorStop(1, "#0B0D12");
+      }
+      ctx.fillStyle = faceG;
+      ctx.fill();
+
+      const rim = ctx.createLinearGradient(w.x, w.y, w.x + w.w, w.y + w.h);
+      rim.addColorStop(0, "#F4F4F5");
+      rim.addColorStop(0.35, bezelCol);
+      rim.addColorStop(0.7, "#3F3F46");
+      rim.addColorStop(1, bezelCol);
+      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = rim;
+      ctx.stroke();
+    } else if (style === "glass_glow") {
+      ctx.fillStyle = cardBg + (cardBg.length === 7 ? "CC" : "");
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = (w.bezel_color || accent) + "AA";
+      ctx.shadowColor = w.bezel_color || accent;
+      ctx.shadowBlur = 9;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+    } else if (style === "minimal_flat") {
+      ctx.fillStyle = cardBg + (cardBg.length === 7 ? "EB" : "");
+      ctx.fill();
+      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = borderCol;
+      ctx.stroke();
+    } else {
+      const bgG = ctx.createLinearGradient(w.x, w.y, w.x, w.y + w.h);
+      bgG.addColorStop(0, cardBg);
+      bgG.addColorStop(1, "#080B12");
+      ctx.fillStyle = bgG;
+      ctx.fill();
+      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = borderCol;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(w.x + radius, w.y + 1);
+      ctx.lineTo(w.x + w.w - radius, w.y + 1);
+      ctx.strokeStyle = "rgba(255,255,255,0.16)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+  }
+
+  /* ==================== MAIN RENDER ENTRY ==================== */
+  render(project, pageIdx, sim, selectedWidgetId, opts = {}) {
+    const ctx = this.ctx;
+    const W = project.width || 800;
+    const H = project.height || 480;
+    if (this.canvas.width !== W || this.canvas.height !== H) {
+      this.canvas.width = W;
+      this.canvas.height = H;
+    }
+
+    const now = performance.now();
+    const settings = project.settings || {};
+
+    // Fullscreen Custom Boot Preview
+    if (opts.bootPreview && now < opts.bootPreview.endAt) {
+      this._drawBootPreview(ctx, W, H, project, opts.bootPreview, now);
+      return;
+    }
+
+    // 1. Background Artwork
+    const bgCanvas = this._ensureBackgroundCache(W, H, settings);
+    ctx.drawImage(bgCanvas, 0, 0);
+
+    // Custom uploaded background wallpaper artwork (if selected)
+    if (settings.bg_style === "custom_image" && settings.bg_media_id && opts.mediaLibrary) {
+      const bgItem = opts.mediaLibrary.find((m) => m.id === settings.bg_media_id);
+      if (bgItem) {
+        const rec = this.getOrLoadMedia(bgItem);
+        if (this.drawCoverMedia(ctx, rec, 0, 0, W, H)) {
+          const dim = Math.max(0, Math.min(0.88, (settings.bg_dim ?? 45) / 100));
+          ctx.fillStyle = `rgba(5, 7, 12, ${dim})`;
+          ctx.fillRect(0, 0, W, H);
+        }
+      }
+    }
+
+    // Optional snap grid in edit mode
+    if (opts.showGrid) {
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.05)";
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx < W; gx += 16) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H - 36); ctx.stroke();
+      }
+      for (let gy = 0; gy < H - 36; gy += 16) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+      }
+    }
+
+    const page = project.pages?.[pageIdx];
+    const widgets = page?.widgets || [];
+
+    for (const w of widgets) {
+      this._drawWidget(ctx, w, project, sim, settings, now, { ...opts, selectedWidgetId });
+
+      const isSel = w.id === selectedWidgetId;
+      if (isSel || opts.showBounds) {
+        ctx.save();
+        ctx.strokeStyle = isSel ? "#38BDF8" : "rgba(148,163,184,0.18)";
+        ctx.lineWidth = isSel ? 2 : 1;
+        if (!isSel) ctx.setLineDash([4, 4]);
+        this.roundRect(ctx, w.x - 1, w.y - 1, w.w + 2, w.h + 2, 10);
+        ctx.stroke();
+
+        if (isSel) {
+          ctx.setLineDash([]);
+          const handles = DashCanvasRenderer.getResizeHandles(w);
+          for (const hnd of handles) {
+            ctx.fillStyle = "#FFFFFF";
+            ctx.strokeStyle = "#0284C7";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.rect(hnd.x - 5, hnd.y - 5, 10, 10);
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          if (opts.activeDragMode) {
+            const label = `${Math.round(w.w)} × ${Math.round(w.h)}  (${Math.round(w.x)}, ${Math.round(w.y)})`;
+            ctx.font = "800 11px Inter, system-ui, sans-serif";
+            const tw = ctx.measureText(label).width + 14;
+            const bx = Math.max(4, Math.min(W - tw - 4, w.x + w.w / 2 - tw / 2));
+            const by = w.y > 26 ? w.y - 24 : w.y + w.h + 6;
+            this.roundRect(ctx, bx, by, tw, 20, 5);
+            ctx.fillStyle = "#0284C7";
+            ctx.fill();
+            ctx.fillStyle = "#FFFFFF";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(label, bx + tw / 2, by + 10);
+          }
+        }
+        ctx.restore();
+      }
+    }
+
+    this._drawFooter(ctx, W, H, page?.name || "PAGE 1", settings);
+
+    // Night-Mode Headlights-On Auto-Dimmer & Night-Vision Tint Overlay
+    if (opts.nightMode) {
+      const tint = settings.night_tint || "dim_only";
+      const nightBr = Math.max(15, Math.min(85, Number(settings.night_brightness ?? 35)));
+      const dimAlpha = Math.max(0.18, Math.min(0.72, 1.0 - nightBr / 100));
+      ctx.save();
+      if (tint === "red_cockpit") {
+        ctx.fillStyle = `rgba(38, 4, 8, ${dimAlpha * 0.85})`;
+      } else if (tint === "warm_amber") {
+        ctx.fillStyle = `rgba(28, 14, 4, ${dimAlpha * 0.82})`;
+      } else {
+        ctx.fillStyle = `rgba(4, 6, 14, ${dimAlpha * 0.82})`;
+      }
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+    }
+
+    // Critical Safety Alert Banner Overlay
+    const activeAlert = sim.evaluateAlerts(project.alerts);
+    if (activeAlert) {
+      const flash = activeAlert.flash_screen && Math.floor(now / 170) % 2 === 0;
+      ctx.save();
+      this.roundRect(ctx, 20, 12, W - 40, Math.min(58, H * 0.16), 10);
+      ctx.fillStyle = flash ? "#EF4444" : activeAlert.severity === "critical" ? "#991B1B" : "#B45309";
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#FEF08A";
+      ctx.stroke();
+
+      const meta = this.channelsById[activeAlert.channel] || { unit: "", decimals: 1 };
+      const valStr = Number(activeAlert.value).toFixed(meta.decimals);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = `900 ${W >= 600 ? 22 : 13}px Inter, system-ui, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(`⚠  ${activeAlert.name}:  ${valStr} ${meta.unit}  ⚠`, W / 2, 12 + Math.min(58, H * 0.16) / 2);
+      ctx.restore();
+    }
+  }
+
+  _drawBootPreview(ctx, W, H, project, bootPreview, now) {
+    ctx.fillStyle = "#04060A";
+    ctx.fillRect(0, 0, W, H);
+    const pct = Math.max(0, Math.min(1, (now - bootPreview.startAt) / (bootPreview.endAt - bootPreview.startAt)));
+
+    let drewMedia = false;
+    if (bootPreview.media) {
+      const rec = this.getOrLoadMedia(bootPreview.media);
+      if (rec && rec.kind === "video" && rec.el.paused) {
+        rec.el.currentTime = 0;
+        rec.el.play().catch(() => {});
+      }
+      drewMedia = this.drawCoverMedia(ctx, rec, 0, 0, W, H);
+    }
+
+    if (!drewMedia) {
+      const grad = ctx.createRadialGradient(W / 2, H / 2, 20, W / 2, H / 2, W * 0.6);
+      grad.addColorStop(0, "#24121A");
+      grad.addColorStop(1, "#05070B");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = project.settings?.theme_accent || "#EF4444";
+      ctx.font = `italic 900 ${W >= 600 ? 44 : 22}px Inter, system-ui, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText((project.name || "TERMX WAGON DASH").toUpperCase(), W / 2, H / 2 - 18);
+      ctx.fillStyle = "#94A3B8";
+      ctx.font = `700 ${W >= 600 ? 15 : 11}px Inter, system-ui, sans-serif`;
+      ctx.fillText("HOLLEY TERMINATOR X MAX · LINKING 1Mbps CAN BUS...", W / 2, H / 2 + 26);
+    }
+
+    ctx.fillStyle = "rgba(0,0,0,0.65)";
+    ctx.fillRect(0, H - 36, W, 36);
+    this.roundRect(ctx, 24, H - 22, W - 48, 8, 4);
+    ctx.fillStyle = "#1E293B";
+    ctx.fill();
+    this.roundRect(ctx, 24, H - 22, (W - 48) * pct, 8, 4);
+    ctx.fillStyle = project.settings?.theme_accent || "#EF4444";
+    ctx.fill();
+    ctx.fillStyle = "#E2E8F0";
+    ctx.font = "800 11px Inter, system-ui, sans-serif";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "bottom";
+    ctx.fillText("BOOT SEQUENCE PREVIEW (CLICK TO SKIP)", W - 26, H - 26);
+  }
+
+  _drawWidget(ctx, w, project, sim, settings, now, opts) {
+    const meta = this.channelsById[w.channel] || { short: w.channel, unit: "", min: 0, max: 100, decimals: 1 };
+    let val = sim.values[w.channel] ?? 0;
+
+    // Key-On Needle Sweep Ceremony! Smoothly sweeps every gauge 0 -> MAX -> Live!
+    if (opts.sweepFrac !== null && opts.sweepFrac !== undefined) {
+      const f = opts.sweepFrac; // 0 -> 1 -> 0 sine bell
+      if (meta.is_flag) {
+        val = f > 0.15 ? 1 : 0; // Lamp test!
+      } else {
+        const wMin = w.min ?? meta.min;
+        const wMax = w.max ?? meta.max;
+        val = wMin + f * (wMax - wMin);
+      }
+    }
+    const accent = w.color || settings.theme_accent || meta.default_color || "#38BDF8";
+
+    ctx.save();
+    // Round standalone bezel gauges draw their own metallic/recessed housing directly on carbon/walnut!
+    if (w.type === "analog_dial") {
+      this._drawAnalogDial(ctx, w, meta, val, accent, settings);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "vintage_ivory") {
+      this._drawVintageIvoryDial(ctx, w, meta, val, accent, settings);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "muscle_69") {
+      this._drawMuscle69Pod(ctx, w, meta, val, accent, settings);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "autometer_white") {
+      this._drawAutoMeterWhite(ctx, w, meta, val, accent, settings);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "ribbon_sweep") {
+      this._drawRibbonSweep(ctx, w, meta, val, accent, settings, sim);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "vintage_pod") {
+      this._drawVintageMiniPod(ctx, w, meta, val, accent, settings);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "gnx_square") {
+      this._drawSquare80sPod(ctx, w, meta, val, accent, settings);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "gauge_3d_chrono") {
+      this._draw3DChronoDial(ctx, w, meta, val, accent, settings);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "gauge_3d_turbine") {
+      this._draw3DTurbineGauge(ctx, w, meta, val, accent, settings, now);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "gauge_3d_bar") {
+      this._draw3DExtrudedBar(ctx, w, meta, val, accent, settings);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "gauge_3d_pod") {
+      this._draw3DExtrudedPod(ctx, w, meta, val, sim.peaks[w.channel] ?? val, accent, settings);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "mustang_65") {
+      this._drawMustang65(ctx, w, meta, val, accent, settings);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "mustang_fox") {
+      this._drawMustangFox(ctx, w, meta, val, accent, settings);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "mustang_cobra") {
+      this._drawMustangCobra(ctx, w, meta, val, accent, settings);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "mustang_s550") {
+      this._drawMustangS550(ctx, w, meta, val, accent, settings);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "knight_kitt") {
+      this._drawKnightKittVfd(ctx, w, meta, val, accent, settings);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "retro_nixie") {
+      this._drawRetroNixieTube(ctx, w, meta, val, accent, settings);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "retro_drum") {
+      this._drawRetroRevolvingDrum(ctx, w, meta, val, accent, settings);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "retro_aircraft") {
+      this._drawRetroAircraftP51(ctx, w, meta, val, accent, settings);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "retro_vfd_80s") {
+      this._drawRetroVfd80s(ctx, w, meta, val, accent, settings);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "retro_gto") {
+      this._drawRetroGtoHood(ctx, w, meta, val, accent, settings);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "g_meter") {
+      this._drawGForceMeter(ctx, w, sim.gforce, accent, settings);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "anim_pistons") {
+      this._drawAnimPistons(ctx, w, meta, val, accent, settings, now);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "anim_blower") {
+      this._drawAnimBlower(ctx, w, meta, val, accent, settings, now);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "anim_liquid_tank") {
+      this._drawAnimLiquidTank(ctx, w, meta, val, sim.gforce, accent, settings, now);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "logo_badge") {
+      this._drawLogoBadge(ctx, w, accent, settings, opts.mediaLibrary || []);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "touch_btn") {
+      this._drawTouchButton(ctx, w, accent, settings, opts);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "combo_lfa_ring") {
+      this._drawComboLfaRing(ctx, w, sim, accent, settings, opts.sweepFrac);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "combo_bugatti_chrono") {
+      this._drawComboBugattiChrono(ctx, w, meta, val, sim, accent, settings, opts.sweepFrac);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "combo_porsche_pod") {
+      this._drawComboPorschePod(ctx, w, meta, val, sim, accent, settings, opts.sweepFrac);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "combo_lambo_core") {
+      this._drawComboLamboCore(ctx, w, sim, accent, settings, opts.sweepFrac);
+      ctx.restore();
+      return;
+    }
+
+    // Hidden-until-lit Pop-Up Indicator (Turn Signals, High Beam, Warnings!)
+    if (w.type === "status_pill" && w.popup_only && val <= 0.5) {
+      if (opts.showBounds || w.id === opts.selectedWidgetId) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+        ctx.setLineDash([4, 4]);
+        this.roundRect(ctx, w.x, w.y, w.w, w.h, 12);
+        ctx.stroke();
+        ctx.fillStyle = "rgba(148, 163, 184, 0.45)";
+        ctx.font = "700 9.5px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(`(POP-UP: ${(w.label || meta.short).toUpperCase()})`, w.x + w.w / 2, w.y + w.h / 2);
+        ctx.restore();
+      }
+      ctx.restore();
+      return;
+    }
+
+    const isLitPill = w.type === "status_pill" && val > 0.5;
+    if (w.type === "status_pill" && w.popup_only && isLitPill) {
+      this._drawPopupOemIndicator(ctx, w, val, accent);
+      ctx.restore();
+      return;
+    }
+    this._drawCardHousing(ctx, w, settings, accent, isLitPill);
+
+    if (w.type === "shift_bar") {
+      this._drawShiftBar(ctx, w, project.shift_light, sim.values.rpm || 0, now);
+    } else if (w.type === "swept_tach") {
+      this._drawSweptTach(ctx, w, meta, val, accent, settings, now);
+    } else if (w.type === "semi_gauge") {
+      this._drawSemiGauge(ctx, w, meta, val, accent, settings);
+    } else if (w.type === "arc_gauge") {
+      this._drawArcGauge(ctx, w, meta, val, accent, settings);
+    } else if (w.type === "bar_gauge") {
+      this._drawBarGauge(ctx, w, meta, val, accent, settings);
+    } else if (w.type === "chart") {
+      this._drawChart(ctx, w, meta, val, sim.history[w.channel] || [], accent);
+    } else if (w.type === "status_pill") {
+      this._drawPill(ctx, w, val);
+    } else if (w.type === "drag_timer") {
+      this._drawDragTimer(ctx, w, sim.drag, accent);
+    } else if (w.type === "dual_compare") {
+      this._drawDualCompare(ctx, w, meta, val, sim.values[w.secondary_channel] ?? 0, accent);
+    } else if (w.type === "media_video") {
+      this._drawMediaWidget(ctx, w, project, opts.mediaLibrary || [], accent);
+    } else {
+      this._drawDigital(ctx, w, meta, val, sim.peaks[w.channel] ?? val, accent, settings);
+    }
+
+    ctx.restore();
+  }
+
+  /* ==================== 1. PHOTOREALISTIC CLASSIC ANALOG DIAL ==================== */
+  _drawAnalogDial(ctx, w, meta, val, accent, settings) {
+    const cx = w.x + w.w / 2;
+    const cy = w.y + w.h / 2;
+    const R = Math.max(36, Math.min(w.w, w.h) / 2 - 4);
+    const min = w.min ?? meta.min;
+    const max = w.max ?? meta.max;
+    const redline = w.redline ?? max * 0.85;
+    const pct = Math.max(0, Math.min(1, (val - min) / Math.max(0.001, max - min)));
+    const startA = Math.PI * 0.75;
+    const sweep = Math.PI * 1.5;
+    const endA = startA + sweep;
+    const needleA = startA + pct * sweep;
+
+    // Outer drop shadow
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.75)";
+    ctx.shadowBlur = 16;
+    ctx.shadowOffsetY = 5;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fillStyle = "#090C12";
+    ctx.fill();
+    ctx.restore();
+
+    // Brushed metallic / custom bezel ring
+    const bezelBase = w.bezel_color || settings.theme_bezel || "#94A3B8";
+    const bezelG = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+    bezelG.addColorStop(0, "#F8FAFC");
+    bezelG.addColorStop(0.28, bezelBase);
+    bezelG.addColorStop(0.55, "#1E293B");
+    bezelG.addColorStop(0.82, bezelBase);
+    bezelG.addColorStop(1, "#334155");
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fillStyle = bezelG;
+    ctx.fill();
+
+    // Inner dial face (supports custom per-gauge face color, e.g. vintage white, carbon black, navy!)
+    const faceR = R * 0.90;
+    const faceG = ctx.createRadialGradient(cx, cy - faceR * 0.2, faceR * 0.08, cx, cy, faceR);
+    if (w.bg_color) {
+      faceG.addColorStop(0, w.bg_color);
+      faceG.addColorStop(0.78, w.bg_color);
+      faceG.addColorStop(1, "#04060A");
+    } else {
+      faceG.addColorStop(0, "#1E2534");
+      faceG.addColorStop(0.7, "#0B0F17");
+      faceG.addColorStop(1, "#04060A");
+    }
+    ctx.beginPath();
+    ctx.arc(cx, cy, faceR, 0, Math.PI * 2);
+    ctx.fillStyle = faceG;
+    ctx.fill();
+
+    // Glowing backlit perimeter accent halo
+    ctx.beginPath();
+    ctx.arc(cx, cy, faceR * 0.95, startA, needleA);
+    ctx.strokeStyle = accent + "88";
+    ctx.lineWidth = Math.max(3, R * 0.045);
+    ctx.shadowColor = accent;
+    ctx.shadowBlur = 10;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // Redline wedge arc
+    const redCol = w.redline_color || "#EF4444";
+    if (redline < max) {
+      const redStart = startA + Math.max(0, (redline - min) / (max - min)) * sweep;
+      ctx.beginPath();
+      ctx.arc(cx, cy, faceR * 0.87, redStart, endA);
+      ctx.strokeStyle = redCol;
+      ctx.lineWidth = Math.max(4, R * 0.06);
+      ctx.stroke();
+    }
+
+    // Crisp major & minor tick marks + scale numbers!
+    const isRpm = w.channel === "rpm";
+    const isFuel = w.channel === "fuel_level";
+    const majorCount = isFuel ? 4 : R >= 90 ? 8 : 5;
+    const subDiv = R >= 90 ? 4 : 2;
+    const totalTicks = majorCount * subDiv;
+    const tickCol = w.tick_color || settings.theme_text || "#F8FAFC";
+
+    for (let i = 0; i <= totalTicks; i++) {
+      const tFrac = i / totalTicks;
+      const a = startA + tFrac * sweep;
+      const isMajor = i % subDiv === 0;
+      const tickVal = min + tFrac * (max - min);
+      const inRed = tickVal >= redline && redline < max;
+
+      const rOut = faceR * 0.90;
+      const rIn = faceR * (isMajor ? 0.74 : 0.82);
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * rIn, cy + Math.sin(a) * rIn);
+      ctx.lineTo(cx + Math.cos(a) * rOut, cy + Math.sin(a) * rOut);
+      ctx.strokeStyle = inRed ? redCol : isMajor ? tickCol : "rgba(148,163,184,0.55)";
+      ctx.lineWidth = isMajor ? Math.max(1.8, R * 0.022) : 1;
+      ctx.stroke();
+
+      if (isMajor && R >= 58) {
+        let numTxt = "";
+        if (isFuel) {
+          numTxt = ["E", "¼", "½", "¾", "F"][Math.round(tFrac * 4)] || "";
+        } else if (isRpm) {
+          numTxt = String(Math.round(tickVal / 1000));
+        } else {
+          numTxt = Math.abs(max - min) <= 20 ? tickVal.toFixed(0) : String(Math.round(tickVal));
+        }
+        const rNum = faceR * 0.58;
+        ctx.fillStyle = inRed ? redCol : tickCol;
+        ctx.font = `800 ${Math.max(8, Math.round(R * 0.135))}px Inter, system-ui, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(numTxt, cx + Math.cos(a) * rNum, cy + Math.sin(a) * rNum);
+      }
+    }
+
+    // Dial Label above center
+    ctx.fillStyle = accent;
+    ctx.font = `800 ${Math.max(8, Math.round(R * 0.11))}px Inter, system-ui, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText((w.label || meta.short).toUpperCase(), cx, cy - faceR * 0.25);
+
+    // Recessed mini digital OLED window tucked cleanly in bottom opening between 0 and max ticks
+    const winW = faceR * 0.64;
+    const winH = Math.max(16, faceR * 0.24);
+    const winY = cy + faceR * 0.48;
+    this.roundRect(ctx, cx - winW / 2, winY, winW, winH, 5);
+    ctx.fillStyle = "#05070B";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(148,163,184,0.28)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.fillStyle = w.text_color || settings.theme_text || "#F8FAFC";
+    ctx.font = `900 ${Math.max(11, Math.round(winH * 0.66))}px Cascadia Code, Consolas, monospace`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(this.fmtValue(w.channel, val), cx, winY + winH / 2 + 1);
+
+    // 3D Tapered Glowing Needle
+    const needleCol = w.needle_color || settings.theme_needle || "#EF4444";
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(needleA);
+    ctx.shadowColor = needleCol;
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.moveTo(-faceR * 0.18, -Math.max(2.5, R * 0.032));
+    ctx.lineTo(faceR * 0.84, 0);
+    ctx.lineTo(-faceR * 0.18, Math.max(2.5, R * 0.032));
+    ctx.closePath();
+    ctx.fillStyle = needleCol;
+    ctx.fill();
+    // Bright needle spine highlight
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(faceR * 0.78, 0);
+    ctx.strokeStyle = "rgba(255,255,255,0.65)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.restore();
+
+    // Machined metallic center hub cap
+    const capR = Math.max(7, R * 0.12);
+    const capG = ctx.createRadialGradient(cx - capR * 0.3, cy - capR * 0.3, 1, cx, cy, capR);
+    capG.addColorStop(0, "#F8FAFC");
+    capG.addColorStop(0.5, "#64748B");
+    capG.addColorStop(1, "#0F172A");
+    ctx.beginPath();
+    ctx.arc(cx, cy, capR, 0, Math.PI * 2);
+    ctx.fillStyle = capG;
+    ctx.fill();
+  }
+
+  /* ==================== OLD-SCHOOL 1: 1950s–60s VINTAGE CREAM / IVORY DIAL ==================== */
+  _drawVintageIvoryDial(ctx, w, meta, val, accent, settings) {
+    const cx = w.x + w.w / 2;
+    const cy = w.y + w.h / 2;
+    const R = Math.max(36, Math.min(w.w, w.h) / 2 - 4);
+    const min = w.min ?? meta.min;
+    const max = w.max ?? meta.max;
+    const redline = w.redline ?? max * 0.85;
+    const pct = Math.max(0, Math.min(1, (val - min) / Math.max(0.001, max - min)));
+    const startA = Math.PI * 0.75;
+    const sweep = Math.PI * 1.5;
+    const endA = startA + sweep;
+    const needleA = startA + pct * sweep;
+
+    // Deep drop shadow
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.75)";
+    ctx.shadowBlur = 14;
+    ctx.shadowOffsetY = 5;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fillStyle = "#18181B";
+    ctx.fill();
+    ctx.restore();
+
+    // Double-stepped mirror chrome bezel
+    const bezelBase = w.bezel_color || "#E4E4E7";
+    const chromeG = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+    chromeG.addColorStop(0, "#FFFFFF");
+    chromeG.addColorStop(0.28, bezelBase);
+    chromeG.addColorStop(0.52, "#52525B");
+    chromeG.addColorStop(0.76, "#FAFAFA");
+    chromeG.addColorStop(1, "#3F3F46");
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fillStyle = chromeG;
+    ctx.fill();
+
+    // Inner dark brass step ring
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * 0.90, 0, Math.PI * 2);
+    ctx.fillStyle = "#27272A";
+    ctx.fill();
+
+    // Warm antique cream / ivory dial face (or custom bg_color!)
+    const faceR = R * 0.86;
+    const faceCol = w.bg_color || "#F4E9D2";
+    const faceG = ctx.createRadialGradient(cx, cy - faceR * 0.15, faceR * 0.1, cx, cy, faceR);
+    faceG.addColorStop(0, faceCol);
+    faceG.addColorStop(0.75, faceCol);
+    faceG.addColorStop(1, "#B8A47E");
+    ctx.beginPath();
+    ctx.arc(cx, cy, faceR, 0, Math.PI * 2);
+    ctx.fillStyle = faceG;
+    ctx.fill();
+
+    // Classic art-deco concentric inner ring
+    ctx.beginPath();
+    ctx.arc(cx, cy, faceR * 0.72, startA, endA);
+    ctx.strokeStyle = "rgba(30, 22, 14, 0.32)";
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    // Redline stripe
+    const redCol = w.redline_color || "#B91C1C";
+    if (redline < max) {
+      const rs = startA + Math.max(0, (redline - min) / (max - min)) * sweep;
+      ctx.beginPath();
+      ctx.arc(cx, cy, faceR * 0.88, rs, endA);
+      ctx.strokeStyle = redCol;
+      ctx.lineWidth = Math.max(4, R * 0.055);
+      ctx.stroke();
+    }
+
+    // Classic serif/bold black ticks & numbers
+    const isRpm = w.channel === "rpm";
+    const isFuel = w.channel === "fuel_level";
+    const majorCount = isFuel ? 4 : R >= 90 ? 8 : 5;
+    const subDiv = R >= 90 ? 4 : 2;
+    const total = majorCount * subDiv;
+    const tickCol = w.tick_color || "#1C1917";
+
+    for (let i = 0; i <= total; i++) {
+      const f = i / total;
+      const a = startA + f * sweep;
+      const isMaj = i % subDiv === 0;
+      const tv = min + f * (max - min);
+      const inRed = tv >= redline && redline < max;
+      const rOut = faceR * 0.91;
+      const rIn = faceR * (isMaj ? 0.74 : 0.83);
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * rIn, cy + Math.sin(a) * rIn);
+      ctx.lineTo(cx + Math.cos(a) * rOut, cy + Math.sin(a) * rOut);
+      ctx.strokeStyle = inRed ? redCol : tickCol;
+      ctx.lineWidth = isMaj ? Math.max(2, R * 0.024) : 1;
+      ctx.stroke();
+
+      if (isMaj && R >= 56) {
+        const txt = isFuel
+          ? ["E", "¼", "½", "¾", "F"][Math.round(f * 4)] || ""
+          : isRpm
+          ? String(Math.round(tv / 1000))
+          : String(Math.round(tv));
+        const rNum = faceR * 0.56;
+        ctx.fillStyle = inRed ? redCol : tickCol;
+        ctx.font = `bold ${Math.max(9, Math.round(R * 0.145))}px Georgia, "Times New Roman", serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(txt, cx + Math.cos(a) * rNum, cy + Math.sin(a) * rNum);
+      }
+    }
+
+    // Classic italic script-style label cleanly above center cap
+    ctx.fillStyle = "#57534E";
+    ctx.font = `italic bold ${Math.max(8, Math.round(R * 0.105))}px Georgia, serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText((w.label || meta.short).toUpperCase(), cx, cy - faceR * 0.34);
+
+    // Vintage mechanical rolling-drum readout window at bottom
+    const winW = faceR * 0.58;
+    const winH = Math.max(15, faceR * 0.22);
+    const winY = cy + faceR * 0.48;
+    this.roundRect(ctx, cx - winW / 2, winY, winW, winH, 3);
+    ctx.fillStyle = "#1C1917";
+    ctx.fill();
+    ctx.strokeStyle = "#78716C";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.fillStyle = w.text_color || "#FEF3C7";
+    ctx.font = `bold ${Math.max(10, Math.round(winH * 0.68))}px "Courier New", monospace`;
+    ctx.fillText(this.fmtValue(w.channel, val), cx, winY + winH / 2 + 1);
+
+    // Classic Dagger / Sword Needle with counterweight teardrop
+    const needleCol = w.needle_color || "#B91C1C";
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(needleA);
+    ctx.shadowColor = "rgba(0,0,0,0.45)";
+    ctx.shadowBlur = 5;
+    ctx.shadowOffsetY = 2;
+    ctx.beginPath();
+    ctx.moveTo(-faceR * 0.24, -Math.max(3, R * 0.038));
+    ctx.lineTo(faceR * 0.12, -Math.max(4, R * 0.048));
+    ctx.lineTo(faceR * 0.84, 0);
+    ctx.lineTo(faceR * 0.12, Math.max(4, R * 0.048));
+    ctx.lineTo(-faceR * 0.24, Math.max(3, R * 0.038));
+    ctx.closePath();
+    ctx.fillStyle = needleCol;
+    ctx.fill();
+    ctx.restore();
+
+    // Brass / chrome center cap
+    const capR = Math.max(7, R * 0.125);
+    const capG = ctx.createRadialGradient(cx - capR * 0.3, cy - capR * 0.3, 1, cx, cy, capR);
+    capG.addColorStop(0, "#FEF9C3");
+    capG.addColorStop(0.55, "#CA8A04");
+    capG.addColorStop(1, "#422006");
+    ctx.beginPath();
+    ctx.arc(cx, cy, capR, 0, Math.PI * 2);
+    ctx.fillStyle = capG;
+    ctx.fill();
+  }
+
+  /* ==================== OLD-SCHOOL 2: 1969 MUSCLE CAR DEEP-DISH POD ==================== */
+  _drawMuscle69Pod(ctx, w, meta, val, accent, settings) {
+    const cx = w.x + w.w / 2;
+    const cy = w.y + w.h / 2;
+    const R = Math.max(36, Math.min(w.w, w.h) / 2 - 4);
+    const min = w.min ?? meta.min;
+    const max = w.max ?? meta.max;
+    const redline = w.redline ?? max * 0.85;
+    const pct = Math.max(0, Math.min(1, (val - min) / Math.max(0.001, max - min)));
+    const startA = Math.PI * 0.75;
+    const sweep = Math.PI * 1.5;
+    const endA = startA + sweep;
+    const needleA = startA + pct * sweep;
+
+    // Deep-dish matte black tunnel rim
+    const bezelBase = w.bezel_color || "#D4D4D8";
+    const rimG = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+    rimG.addColorStop(0, bezelBase);
+    rimG.addColorStop(0.4, "#27272A");
+    rimG.addColorStop(0.75, bezelBase);
+    rimG.addColorStop(1, "#09090B");
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fillStyle = rimG;
+    ctx.fill();
+
+    // Recessed deep-dish tunnel walls
+    const tunnelG = ctx.createRadialGradient(cx, cy, R * 0.72, cx, cy, R * 0.94);
+    tunnelG.addColorStop(0, "#050708");
+    tunnelG.addColorStop(0.7, "#1F2429");
+    tunnelG.addColorStop(1, "#090A0D");
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * 0.93, 0, Math.PI * 2);
+    ctx.fillStyle = tunnelG;
+    ctx.fill();
+
+    // Matte-black muscle dial face with iconic 69 GM seafoam-green bulb perimeter glow!
+    const faceR = R * 0.82;
+    const glowTint = w.tick_color || "#5EEAD4"; // Classic 1969 GM teal-green backlight!
+    const faceG = ctx.createRadialGradient(cx, cy, faceR * 0.15, cx, cy, faceR);
+    faceG.addColorStop(0, w.bg_color || "#0A0C0E");
+    faceG.addColorStop(0.82, w.bg_color || "#0D1214");
+    faceG.addColorStop(1, glowTint + "30");
+    ctx.beginPath();
+    ctx.arc(cx, cy, faceR, 0, Math.PI * 2);
+    ctx.fillStyle = faceG;
+    ctx.fill();
+
+    // Redline hash wedge
+    const redCol = w.redline_color || "#F97316";
+    if (redline < max) {
+      const rs = startA + Math.max(0, (redline - min) / (max - min)) * sweep;
+      ctx.beginPath();
+      ctx.arc(cx, cy, faceR * 0.86, rs, endA);
+      ctx.strokeStyle = redCol;
+      ctx.lineWidth = Math.max(6, R * 0.08);
+      ctx.stroke();
+    }
+
+    // Thick 60s muscle block hashes & glowing teal/white numerals
+    const isRpm = w.channel === "rpm";
+    const isFuel = w.channel === "fuel_level";
+    const majorCount = isFuel ? 4 : R >= 90 ? 8 : 5;
+    const subDiv = R >= 90 ? 4 : 2;
+    const total = majorCount * subDiv;
+
+    for (let i = 0; i <= total; i++) {
+      const f = i / total;
+      const a = startA + f * sweep;
+      const isMaj = i % subDiv === 0;
+      const tv = min + f * (max - min);
+      const inRed = tv >= redline && redline < max;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * faceR * (isMaj ? 0.72 : 0.82), cy + Math.sin(a) * faceR * (isMaj ? 0.72 : 0.82));
+      ctx.lineTo(cx + Math.cos(a) * faceR * 0.93, cy + Math.sin(a) * faceR * 0.93);
+      ctx.strokeStyle = inRed ? redCol : glowTint;
+      ctx.lineWidth = isMaj ? Math.max(2.4, R * 0.028) : 1.2;
+      ctx.stroke();
+
+      if (isMaj && R >= 56) {
+        const txt = isFuel
+          ? ["E", "¼", "½", "¾", "F"][Math.round(f * 4)] || ""
+          : isRpm
+          ? String(Math.round(tv / 1000))
+          : String(Math.round(tv));
+        ctx.fillStyle = inRed ? redCol : glowTint;
+        ctx.shadowColor = glowTint;
+        ctx.shadowBlur = 5;
+        ctx.font = `900 ${Math.max(9, Math.round(R * 0.14))}px Impact, "Arial Black", sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(txt, cx + Math.cos(a) * faceR * 0.56, cy + Math.sin(a) * faceR * 0.56);
+        ctx.shadowBlur = 0;
+      }
+    }
+
+    ctx.fillStyle = glowTint;
+    ctx.font = `800 ${Math.max(8, Math.round(R * 0.105))}px Inter, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText((w.label || meta.short).toUpperCase(), cx, cy - faceR * 0.39);
+
+    // Classic blunt-tip Chevelle SS orange-red needle!
+    const needleCol = w.needle_color || "#FF4D1A";
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(needleA);
+    ctx.shadowColor = needleCol;
+    ctx.shadowBlur = 10;
+    ctx.fillStyle = needleCol;
+    ctx.fillRect(0, -Math.max(2.5, R * 0.032), faceR * 0.84, Math.max(5, R * 0.064));
+    ctx.restore();
+
+    // Huge iconic 69 Camaro/Chevelle brushed-steel center cone cap with digital readout inside!
+    const capR = Math.max(16, R * 0.26);
+    const capG = ctx.createRadialGradient(cx - capR * 0.35, cy - capR * 0.35, 2, cx, cy, capR);
+    capG.addColorStop(0, "#52525B");
+    capG.addColorStop(0.55, "#18181B");
+    capG.addColorStop(1, "#09090B");
+    ctx.beginPath();
+    ctx.arc(cx, cy, capR, 0, Math.PI * 2);
+    ctx.fillStyle = capG;
+    ctx.fill();
+    ctx.strokeStyle = bezelBase;
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    ctx.fillStyle = w.text_color || "#F8FAFC";
+    ctx.font = `900 ${Math.max(10, Math.round(capR * 0.62))}px Cascadia Code, monospace`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(this.fmtValue(w.channel, val), cx, cy + 1);
+  }
+
+  /* ==================== OLD-SCHOOL 3: AUTOMETER PRO-COMP WHITE FACE ==================== */
+  _drawAutoMeterWhite(ctx, w, meta, val, accent, settings) {
+    const cx = w.x + w.w / 2;
+    const cy = w.y + w.h / 2;
+    const R = Math.max(36, Math.min(w.w, w.h) / 2 - 4);
+    const min = w.min ?? meta.min;
+    const max = w.max ?? meta.max;
+    const redline = w.redline ?? max * 0.85;
+    const pct = Math.max(0, Math.min(1, (val - min) / Math.max(0.001, max - min)));
+    const startA = Math.PI * 0.75;
+    const sweep = Math.PI * 1.5;
+    const endA = startA + sweep;
+    const needleA = startA + pct * sweep;
+
+    // Satin black Pro-Comp stepped outer bezel
+    const bezelBase = w.bezel_color || "#18181B";
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fillStyle = bezelBase;
+    ctx.fill();
+    ctx.strokeStyle = "#52525B";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Brushed silver-white Ultra-Lite face!
+    const faceR = R * 0.88;
+    const faceBase = w.bg_color || "#EEF2F6";
+    const faceG = ctx.createRadialGradient(cx, cy - faceR * 0.25, faceR * 0.05, cx, cy, faceR);
+    faceG.addColorStop(0, "#FFFFFF");
+    faceG.addColorStop(0.75, faceBase);
+    faceG.addColorStop(1, "#CBD5E1");
+    ctx.beginPath();
+    ctx.arc(cx, cy, faceR, 0, Math.PI * 2);
+    ctx.fillStyle = faceG;
+    ctx.fill();
+
+    // Redline stripe
+    const redCol = w.redline_color || "#DC2626";
+    if (redline < max) {
+      const rs = startA + Math.max(0, (redline - min) / (max - min)) * sweep;
+      ctx.beginPath();
+      ctx.arc(cx, cy, faceR * 0.88, rs, endA);
+      ctx.strokeStyle = redCol;
+      ctx.lineWidth = Math.max(5, R * 0.065);
+      ctx.stroke();
+    }
+
+    const isRpm = w.channel === "rpm";
+    const isFuel = w.channel === "fuel_level";
+    const majorCount = isFuel ? 4 : R >= 90 ? 8 : 5;
+    const subDiv = R >= 90 ? 4 : 2;
+    const total = majorCount * subDiv;
+    const tickCol = w.tick_color || "#0F172A";
+
+    for (let i = 0; i <= total; i++) {
+      const f = i / total;
+      const a = startA + f * sweep;
+      const isMaj = i % subDiv === 0;
+      const tv = min + f * (max - min);
+      const inRed = tv >= redline && redline < max;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * faceR * (isMaj ? 0.72 : 0.82), cy + Math.sin(a) * faceR * (isMaj ? 0.72 : 0.82));
+      ctx.lineTo(cx + Math.cos(a) * faceR * 0.92, cy + Math.sin(a) * faceR * 0.92);
+      ctx.strokeStyle = inRed ? redCol : tickCol;
+      ctx.lineWidth = isMaj ? Math.max(2.4, R * 0.028) : 1.1;
+      ctx.stroke();
+
+      if (isMaj && R >= 56) {
+        const txt = isFuel
+          ? ["E", "¼", "½", "¾", "F"][Math.round(f * 4)] || ""
+          : isRpm
+          ? String(Math.round(tv / 1000))
+          : String(Math.round(tv));
+        ctx.fillStyle = inRed ? redCol : tickCol;
+        ctx.font = `italic 900 ${Math.max(9, Math.round(R * 0.145))}px Inter, "Arial Black", sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(txt, cx + Math.cos(a) * faceR * 0.56, cy + Math.sin(a) * faceR * 0.56);
+      }
+    }
+
+    // Pro-Comp badge cleanly above center cap
+    ctx.fillStyle = "#0F172A";
+    ctx.font = `900 ${Math.max(8, Math.round(R * 0.105))}px Inter, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText((w.label || meta.short).toUpperCase(), cx, cy - faceR * 0.34);
+
+    const winW = faceR * 0.60;
+    const winH = Math.max(15, faceR * 0.22);
+    const winY = cy + faceR * 0.48;
+    this.roundRect(ctx, cx - winW / 2, winY, winW, winH, 4);
+    ctx.fillStyle = "#0F172A";
+    ctx.fill();
+    ctx.fillStyle = w.text_color || "#F8FAFC";
+    ctx.font = `900 ${Math.max(10, Math.round(winH * 0.66))}px Cascadia Code, monospace`;
+    ctx.fillText(this.fmtValue(w.channel, val), cx, winY + winH / 2 + 1);
+
+    // Iconic fat fluorescent red-orange AutoMeter race needle!
+    const needleCol = w.needle_color || "#FF3B00";
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(needleA);
+    ctx.beginPath();
+    ctx.moveTo(-faceR * 0.2, -Math.max(3.5, R * 0.044));
+    ctx.lineTo(faceR * 0.85, -1.5);
+    ctx.lineTo(faceR * 0.85, 1.5);
+    ctx.lineTo(-faceR * 0.2, Math.max(3.5, R * 0.044));
+    ctx.closePath();
+    ctx.fillStyle = needleCol;
+    ctx.fill();
+    ctx.restore();
+
+    // Brushed aluminum Pro-Comp center cap
+    const capR = Math.max(8, R * 0.14);
+    const capG = ctx.createRadialGradient(cx - capR * 0.3, cy - capR * 0.3, 1, cx, cy, capR);
+    capG.addColorStop(0, "#FFFFFF");
+    capG.addColorStop(0.6, "#94A3B8");
+    capG.addColorStop(1, "#334155");
+    ctx.beginPath();
+    ctx.arc(cx, cy, capR, 0, Math.PI * 2);
+    ctx.fillStyle = capG;
+    ctx.fill();
+  }
+
+  /* ==================== OLD-SCHOOL 4: 1960s WAGON HORIZONTAL RIBBON SWEEP SPEEDO ==================== */
+  _drawRibbonSweep(ctx, w, meta, val, accent, settings, sim) {
+    const min = w.min ?? meta.min;
+    const max = w.max ?? meta.max;
+    const pct = Math.max(0, Math.min(1, (val - min) / Math.max(0.001, max - min)));
+    const bezelCol = w.bezel_color || "#D4D4D8";
+    const needleCol = w.needle_color || "#EF4444";
+    const tickCol = w.tick_color || "#FEF3C7";
+
+    // Classic wide chrome-hooded rectangular instrument housing
+    this.roundRect(ctx, w.x, w.y, w.w, w.h, 12);
+    const bgG = ctx.createLinearGradient(w.x, w.y, w.x, w.y + w.h);
+    bgG.addColorStop(0, w.bg_color || "#0D1014");
+    bgG.addColorStop(1, "#1A1F28");
+    ctx.fillStyle = bgG;
+    ctx.fill();
+
+    const chromeRim = ctx.createLinearGradient(w.x, w.y, w.x + w.w, w.y + w.h);
+    chromeRim.addColorStop(0, "#FFFFFF");
+    chromeRim.addColorStop(0.35, bezelCol);
+    chromeRim.addColorStop(0.65, "#3F3F46");
+    chromeRim.addColorStop(1, "#FAFAFA");
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = chromeRim;
+    ctx.stroke();
+
+    // Recessed ribbon track window
+    const padX = 22;
+    const trackX = w.x + padX;
+    const trackW = w.w - padX * 2;
+    const trackY = w.y + Math.max(28, w.h * 0.36);
+    const trackH = Math.max(14, w.h * 0.24);
+
+    this.roundRect(ctx, trackX, trackY, trackW, trackH, 4);
+    ctx.fillStyle = "#06080B";
+    ctx.fill();
+    ctx.strokeStyle = "#475569";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // Glowing rolling red-orange ribbon bar sweeping left -> right!
+    if (pct > 0.005) {
+      const rw = Math.max(4, trackW * pct);
+      this.roundRect(ctx, trackX + 1, trackY + 1, rw - 2, trackH - 2, 3);
+      const ribG = ctx.createLinearGradient(trackX, trackY, trackX, trackY + trackH);
+      ribG.addColorStop(0, "#FDBA74");
+      ribG.addColorStop(0.45, needleCol);
+      ribG.addColorStop(1, "#7F1D1D");
+      ctx.fillStyle = ribG;
+      ctx.shadowColor = needleCol;
+      ctx.shadowBlur = 12;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Vertical glowing pointer bar at leading edge
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(trackX + rw - 2, trackY - 5, 3, trackH + 10);
+    }
+
+    // Printed vintage horizontal scale ticks & numbers above ribbon
+    const isFuel = w.channel === "fuel_level";
+    const steps = isFuel ? 4 : Math.min(8, Math.max(5, Math.floor(trackW / 65)));
+    for (let i = 0; i <= steps * 2; i++) {
+      const f = i / (steps * 2);
+      const x = trackX + f * trackW;
+      const isMaj = i % 2 === 0;
+      ctx.beginPath();
+      ctx.moveTo(x, trackY - 2);
+      ctx.lineTo(x, trackY - (isMaj ? 10 : 5));
+      ctx.strokeStyle = tickCol;
+      ctx.lineWidth = isMaj ? 2 : 1;
+      ctx.stroke();
+
+      if (isMaj) {
+        const tv = min + f * (max - min);
+        const txt = isFuel ? ["E", "¼", "½", "¾", "F"][Math.round(f * 4)] : String(Math.round(tv));
+        ctx.fillStyle = tickCol;
+        ctx.font = `900 ${Math.min(15, Math.max(10, w.h * 0.14))}px Georgia, serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        ctx.fillText(txt, x, trackY - 12);
+      }
+    }
+
+    // Bottom row: Vintage Label + Mechanical Rolling-Drum Odometer / Readout!
+    const botY = trackY + trackH + (w.y + w.h - (trackY + trackH)) / 2;
+    ctx.fillStyle = accent;
+    ctx.font = `italic 800 ${Math.min(13, w.h * 0.13)}px Georgia, serif`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText((w.label || meta.short).toUpperCase(), trackX, botY);
+
+    // Classic mechanical rolling-drum odometer digits!
+    const drumStr = w.channel === "vss"
+      ? `ODO ${String(Math.floor(42100 + (sim?.values?.trip_miles || 42))).padStart(6, "0")}  ·  ${this.fmtValue(w.channel, val)} ${meta.unit}`
+      : `${this.fmtValue(w.channel, val)} ${meta.unit}`;
+    ctx.fillStyle = w.text_color || "#FEF3C7";
+    ctx.font = `900 ${Math.min(16, Math.max(11, w.h * 0.16))}px "Courier New", monospace`;
+    ctx.textAlign = "right";
+    ctx.fillText(drumStr, trackX + trackW, botY);
+  }
+
+  /* ==================== OLD-SCHOOL 5: VINTAGE 120° AUXILIARY MINI-POD (FUEL/OIL/WATER/VOLTS) ==================== */
+  _drawVintageMiniPod(ctx, w, meta, val, accent, settings) {
+    const min = w.min ?? meta.min;
+    const max = w.max ?? meta.max;
+    const pct = Math.max(0, Math.min(1, (val - min) / Math.max(0.001, max - min)));
+    const bezelCol = w.bezel_color || "#D4D4D8";
+    const tickCol = w.tick_color || "#FEF3C7";
+    const needleCol = w.needle_color || "#EF4444";
+
+    // Classic vintage square-rounded chrome pod
+    this.roundRect(ctx, w.x, w.y, w.w, w.h, 12);
+    const bgG = ctx.createRadialGradient(w.x + w.w / 2, w.y + w.h * 0.3, 6, w.x + w.w / 2, w.y + w.h * 0.5, w.w * 0.75);
+    bgG.addColorStop(0, w.bg_color || "#181C22");
+    bgG.addColorStop(1, "#06080B");
+    ctx.fillStyle = bgG;
+    ctx.fill();
+    ctx.lineWidth = 2.6;
+    ctx.strokeStyle = bezelCol;
+    ctx.stroke();
+
+    // Bottom-pivot 100° fan sweep (fits E/F and C/H cleanly inside chrome pod frame!)
+    const cx = w.x + w.w / 2;
+    const cy = w.y + w.h * 0.90;
+    const R = Math.min(w.w * 0.44, w.h * 0.62);
+    const startA = -Math.PI * 0.77;
+    const endA = -Math.PI * 0.23;
+    const needleA = startA + pct * (endA - startA);
+
+    // Vintage arc line
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * 0.86, startA, endA);
+    ctx.strokeStyle = tickCol + "66";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // 5 vintage ticks + E/1/2/F or C/H or numeric labels
+    const isFuel = w.channel === "fuel_level";
+    const isTemp = w.channel === "clt" || w.channel === "trans_temp";
+    for (let i = 0; i <= 4; i++) {
+      const f = i / 4;
+      const a = startA + f * (endA - startA);
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * R * 0.76, cy + Math.sin(a) * R * 0.76);
+      ctx.lineTo(cx + Math.cos(a) * R * 0.92, cy + Math.sin(a) * R * 0.92);
+      ctx.strokeStyle = (isFuel && i === 0) || (isTemp && i === 4) ? (w.redline_color || "#EF4444") : tickCol;
+      ctx.lineWidth = i % 2 === 0 ? 2.2 : 1.2;
+      ctx.stroke();
+
+      if (i % 2 === 0) {
+        let lbl = String(Math.round(min + f * (max - min)));
+        if (isFuel) lbl = i === 0 ? "E" : i === 2 ? "½" : "F";
+        else if (isTemp) lbl = i === 0 ? "C" : i === 2 ? "190" : "H";
+        ctx.fillStyle = tickCol;
+        ctx.font = `800 ${Math.max(9, Math.round(w.h * 0.12))}px Georgia, serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(lbl, cx + Math.cos(a) * R * 1.07, cy + Math.sin(a) * R * 1.07);
+      }
+    }
+
+    // Label at top-center
+    ctx.fillStyle = accent;
+    ctx.font = `800 ${Math.max(9, Math.round(w.h * 0.115))}px Inter, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    ctx.fillText((w.label || meta.short).toUpperCase(), cx, w.y + 6);
+
+    // Classic slim fan needle
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(needleA);
+    ctx.strokeStyle = needleCol;
+    ctx.shadowColor = needleCol;
+    ctx.shadowBlur = 8;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(R * 0.88, 0);
+    ctx.stroke();
+    ctx.restore();
+
+    // Small value readout tucked at bottom-right
+    ctx.fillStyle = w.text_color || "#F8FAFC";
+    ctx.font = `900 ${Math.max(10, Math.round(w.h * 0.14))}px Cascadia Code, monospace`;
+    ctx.textAlign = "right";
+    ctx.textBaseline = "bottom";
+    ctx.fillText(this.fmtValue(w.channel, val), w.x + w.w - 8, w.y + w.h - 5);
+  }
+
+  /* ==================== OLD-SCHOOL 6: 1980s SQUARE-POD ANALOG (GNX / SQUAREBODY / G-BODY) ==================== */
+  _drawSquare80sPod(ctx, w, meta, val, accent, settings) {
+    const min = w.min ?? meta.min;
+    const max = w.max ?? meta.max;
+    const redline = w.redline ?? max * 0.85;
+    const pct = Math.max(0, Math.min(1, (val - min) / Math.max(0.001, max - min)));
+    const bezelCol = w.bezel_color || "#52525B";
+    const tickCol = w.tick_color || "#FDBA74"; // Iconic 80s GM/Ford amber-orange night-backlit ticks!
+    const needleCol = w.needle_color || "#FF5500";
+
+    // Chamfered 80s square instrument bezel
+    this.roundRect(ctx, w.x, w.y, w.w, w.h, 6);
+    ctx.fillStyle = w.bg_color || "#0A0A0C";
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = bezelCol;
+    ctx.stroke();
+
+    // Inner recessed pinstripe
+    ctx.strokeStyle = "rgba(255,255,255,0.14)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(w.x + 5, w.y + 5, w.w - 10, w.h - 10);
+
+    const cx = w.x + w.w / 2;
+    const cy = w.y + w.h * 0.54;
+    const R = Math.min(w.w, w.h) * 0.42;
+    const startA = Math.PI * 0.78;
+    const sweep = Math.PI * 1.44;
+    const endA = startA + sweep;
+    const needleA = startA + pct * sweep;
+
+    // 80s crisp radial tick marks
+    const steps = R >= 55 ? 16 : 8;
+    for (let i = 0; i <= steps; i++) {
+      const f = i / steps;
+      const a = startA + f * sweep;
+      const isMaj = i % 2 === 0;
+      const tv = min + f * (max - min);
+      const inRed = tv >= redline && redline < max;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * R * (isMaj ? 0.72 : 0.82), cy + Math.sin(a) * R * (isMaj ? 0.72 : 0.82));
+      ctx.lineTo(cx + Math.cos(a) * R * 0.96, cy + Math.sin(a) * R * 0.96);
+      ctx.strokeStyle = inRed ? (w.redline_color || "#EF4444") : tickCol;
+      ctx.lineWidth = isMaj ? 2.2 : 1.1;
+      ctx.stroke();
+    }
+
+    // 80s boxy top-left label + top-right value
+    ctx.fillStyle = tickCol;
+    ctx.font = `900 ${Math.max(9, Math.round(w.h * 0.105))}px "Courier New", monospace`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.fillText((w.label || meta.short).toUpperCase(), w.x + 10, w.y + 8);
+
+    ctx.fillStyle = w.text_color || "#FFFFFF";
+    ctx.textAlign = "right";
+    ctx.fillText(this.fmtValue(w.channel, val), w.x + w.w - 10, w.y + 8);
+
+    // Fluorescent 80s orange needle
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(needleA);
+    ctx.fillStyle = needleCol;
+    ctx.shadowColor = needleCol;
+    ctx.shadowBlur = 8;
+    ctx.fillRect(-R * 0.15, -2, R * 1.04, 4);
+    ctx.restore();
+
+    // Matte black 80s cap
+    ctx.beginPath();
+    ctx.arc(cx, cy, Math.max(5, R * 0.14), 0, Math.PI * 2);
+    ctx.fillStyle = "#27272A";
+    ctx.fill();
+    ctx.strokeStyle = "#71717A";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  /* ==================== 3D GAUGE 1: 3D DEEP-WELL BILLET CHRONOMETER (SAPPHIRE DOME + NEEDLE SHADOW) ==================== */
+  _draw3DChronoDial(ctx, w, meta, val, accent, settings) {
+    const cx = w.x + w.w / 2;
+    const cy = w.y + w.h / 2;
+    const R = Math.max(38, Math.min(w.w, w.h) / 2 - 5);
+    const min = w.min ?? meta.min;
+    const max = w.max ?? meta.max;
+    const redline = w.redline ?? max * 0.85;
+    const pct = Math.max(0, Math.min(1, (val - min) / Math.max(0.001, max - min)));
+    const startA = Math.PI * 0.75;
+    const sweep = Math.PI * 1.5;
+    const endA = startA + sweep;
+    const needleA = startA + pct * sweep;
+
+    const bezelCol = w.bezel_color || "#CBD5E1";
+    const tickCol = w.tick_color || "#F8FAFC";
+    const redCol = w.redline_color || "#EF4444";
+    const needleCol = w.needle_color || "#FF2E2E";
+
+    // 1. Heavy 3D ambient drop shadow under housing
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.88)";
+    ctx.shadowBlur = 22;
+    ctx.shadowOffsetX = 4;
+    ctx.shadowOffsetY = 9;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fillStyle = "#090B10";
+    ctx.fill();
+    ctx.restore();
+
+    // 2. Outer 3D sloped CNC billet flange
+    const outerG = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+    outerG.addColorStop(0, "#FFFFFF");
+    outerG.addColorStop(0.22, bezelCol);
+    outerG.addColorStop(0.48, "#1E293B");
+    outerG.addColorStop(0.75, bezelCol);
+    outerG.addColorStop(1, "#0F172A");
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fillStyle = outerG;
+    ctx.fill();
+
+    // 3. Second stepped metallic chamfer ring (reversed gradient creates real 3D ridge!)
+    const midR = R * 0.91;
+    const midG = ctx.createLinearGradient(cx + midR, cy + midR, cx - midR, cy - midR);
+    midG.addColorStop(0, "#F8FAFC");
+    midG.addColorStop(0.35, "#334155");
+    midG.addColorStop(0.7, bezelCol);
+    midG.addColorStop(1, "#090D16");
+    ctx.beginPath();
+    ctx.arc(cx, cy, midR, 0, Math.PI * 2);
+    ctx.fillStyle = midG;
+    ctx.fill();
+
+    // 4. Deep recessed 3D inner barrel wall (cone illusion!)
+    const barrelR = R * 0.85;
+    const barrelG = ctx.createRadialGradient(cx + barrelR * 0.12, cy + barrelR * 0.16, barrelR * 0.62, cx, cy, barrelR);
+    barrelG.addColorStop(0, w.bg_color || "#0B0F18");
+    barrelG.addColorStop(0.78, "#1E293B");
+    barrelG.addColorStop(0.92, "#06080D");
+    barrelG.addColorStop(1, "#000000");
+    ctx.beginPath();
+    ctx.arc(cx, cy, barrelR, 0, Math.PI * 2);
+    ctx.fillStyle = barrelG;
+    ctx.fill();
+
+    // 5. Recessed concave dial plate with subtle concentric lathe rings
+    const faceR = R * 0.77;
+    const faceG = ctx.createRadialGradient(cx, cy - faceR * 0.25, faceR * 0.05, cx, cy, faceR);
+    if (w.bg_color) {
+      faceG.addColorStop(0, w.bg_color);
+      faceG.addColorStop(0.85, w.bg_color);
+      faceG.addColorStop(1, "#04060A");
+    } else {
+      faceG.addColorStop(0, "#1C2434");
+      faceG.addColorStop(0.65, "#0B1019");
+      faceG.addColorStop(1, "#04060A");
+    }
+    ctx.beginPath();
+    ctx.arc(cx, cy, faceR, 0, Math.PI * 2);
+    ctx.fillStyle = faceG;
+    ctx.fill();
+
+    // Concentric machined vinyl-grooves on face
+    for (let r = faceR * 0.35; r < faceR * 0.92; r += 6) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(255,255,255,0.025)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    // Inner glowing 3D recessed LED trough arc
+    ctx.beginPath();
+    ctx.arc(cx, cy, faceR * 0.94, startA, needleA);
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = Math.max(4, R * 0.05);
+    ctx.shadowColor = accent;
+    ctx.shadowBlur = 14;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // 3D Raised Redline Track
+    if (redline < max) {
+      const rs = startA + Math.max(0, (redline - min) / (max - min)) * sweep;
+      ctx.beginPath();
+      ctx.arc(cx, cy, faceR * 0.87, rs, endA);
+      ctx.strokeStyle = redCol;
+      ctx.lineWidth = Math.max(5, R * 0.065);
+      ctx.stroke();
+    }
+
+    // 6. Raised 3D Embossed Metallic Tick Blocks & Numbers
+    const isRpm = w.channel === "rpm";
+    const isFuel = w.channel === "fuel_level";
+    const majorCount = isFuel ? 4 : R >= 90 ? 8 : 5;
+    const subDiv = R >= 90 ? 4 : 2;
+    const total = majorCount * subDiv;
+    for (let i = 0; i <= total; i++) {
+      const f = i / total;
+      const a = startA + f * sweep;
+      const isMaj = i % subDiv === 0;
+      const tv = min + f * (max - min);
+      const inRed = tv >= redline && redline < max;
+
+      // Shadow under raised tick
+      if (isMaj) {
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * faceR * 0.72 + 1.5, cy + Math.sin(a) * faceR * 0.72 + 2);
+        ctx.lineTo(cx + Math.cos(a) * faceR * 0.92 + 1.5, cy + Math.sin(a) * faceR * 0.92 + 2);
+        ctx.strokeStyle = "rgba(0,0,0,0.75)";
+        ctx.lineWidth = Math.max(3, R * 0.032);
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * faceR * (isMaj ? 0.72 : 0.82), cy + Math.sin(a) * faceR * (isMaj ? 0.72 : 0.82));
+      ctx.lineTo(cx + Math.cos(a) * faceR * 0.92, cy + Math.sin(a) * faceR * 0.92);
+      ctx.strokeStyle = inRed ? redCol : isMaj ? tickCol : "rgba(148,163,184,0.5)";
+      ctx.lineWidth = isMaj ? Math.max(2.6, R * 0.028) : 1;
+      ctx.stroke();
+
+      if (isMaj && R >= 58) {
+        const txt = isFuel
+          ? ["E", "¼", "½", "¾", "F"][Math.round(f * 4)] || ""
+          : isRpm
+          ? String(Math.round(tv / 1000))
+          : String(Math.round(tv));
+        const nx = cx + Math.cos(a) * faceR * 0.56;
+        const ny = cy + Math.sin(a) * faceR * 0.56;
+        ctx.font = `900 ${Math.max(9, Math.round(R * 0.135))}px Inter, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "rgba(0,0,0,0.85)";
+        ctx.fillText(txt, nx + 1.5, ny + 2);
+        ctx.fillStyle = inRed ? redCol : tickCol;
+        ctx.fillText(txt, nx, ny);
+      }
+    }
+
+    // Label + Recessed 3D beveled digital OLED window
+    ctx.fillStyle = accent;
+    ctx.font = `800 ${Math.max(8, Math.round(R * 0.105))}px Inter, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText((w.label || meta.short).toUpperCase(), cx, cy - faceR * 0.34);
+
+    const winW = faceR * 0.64;
+    const winH = Math.max(16, faceR * 0.25);
+    const winY = cy + faceR * 0.48;
+    this.roundRect(ctx, cx - winW / 2, winY, winW, winH, 5);
+    ctx.fillStyle = "#030508";
+    ctx.fill();
+    ctx.strokeStyle = bezelCol + "88";
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.fillStyle = w.text_color || "#F8FAFC";
+    ctx.font = `900 ${Math.max(11, Math.round(winH * 0.65))}px Cascadia Code, monospace`;
+    ctx.fillText(this.fmtValue(w.channel, val), cx, winY + winH / 2 + 1);
+
+    // 7. TRUE 3D FLOATING NEEDLE + REAL OFFSET CAST SHADOW ON DIAL FACE!
+    ctx.save();
+    ctx.translate(cx + 4, cy + 7);
+    ctx.rotate(needleA);
+    ctx.beginPath();
+    ctx.moveTo(-faceR * 0.22, -Math.max(3, R * 0.038));
+    ctx.lineTo(faceR * 0.86, 0);
+    ctx.lineTo(-faceR * 0.22, Math.max(3, R * 0.038));
+    ctx.closePath();
+    ctx.fillStyle = "rgba(0,0,0,0.62)";
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(needleA);
+    ctx.shadowColor = needleCol;
+    ctx.shadowBlur = 12;
+    // Upper lit facet of 3D needle blade
+    ctx.beginPath();
+    ctx.moveTo(-faceR * 0.22, -Math.max(3.2, R * 0.04));
+    ctx.lineTo(faceR * 0.86, 0);
+    ctx.lineTo(-faceR * 0.22, 0);
+    ctx.closePath();
+    ctx.fillStyle = needleCol;
+    ctx.fill();
+    // Lower shaded facet of 3D needle blade (gives real faceted 3D prism!)
+    ctx.beginPath();
+    ctx.moveTo(-faceR * 0.22, 0);
+    ctx.lineTo(faceR * 0.86, 0);
+    ctx.lineTo(-faceR * 0.22, Math.max(3.2, R * 0.04));
+    ctx.closePath();
+    ctx.fillStyle = "rgba(0,0,0,0.35)";
+    ctx.fill();
+    ctx.fillStyle = needleCol;
+    ctx.globalAlpha = 0.72;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    // White-hot ridge highlight
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(faceR * 0.82, 0);
+    ctx.strokeStyle = "rgba(255,255,255,0.85)";
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+    ctx.restore();
+
+    // 8. 3D Machined Billet Center Boss Cap
+    const capR = Math.max(9, R * 0.15);
+    const capG = ctx.createRadialGradient(cx - capR * 0.35, cy - capR * 0.35, 1, cx, cy, capR);
+    capG.addColorStop(0, "#FFFFFF");
+    capG.addColorStop(0.42, bezelCol);
+    capG.addColorStop(0.75, "#1E293B");
+    capG.addColorStop(1, "#020617");
+    ctx.beginPath();
+    ctx.arc(cx, cy, capR, 0, Math.PI * 2);
+    ctx.fillStyle = capG;
+    ctx.fill();
+
+    // 9. Curved Convex Sapphire Glass Dome Specular Glare!
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, barrelR - 1, 0, Math.PI * 2);
+    ctx.clip();
+    const glassG = ctx.createLinearGradient(cx - barrelR, cy - barrelR, cx + barrelR * 0.3, cy + barrelR * 0.15);
+    glassG.addColorStop(0, "rgba(255,255,255,0.28)");
+    glassG.addColorStop(0.45, "rgba(255,255,255,0.06)");
+    glassG.addColorStop(0.50, "rgba(255,255,255,0.0)");
+    ctx.beginPath();
+    ctx.ellipse(cx - barrelR * 0.12, cy - barrelR * 0.42, barrelR * 0.92, barrelR * 0.56, -0.25, 0, Math.PI * 2);
+    ctx.fillStyle = glassG;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  /* ==================== 3D GAUGE 2: 3D TURBO / JET TURBINE GAUGE ==================== */
+  _draw3DTurbineGauge(ctx, w, meta, val, accent, settings, now) {
+    const cx = w.x + w.w / 2;
+    const cy = w.y + w.h / 2;
+    const R = Math.max(38, Math.min(w.w, w.h) / 2 - 4);
+    const min = w.min ?? meta.min;
+    const max = w.max ?? meta.max;
+    const pct = Math.max(0, Math.min(1, (val - min) / Math.max(0.001, max - min)));
+    const bezelCol = w.bezel_color || "#64748B";
+
+    // Heavy 3D turbine compressor housing
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.85)";
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 6;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fillStyle = "#080B12";
+    ctx.fill();
+    ctx.restore();
+
+    const rimG = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+    rimG.addColorStop(0, "#E2E8F0");
+    rimG.addColorStop(0.35, bezelCol);
+    rimG.addColorStop(0.7, "#0F172A");
+    rimG.addColorStop(1, bezelCol);
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fillStyle = rimG;
+    ctx.fill();
+
+    // Deep dark intake housing
+    const innerR = R * 0.88;
+    ctx.beginPath();
+    ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
+    ctx.fillStyle = w.bg_color || "#070B12";
+    ctx.fill();
+
+    // Spinning 3D Turbo Compressor Wheel Blades recessed behind the HUD! (Speed scales with boost/RPM!)
+    const spinSpeed = 0.0006 + pct * 0.006;
+    const spinA = (now * spinSpeed) % (Math.PI * 2);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, innerR * 0.82, 0, Math.PI * 2);
+    ctx.clip();
+    const blades = 10;
+    for (let i = 0; i < blades; i++) {
+      const a = spinA + (i / blades) * Math.PI * 2;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(a);
+      const bladeG = ctx.createLinearGradient(0, -10, innerR * 0.8, 12);
+      bladeG.addColorStop(0, "#475569");
+      bladeG.addColorStop(0.5, "#1E293B");
+      bladeG.addColorStop(1, "#0B1120");
+      ctx.beginPath();
+      ctx.moveTo(0, -3);
+      ctx.quadraticCurveTo(innerR * 0.42, -16, innerR * 0.84, -4);
+      ctx.lineTo(innerR * 0.84, 7);
+      ctx.quadraticCurveTo(innerR * 0.38, -2, 0, 5);
+      ctx.closePath();
+      ctx.fillStyle = bladeG;
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.12)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+
+    // 3D Floating Glowing Segmented Power Ring
+    const startA = Math.PI * 0.75;
+    const sweep = Math.PI * 1.5;
+    const segs = 28;
+    for (let i = 0; i < segs; i++) {
+      const f = i / segs;
+      const a0 = startA + f * sweep;
+      const a1 = a0 + (sweep / segs) * 0.72;
+      const lit = pct >= (i + 0.3) / segs;
+      const col = lit ? (f > 0.82 ? (w.redline_color || "#EF4444") : accent) : "rgba(30,41,59,0.55)";
+      ctx.beginPath();
+      ctx.arc(cx, cy, innerR * 0.86, a0, a1);
+      ctx.strokeStyle = col;
+      ctx.lineWidth = Math.max(7, R * 0.12);
+      if (lit) { ctx.shadowColor = col; ctx.shadowBlur = 12; }
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
+
+    // Floating 3D Center Hub Pod with Value
+    const hubR = innerR * 0.56;
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.85)";
+    ctx.shadowBlur = 14;
+    ctx.shadowOffsetY = 4;
+    ctx.beginPath();
+    ctx.arc(cx, cy, hubR, 0, Math.PI * 2);
+    const hubG = ctx.createRadialGradient(cx, cy - hubR * 0.3, 4, cx, cy, hubR);
+    hubG.addColorStop(0, "#1E293B");
+    hubG.addColorStop(1, "#05070C");
+    ctx.fillStyle = hubG;
+    ctx.fill();
+    ctx.restore();
+    ctx.beginPath();
+    ctx.arc(cx, cy, hubR, 0, Math.PI * 2);
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = w.text_color || "#FFFFFF";
+    ctx.font = `italic 900 ${Math.max(16, Math.round(hubR * 0.62))}px Inter, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(this.fmtValue(w.channel, val), cx, cy - 3);
+
+    ctx.fillStyle = accent;
+    ctx.font = `800 ${Math.max(9, Math.round(hubR * 0.24))}px Inter, sans-serif`;
+    ctx.fillText((w.label || meta.short).toUpperCase(), cx, cy + hubR * 0.48);
+
+    // Curved glass glint across top
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
+    ctx.clip();
+    const gl = ctx.createLinearGradient(cx, cy - innerR, cx, cy);
+    gl.addColorStop(0, "rgba(255,255,255,0.22)");
+    gl.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.beginPath();
+    ctx.ellipse(cx, cy - innerR * 0.55, innerR * 0.85, innerR * 0.45, 0, 0, Math.PI * 2);
+    ctx.fillStyle = gl;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  /* ==================== 3D GAUGE 3: 3D EXTRUDED ISOMETRIC LED BLOCK BAR ==================== */
+  _draw3DExtrudedBar(ctx, w, meta, val, accent, settings) {
+    const min = w.min ?? meta.min;
+    const max = w.max ?? meta.max;
+    const redline = w.redline ?? max * 0.85;
+    const pct = Math.max(0, Math.min(1, (val - min) / Math.max(0.001, max - min)));
+    const isFuel = w.channel === "fuel_level";
+
+    // Deep 3D beveled tray housing
+    this.roundRect(ctx, w.x, w.y, w.w, w.h, 11);
+    const trayG = ctx.createLinearGradient(w.x, w.y, w.x, w.y + w.h);
+    trayG.addColorStop(0, w.bg_color || "#182030");
+    trayG.addColorStop(1, "#05070B");
+    ctx.fillStyle = trayG;
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = w.bezel_color || "#475569";
+    ctx.stroke();
+
+    // Header
+    ctx.fillStyle = "#CBD5E1";
+    ctx.font = "800 11px Inter, sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.fillText((isFuel ? "⛽ " : "") + (w.label || meta.short).toUpperCase(), w.x + 12, w.y + 7);
+
+    ctx.fillStyle = w.text_color || "#FFFFFF";
+    ctx.font = `italic 900 ${Math.max(14, Math.min(24, w.h * 0.34))}px Inter, sans-serif`;
+    ctx.textAlign = "right";
+    const sep = meta.unit === "%" ? "" : " ";
+    ctx.fillText(`${this.fmtValue(w.channel, val)}${meta.unit ? sep + meta.unit : ""}`, w.x + w.w - 12, w.y + 4);
+
+    // 3D Extruded Acrylic LED Cubes!
+    const padX = 14;
+    const barY = w.y + Math.max(28, w.h * 0.46);
+    const barW = w.w - padX * 2;
+    const barH = Math.max(12, w.h - (barY - w.y) - 12);
+    const segs = Math.max(10, Math.min(30, Math.floor(barW / 18)));
+    const gap = 5;
+    const segW = (barW - gap * (segs - 1)) / segs;
+    const depthX = 4;
+    const depthY = 5;
+
+    for (let i = 0; i < segs; i++) {
+      const f = (i + 1) / segs;
+      const segVal = min + f * (max - min);
+      const lit = pct >= (i + 0.3) / segs;
+      let col = "#1E293B";
+      if (lit) {
+        if (isFuel) col = pct < 0.2 ? "#EF4444" : pct < 0.35 ? "#F59E0B" : accent;
+        else if (segVal >= redline) col = w.redline_color || "#EF4444";
+        else if (f > 0.72) col = "#F59E0B";
+        else col = accent;
+      }
+
+      const sx = w.x + padX + i * (segW + gap);
+      const sy = barY;
+
+      // Top 3D beveled face
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(sx + depthX, sy - depthY);
+      ctx.lineTo(sx + segW + depthX, sy - depthY);
+      ctx.lineTo(sx + segW, sy);
+      ctx.closePath();
+      ctx.fillStyle = lit ? "#FFFFFF" : "#334155";
+      ctx.globalAlpha = lit ? 0.65 : 0.4;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      // Right 3D shaded side wall
+      ctx.beginPath();
+      ctx.moveTo(sx + segW, sy);
+      ctx.lineTo(sx + segW + depthX, sy - depthY);
+      ctx.lineTo(sx + segW + depthX, sy + barH - depthY);
+      ctx.lineTo(sx + segW, sy + barH);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(0,0,0,0.55)";
+      ctx.fill();
+
+      // Glowing Front Face
+      ctx.fillStyle = col;
+      if (lit) { ctx.shadowColor = col; ctx.shadowBlur = 10; }
+      ctx.fillRect(sx, sy, segW, barH);
+      ctx.shadowBlur = 0;
+    }
+  }
+
+  /* ==================== 3D GAUGE 4: 3D EXTRUDED METALLIC DIGITAL POD ==================== */
+  _draw3DExtrudedPod(ctx, w, meta, val, peak, accent, settings) {
+    const bezelCol = w.bezel_color || "#94A3B8";
+    // Deep drop shadow
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.85)";
+    ctx.shadowBlur = 14;
+    ctx.shadowOffsetX = 3;
+    ctx.shadowOffsetY = 7;
+    this.roundRect(ctx, w.x, w.y, w.w, w.h, 12);
+    ctx.fillStyle = "#080B12";
+    ctx.fill();
+    ctx.restore();
+
+    // Thick 3D chamfered metallic outer frame
+    this.roundRect(ctx, w.x, w.y, w.w, w.h, 12);
+    const frameG = ctx.createLinearGradient(w.x, w.y, w.x + w.w, w.y + w.h);
+    frameG.addColorStop(0, "#F8FAFC");
+    frameG.addColorStop(0.3, bezelCol);
+    frameG.addColorStop(0.65, "#1E293B");
+    frameG.addColorStop(1, bezelCol);
+    ctx.fillStyle = frameG;
+    ctx.fill();
+
+    // Recessed 3D inner OLED well
+    const inset = 5;
+    this.roundRect(ctx, w.x + inset, w.y + inset, w.w - inset * 2, w.h - inset * 2, 8);
+    const wellG = ctx.createLinearGradient(w.x, w.y + inset, w.x, w.y + w.h - inset);
+    wellG.addColorStop(0, "#030508");
+    wellG.addColorStop(0.4, w.bg_color || "#0D131F");
+    wellG.addColorStop(1, "#06090F");
+    ctx.fillStyle = wellG;
+    ctx.fill();
+
+    // Glowing LED top edge bar
+    ctx.fillStyle = accent;
+    ctx.shadowColor = accent;
+    ctx.shadowBlur = 10;
+    this.roundRect(ctx, w.x + 12, w.y + inset + 3, w.w - 24, 3, 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // Label & Unit
+    ctx.fillStyle = "#94A3B8";
+    ctx.font = `800 ${w.h < 60 ? 9 : 10.5}px Inter, sans-serif`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.fillText((w.label || meta.short).toUpperCase(), w.x + 12, w.y + inset + 10);
+
+    if (meta.unit) {
+      ctx.fillStyle = accent;
+      ctx.textAlign = "right";
+      ctx.fillText(meta.unit, w.x + w.w - 12, w.y + inset + 10);
+    }
+
+    // 3D Shadowed Floating Value Text
+    const valStr = this.fmtValue(w.channel, val);
+    const fsz = Math.max(15, Math.min(54, Math.min(w.h * 0.50, (w.w - 24) / Math.max(2.1, valStr.length * 0.62))));
+    ctx.font = `italic 900 ${fsz}px Inter, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "rgba(0,0,0,0.8)";
+    ctx.fillText(valStr, w.x + w.w / 2 + 2, w.y + w.h * 0.59 + 3);
+    ctx.fillStyle = w.text_color || "#FFFFFF";
+    ctx.shadowColor = accent;
+    ctx.shadowBlur = 8;
+    ctx.fillText(valStr, w.x + w.w / 2, w.y + w.h * 0.59);
+    ctx.shadowBlur = 0;
+
+    // Curved glass diagonal shine overlay
+    ctx.save();
+    this.roundRect(ctx, w.x + inset, w.y + inset, w.w - inset * 2, w.h - inset * 2, 8);
+    ctx.clip();
+    const sheen = ctx.createLinearGradient(w.x, w.y, w.x, w.y + w.h * 0.55);
+    sheen.addColorStop(0, "rgba(255,255,255,0.16)");
+    sheen.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = sheen;
+    ctx.fillRect(w.x + inset, w.y + inset, w.w - inset * 2, (w.h - inset * 2) * 0.45);
+    ctx.restore();
+  }
+
+  /* ==================== OEM POP-UP TURN SIGNAL & HIGH BEAM ICONS (HIDDEN UNTIL LIT!) ==================== */
+  _drawPopupOemIndicator(ctx, w, val, accent) {
+    const cx = w.x + w.w / 2;
+    const cy = w.y + w.h / 2;
+    const ch = w.channel;
+
+    // Glowing floating dark-halo pill behind icon so it pops cleanly over ANY background/woodgrain!
+    this.roundRect(ctx, w.x, w.y, w.w, w.h, Math.min(14, w.h / 2));
+    ctx.fillStyle = "rgba(5, 8, 14, 0.88)";
+    ctx.shadowColor = accent;
+    ctx.shadowBlur = 18;
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = accent;
+    ctx.stroke();
+
+    ctx.fillStyle = accent;
+    ctx.strokeStyle = accent;
+
+    if (ch === "turn_left" || ch === "turn_right") {
+      const dir = ch === "turn_left" ? -1 : 1;
+      const aw = Math.min(w.w * 0.48, w.h * 1.15);
+      const ah = Math.min(w.h * 0.62, 24);
+      ctx.beginPath();
+      ctx.moveTo(cx + dir * (aw * 0.55), cy);                    // Tip
+      ctx.lineTo(cx + dir * (aw * 0.02), cy - ah * 0.55);        // Top barb
+      ctx.lineTo(cx + dir * (aw * 0.02), cy - ah * 0.22);        // Top shaft
+      ctx.lineTo(cx - dir * (aw * 0.52), cy - ah * 0.22);        // Back top
+      ctx.lineTo(cx - dir * (aw * 0.52), cy + ah * 0.22);        // Back bottom
+      ctx.lineTo(cx + dir * (aw * 0.02), cy + ah * 0.22);        // Bottom shaft
+      ctx.lineTo(cx + dir * (aw * 0.02), cy + ah * 0.55);        // Bottom barb
+      ctx.closePath();
+      ctx.fill();
+    } else if (ch === "high_beam") {
+      // Iconic OEM Blue Headlight High-Beam Symbol (dome + 5 horizontal rays!)
+      const r = Math.min(w.h * 0.34, 13);
+      const dx = cx + r * 0.45;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(dx, cy, r, -Math.PI * 0.5, Math.PI * 0.5);
+      ctx.lineTo(dx - r * 0.25, cy + r);
+      ctx.quadraticCurveTo(dx - r * 0.55, cy, dx - r * 0.25, cy - r);
+      ctx.closePath();
+      ctx.fill();
+      // 5 bright beam rays pointing left
+      for (let i = -2; i <= 2; i++) {
+        const ry = cy + i * (r * 0.42);
+        ctx.beginPath();
+        ctx.moveTo(dx - r * 0.72, ry);
+        ctx.lineTo(dx - r * 1.85, ry);
+        ctx.stroke();
+      }
+    } else {
+      ctx.font = "900 12px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText((w.label || "ACTIVE").toUpperCase(), cx, cy);
+    }
+    ctx.shadowBlur = 0;
+  }
+
+  /* ==================== FORD 1: 1965–66 MUSTANG GT RALLY-PAC 5-DIAL ==================== */
+  _drawMustang65(ctx, w, meta, val, accent, settings) {
+    const cx = w.x + w.w / 2;
+    const cy = w.y + w.h / 2;
+    const R = Math.max(36, Math.min(w.w, w.h) / 2 - 4);
+    const min = w.min ?? meta.min;
+    const max = w.max ?? meta.max;
+    const redline = w.redline ?? max * 0.85;
+    const pct = Math.max(0, Math.min(1, (val - min) / Math.max(0.001, max - min)));
+    const startA = Math.PI * 0.75;
+    const sweep = Math.PI * 1.5;
+    const endA = startA + sweep;
+    const needleA = startA + pct * sweep;
+
+    // Slim classic 65 Mustang mirror-chrome ring bezel
+    const bezelCol = w.bezel_color || "#E4E4E7";
+    const rimG = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+    rimG.addColorStop(0, "#FFFFFF");
+    rimG.addColorStop(0.35, bezelCol);
+    rimG.addColorStop(0.65, "#3F3F46");
+    rimG.addColorStop(1, "#FAFAFA");
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fillStyle = rimG;
+    ctx.fill();
+
+    // Matte classic Ford jet-black dial face
+    const faceR = R * 0.90;
+    ctx.beginPath();
+    ctx.arc(cx, cy, faceR, 0, Math.PI * 2);
+    ctx.fillStyle = w.bg_color || "#0D0E10";
+    ctx.fill();
+
+    // Iconic 1965 Mustang bright brushed-silver inner decorative ring!
+    ctx.beginPath();
+    ctx.arc(cx, cy, faceR * 0.44, 0, Math.PI * 2);
+    ctx.strokeStyle = "#D4D4D8";
+    ctx.lineWidth = Math.max(1.5, R * 0.022);
+    ctx.stroke();
+
+    // Crisp white classic Ford ticks & clean sans numbers
+    const isRpm = w.channel === "rpm";
+    const isFuel = w.channel === "fuel_level";
+    const majorCount = isFuel ? 4 : R >= 85 ? 8 : 4;
+    const subDiv = R >= 85 ? 4 : 2;
+    const total = majorCount * subDiv;
+    const tickCol = w.tick_color || "#F8FAFC";
+    const redCol = w.redline_color || "#EF4444";
+
+    for (let i = 0; i <= total; i++) {
+      const f = i / total;
+      const a = startA + f * sweep;
+      const isMaj = i % subDiv === 0;
+      const tv = min + f * (max - min);
+      const inRed = tv >= redline && redline < max;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * faceR * (isMaj ? 0.78 : 0.85), cy + Math.sin(a) * faceR * (isMaj ? 0.78 : 0.85));
+      ctx.lineTo(cx + Math.cos(a) * faceR * 0.94, cy + Math.sin(a) * faceR * 0.94);
+      ctx.strokeStyle = inRed ? redCol : tickCol;
+      ctx.lineWidth = isMaj ? 2.2 : 1.1;
+      ctx.stroke();
+
+      if (isMaj && R >= 52) {
+        const txt = isFuel
+          ? ["E", "", "½", "", "F"][Math.round(f * 4)]
+          : isRpm
+          ? String(Math.round(tv / 1000))
+          : String(Math.round(tv));
+        if (txt) {
+          ctx.fillStyle = inRed ? redCol : tickCol;
+          ctx.font = `700 ${Math.max(9, Math.round(R * 0.135))}px "Bahnschrift", Inter, sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(txt, cx + Math.cos(a) * faceR * 0.62, cy + Math.sin(a) * faceR * 0.62);
+        }
+      }
+    }
+
+    ctx.fillStyle = "#E4E4E7";
+    ctx.font = `700 ${Math.max(8, Math.round(R * 0.10))}px "Bahnschrift", Inter, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText((w.label || meta.short).toUpperCase(), cx, cy - faceR * 0.24);
+
+    // Classic bottom cutout value
+    ctx.fillStyle = w.text_color || "#F8FAFC";
+    ctx.font = `800 ${Math.max(10, Math.round(R * 0.14))}px "Courier New", monospace`;
+    ctx.fillText(this.fmtValue(w.channel, val), cx, cy + faceR * 0.66);
+
+    // 65 Mustang sharp orange-red flat pointer needle
+    const needleCol = w.needle_color || "#F97316";
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(needleA);
+    ctx.beginPath();
+    ctx.moveTo(-faceR * 0.16, -2.5);
+    ctx.lineTo(faceR * 0.86, 0);
+    ctx.lineTo(-faceR * 0.16, 2.5);
+    ctx.closePath();
+    ctx.fillStyle = needleCol;
+    ctx.fill();
+    ctx.restore();
+
+    // Small chrome dome hub button
+    const capR = Math.max(7, R * 0.13);
+    const capG = ctx.createRadialGradient(cx - 2, cy - 2, 1, cx, cy, capR);
+    capG.addColorStop(0, "#FFFFFF");
+    capG.addColorStop(0.6, "#A1A1AA");
+    capG.addColorStop(1, "#27272A");
+    ctx.beginPath();
+    ctx.arc(cx, cy, capR, 0, Math.PI * 2);
+    ctx.fillStyle = capG;
+    ctx.fill();
+  }
+
+  /* ==================== FORD 2: 1987–93 FOX BODY MUSTANG 5.0 GT ==================== */
+  _drawMustangFox(ctx, w, meta, val, accent, settings) {
+    const cx = w.x + w.w / 2;
+    const cy = w.y + w.h / 2;
+    const R = Math.max(36, Math.min(w.w, w.h) / 2 - 4);
+    const min = w.min ?? meta.min;
+    const max = w.max ?? meta.max;
+    const redline = w.redline ?? max * 0.84;
+    const pct = Math.max(0, Math.min(1, (val - min) / Math.max(0.001, max - min)));
+    const startA = Math.PI * 0.76;
+    const sweep = Math.PI * 1.48;
+    const endA = startA + sweep;
+    const needleA = startA + pct * sweep;
+
+    // Matte dark charcoal Fox Body dash surround
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fillStyle = w.bezel_color || "#262930";
+    ctx.fill();
+    ctx.strokeStyle = "#3F444E";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Fox Body dark charcoal dial face with soft vintage Ford green backlight glow
+    const faceR = R * 0.90;
+    const faceG = ctx.createRadialGradient(cx, cy, faceR * 0.1, cx, cy, faceR);
+    faceG.addColorStop(0, w.bg_color || "#15171B");
+    faceG.addColorStop(0.84, w.bg_color || "#111317");
+    faceG.addColorStop(1, "rgba(74, 222, 128, 0.22)");
+    ctx.beginPath();
+    ctx.arc(cx, cy, faceR, 0, Math.PI * 2);
+    ctx.fillStyle = faceG;
+    ctx.fill();
+
+    // Iconic Fox Body orange-red thick redline hatched bar
+    const redCol = w.redline_color || "#F97316";
+    if (redline < max) {
+      const rs = startA + Math.max(0, (redline - min) / (max - min)) * sweep;
+      ctx.beginPath();
+      ctx.arc(cx, cy, faceR * 0.87, rs, endA);
+      ctx.strokeStyle = redCol;
+      ctx.lineWidth = Math.max(5, R * 0.065);
+      ctx.stroke();
+    }
+
+    const isRpm = w.channel === "rpm";
+    const isFuel = w.channel === "fuel_level";
+    const majorCount = isFuel ? 4 : R >= 85 ? 7 : 4;
+    const subDiv = R >= 85 ? 4 : 2;
+    const total = majorCount * subDiv;
+    const tickCol = w.tick_color || "#F1F5F9";
+
+    for (let i = 0; i <= total; i++) {
+      const f = i / total;
+      const a = startA + f * sweep;
+      const isMaj = i % subDiv === 0;
+      const tv = min + f * (max - min);
+      const inRed = tv >= redline && redline < max;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * faceR * (isMaj ? 0.74 : 0.83), cy + Math.sin(a) * faceR * (isMaj ? 0.74 : 0.83));
+      ctx.lineTo(cx + Math.cos(a) * faceR * 0.93, cy + Math.sin(a) * faceR * 0.93);
+      ctx.strokeStyle = inRed ? redCol : isMaj ? tickCol : "#F97316";
+      ctx.lineWidth = isMaj ? 2.5 : 1.2;
+      ctx.stroke();
+
+      if (isMaj && R >= 52) {
+        const txt = isFuel
+          ? ["E", "", "½", "", "F"][Math.round(f * 4)]
+          : isRpm
+          ? String(Math.round(tv / 1000))
+          : String(Math.round(tv));
+        if (txt) {
+          ctx.fillStyle = inRed ? redCol : tickCol;
+          ctx.font = `italic 900 ${Math.max(9, Math.round(R * 0.145))}px "Arial Black", Inter, sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(txt, cx + Math.cos(a) * faceR * 0.57, cy + Math.sin(a) * faceR * 0.57);
+        }
+      }
+    }
+
+    ctx.fillStyle = "#94A3B8";
+    ctx.font = `italic 800 ${Math.max(8, Math.round(R * 0.10))}px Inter, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText((w.label || meta.short).toUpperCase(), cx, cy - faceR * 0.31);
+
+    // Classic 80s rectangular black odometer/readout slot
+    const winW = faceR * 0.62;
+    const winH = Math.max(15, faceR * 0.22);
+    const winY = cy + faceR * 0.48;
+    ctx.fillStyle = "#08090B";
+    ctx.fillRect(cx - winW / 2, winY, winW, winH);
+    ctx.strokeStyle = "#3F444E";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(cx - winW / 2, winY, winW, winH);
+    ctx.fillStyle = w.text_color || "#E2E8F0";
+    ctx.font = `800 ${Math.max(10, Math.round(winH * 0.68))}px "Courier New", monospace`;
+    ctx.fillText(this.fmtValue(w.channel, val), cx, winY + winH / 2 + 1);
+
+    // Iconic Fox Body fluorescent red-orange needle + flat black center hub
+    const needleCol = w.needle_color || "#FF4500";
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(needleA);
+    ctx.shadowColor = needleCol;
+    ctx.shadowBlur = 9;
+    ctx.beginPath();
+    ctx.moveTo(-faceR * 0.14, -3.2);
+    ctx.lineTo(faceR * 0.85, -1);
+    ctx.lineTo(faceR * 0.85, 1);
+    ctx.lineTo(-faceR * 0.14, 3.2);
+    ctx.closePath();
+    ctx.fillStyle = needleCol;
+    ctx.fill();
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, Math.max(8, R * 0.15), 0, Math.PI * 2);
+    ctx.fillStyle = "#181A1F";
+    ctx.fill();
+    ctx.strokeStyle = "#3F444E";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  /* ==================== FORD 3: 2003–04 SVT TERMINATOR COBRA ELECTROLUMINESCENT ==================== */
+  _drawMustangCobra(ctx, w, meta, val, accent, settings) {
+    const cx = w.x + w.w / 2;
+    const cy = w.y + w.h / 2;
+    const R = Math.max(36, Math.min(w.w, w.h) / 2 - 4);
+    const min = w.min ?? meta.min;
+    const max = w.max ?? meta.max;
+    const redline = w.redline ?? max * 0.84;
+    const pct = Math.max(0, Math.min(1, (val - min) / Math.max(0.001, max - min)));
+    const startA = Math.PI * 0.75;
+    const sweep = Math.PI * 1.5;
+    const endA = startA + sweep;
+    const needleA = startA + pct * sweep;
+
+    // Charcoal-black Cobra pod bezel
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fillStyle = w.bezel_color || "#1E2229";
+    ctx.fill();
+    ctx.strokeStyle = "#475569";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Signature SVT Terminator Cobra Electroluminescent White-Aqua glowing face!
+    const faceR = R * 0.89;
+    const elGlow = w.bg_color || "#CCFBF1"; // Iconic 03-04 Cobra electroluminescent aqua-white!
+    const faceG = ctx.createRadialGradient(cx, cy, faceR * 0.1, cx, cy, faceR);
+    faceG.addColorStop(0, "#F0FDFA");
+    faceG.addColorStop(0.68, elGlow);
+    faceG.addColorStop(1, "#2DD4BF");
+    ctx.beginPath();
+    ctx.arc(cx, cy, faceR, 0, Math.PI * 2);
+    ctx.shadowColor = "#2DD4BF";
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = faceG;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // Crisp black SVT redline & ticks
+    const redCol = w.redline_color || "#DC2626";
+    if (redline < max) {
+      const rs = startA + Math.max(0, (redline - min) / (max - min)) * sweep;
+      ctx.beginPath();
+      ctx.arc(cx, cy, faceR * 0.88, rs, endA);
+      ctx.strokeStyle = redCol;
+      ctx.lineWidth = Math.max(5, R * 0.06);
+      ctx.stroke();
+    }
+
+    const isRpm = w.channel === "rpm";
+    const isFuel = w.channel === "fuel_level";
+    const majorCount = isFuel ? 4 : R >= 85 ? 8 : 4;
+    const subDiv = R >= 85 ? 4 : 2;
+    const total = majorCount * subDiv;
+    const tickCol = w.tick_color || "#0F172A";
+
+    for (let i = 0; i <= total; i++) {
+      const f = i / total;
+      const a = startA + f * sweep;
+      const isMaj = i % subDiv === 0;
+      const tv = min + f * (max - min);
+      const inRed = tv >= redline && redline < max;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * faceR * (isMaj ? 0.74 : 0.83), cy + Math.sin(a) * faceR * (isMaj ? 0.74 : 0.83));
+      ctx.lineTo(cx + Math.cos(a) * faceR * 0.93, cy + Math.sin(a) * faceR * 0.93);
+      ctx.strokeStyle = inRed ? redCol : tickCol;
+      ctx.lineWidth = isMaj ? 2.4 : 1.1;
+      ctx.stroke();
+
+      if (isMaj && R >= 52) {
+        const txt = isFuel
+          ? ["E", "", "½", "", "F"][Math.round(f * 4)]
+          : isRpm
+          ? String(Math.round(tv / 1000))
+          : String(Math.round(tv));
+        if (txt) {
+          ctx.fillStyle = inRed ? redCol : tickCol;
+          ctx.font = `italic 900 ${Math.max(9, Math.round(R * 0.145))}px Inter, sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(txt, cx + Math.cos(a) * faceR * 0.56, cy + Math.sin(a) * faceR * 0.56);
+        }
+      }
+    }
+
+    // Iconic SVT emblem badge!
+    ctx.fillStyle = "#0F172A";
+    ctx.font = `italic 900 ${Math.max(8, Math.round(R * 0.11))}px Inter, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(`SVT ${(w.label || meta.short).toUpperCase()}`, cx, cy - faceR * 0.31);
+
+    // Green LCD odometer/value window
+    const winW = faceR * 0.62;
+    const winH = Math.max(15, faceR * 0.22);
+    const winY = cy + faceR * 0.48;
+    this.roundRect(ctx, cx - winW / 2, winY, winW, winH, 4);
+    ctx.fillStyle = "#042F2E";
+    ctx.fill();
+    ctx.fillStyle = w.text_color || "#5EEAD4";
+    ctx.font = `900 ${Math.max(10, Math.round(winH * 0.66))}px Cascadia Code, monospace`;
+    ctx.fillText(this.fmtValue(w.channel, val), cx, winY + winH / 2 + 1);
+
+    // Razor-sharp SVT red needle + black center cap
+    const needleCol = w.needle_color || "#DC2626";
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(needleA);
+    ctx.beginPath();
+    ctx.moveTo(-faceR * 0.16, -3);
+    ctx.lineTo(faceR * 0.86, 0);
+    ctx.lineTo(-faceR * 0.16, 3);
+    ctx.closePath();
+    ctx.fillStyle = needleCol;
+    ctx.fill();
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, Math.max(8, R * 0.14), 0, Math.PI * 2);
+    ctx.fillStyle = "#0F172A";
+    ctx.fill();
+  }
+
+  /* ==================== FORD 4: 2015–23 S550 MUSTANG GT / SHELBY GT350 MYCOLOR ==================== */
+  _drawMustangS550(ctx, w, meta, val, accent, settings) {
+    const cx = w.x + w.w / 2;
+    const cy = w.y + w.h / 2;
+    const R = Math.max(36, Math.min(w.w, w.h) / 2 - 4);
+    const min = w.min ?? meta.min;
+    const max = w.max ?? meta.max;
+    const redline = w.redline ?? max * 0.85;
+    const pct = Math.max(0, Math.min(1, (val - min) / Math.max(0.001, max - min)));
+    const startA = Math.PI * 0.74;
+    const sweep = Math.PI * 1.52;
+    const endA = startA + sweep;
+    const needleA = startA + pct * sweep;
+
+    // Brushed satin aluminum S550 deep-barrel ring
+    const bezelCol = w.bezel_color || "#CBD5E1";
+    const rimG = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+    rimG.addColorStop(0, "#FFFFFF");
+    rimG.addColorStop(0.3, bezelCol);
+    rimG.addColorStop(0.65, "#334155");
+    rimG.addColorStop(1, bezelCol);
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fillStyle = rimG;
+    ctx.fill();
+
+    // Deep pitch-black Shelby barrel face
+    const faceR = R * 0.89;
+    ctx.beginPath();
+    ctx.arc(cx, cy, faceR, 0, Math.PI * 2);
+    ctx.fillStyle = w.bg_color || "#07090E";
+    ctx.fill();
+
+    // Signature Mustang MyColor customizable glowing outer ring!
+    ctx.beginPath();
+    ctx.arc(cx, cy, faceR * 0.94, 0, Math.PI * 2);
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = Math.max(3, R * 0.04);
+    ctx.shadowColor = accent;
+    ctx.shadowBlur = 14;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // Redline sector
+    const redCol = w.redline_color || "#EF4444";
+    if (redline < max) {
+      const rs = startA + Math.max(0, (redline - min) / (max - min)) * sweep;
+      ctx.beginPath();
+      ctx.arc(cx, cy, faceR * 0.84, rs, endA);
+      ctx.strokeStyle = redCol;
+      ctx.lineWidth = Math.max(5, R * 0.065);
+      ctx.stroke();
+    }
+
+    const isRpm = w.channel === "rpm";
+    const isFuel = w.channel === "fuel_level";
+    const majorCount = isFuel ? 4 : R >= 85 ? 8 : 4;
+    const subDiv = R >= 85 ? 4 : 2;
+    const total = majorCount * subDiv;
+    const tickCol = w.tick_color || "#FFFFFF";
+
+    for (let i = 0; i <= total; i++) {
+      const f = i / total;
+      const a = startA + f * sweep;
+      const isMaj = i % subDiv === 0;
+      const tv = min + f * (max - min);
+      const inRed = tv >= redline && redline < max;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * faceR * (isMaj ? 0.72 : 0.82), cy + Math.sin(a) * faceR * (isMaj ? 0.72 : 0.82));
+      ctx.lineTo(cx + Math.cos(a) * faceR * 0.90, cy + Math.sin(a) * faceR * 0.90);
+      ctx.strokeStyle = inRed ? redCol : tickCol;
+      ctx.lineWidth = isMaj ? 2.4 : 1.1;
+      ctx.stroke();
+
+      if (isMaj && R >= 52) {
+        const txt = isFuel
+          ? ["E", "", "½", "", "F"][Math.round(f * 4)]
+          : isRpm
+          ? String(Math.round(tv / 1000))
+          : String(Math.round(tv));
+        if (txt) {
+          ctx.fillStyle = inRed ? redCol : tickCol;
+          ctx.font = `italic 900 ${Math.max(9, Math.round(R * 0.14))}px Inter, sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(txt, cx + Math.cos(a) * faceR * 0.56, cy + Math.sin(a) * faceR * 0.56);
+        }
+      }
+    }
+
+    // Iconic S550 "GROUND SPEED" / "RPM x1000" label
+    const lblText = w.channel === "vss" && w.label === "GROUND SPEED" ? "GROUND SPEED" : (w.label || meta.short).toUpperCase();
+    ctx.fillStyle = accent;
+    ctx.font = `italic 800 ${Math.max(7.5, Math.round(R * 0.095))}px Inter, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(lblText, cx, cy - faceR * 0.34);
+
+    // Sleek digital readout at bottom
+    ctx.fillStyle = w.text_color || "#FFFFFF";
+    ctx.font = `italic 900 ${Math.max(11, Math.round(R * 0.18))}px Inter, sans-serif`;
+    ctx.fillText(this.fmtValue(w.channel, val), cx, cy + faceR * 0.62);
+
+    // S550 Illuminated White-to-Red Glowing Needle!
+    const needleCol = w.needle_color || "#FFFFFF";
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(needleA);
+    ctx.shadowColor = accent;
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.moveTo(-faceR * 0.14, -3);
+    ctx.lineTo(faceR * 0.86, 0);
+    ctx.lineTo(-faceR * 0.14, 3);
+    ctx.closePath();
+    ctx.fillStyle = needleCol;
+    ctx.fill();
+    ctx.restore();
+
+    // Machined S550 aluminum hub cap with MyColor center ring
+    const capR = Math.max(9, R * 0.15);
+    ctx.beginPath();
+    ctx.arc(cx, cy, capR, 0, Math.PI * 2);
+    ctx.fillStyle = "#0F172A";
+    ctx.fill();
+    ctx.strokeStyle = bezelCol;
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+  }
+
+  /* ==================== RETRO EXOTIC 1: 1984 C4 CORVETTE / KNIGHT RIDER KITT VFD ==================== */
+  _drawKnightKittVfd(ctx, w, meta, val, accent, settings) {
+    const min = w.min ?? meta.min;
+    const max = w.max ?? meta.max;
+    const pct = Math.max(0, Math.min(1, (val - min) / Math.max(0.001, max - min)));
+
+    // Smoked black 80s digital glass bezel
+    this.roundRect(ctx, w.x, w.y, w.w, w.h, 8);
+    ctx.fillStyle = w.bg_color || "#04080A";
+    ctx.fill();
+    ctx.lineWidth = 2.2;
+    ctx.strokeStyle = w.bezel_color || "#1E3A3A";
+    ctx.stroke();
+
+    // Subtle VFD phosphor scanlines
+    ctx.fillStyle = "rgba(0, 255, 180, 0.03)";
+    for (let y = w.y + 4; y < w.y + w.h - 4; y += 4) ctx.fillRect(w.x + 4, y, w.w - 8, 1);
+
+    // Curved rising 80s C4 Corvette / KITT VFD bar graph!
+    const padX = 14;
+    const segs = Math.max(12, Math.min(28, Math.floor((w.w - 28) / 13)));
+    const graphW = w.w - padX * 2;
+    const segW = (graphW - (segs - 1) * 3) / segs;
+    const baseLineY = w.y + w.h - 26;
+    const maxBarH = Math.max(24, w.h - 56);
+
+    for (let i = 0; i < segs; i++) {
+      const f = i / Math.max(1, segs - 1);
+      const lit = pct >= (i + 0.25) / segs;
+      // Exponential sweeping C4 Corvette torque-curve profile!
+      const hFrac = 0.24 + 0.76 * Math.pow(f, 0.72);
+      const bh = maxBarH * hFrac;
+      const sx = w.x + padX + i * (segW + 3);
+      const sy = baseLineY - bh;
+
+      let col = "#0D1F22";
+      if (lit) {
+        if (f > 0.80) col = w.redline_color || "#FF2A2A";
+        else if (f > 0.56) col = "#FACC15";
+        else col = accent === "#EF4444" ? "#00FF9D" : accent;
+      }
+      ctx.fillStyle = col;
+      if (lit) { ctx.shadowColor = col; ctx.shadowBlur = 10; }
+      ctx.fillRect(sx, sy, segW, bh);
+      ctx.shadowBlur = 0;
+    }
+
+    // Retro 80s glowing digital VFD label + readout in top-left pocket
+    ctx.fillStyle = "#22D3EE";
+    ctx.font = "900 11px 'Courier New', monospace";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.fillText((w.label || meta.short).toUpperCase(), w.x + 12, w.y + 8);
+
+    ctx.fillStyle = w.text_color || "#00FF9D";
+    ctx.shadowColor = w.text_color || "#00FF9D";
+    ctx.shadowBlur = 12;
+    ctx.font = `900 ${Math.min(40, Math.max(18, w.h * 0.28))}px 'Courier New', monospace`;
+    ctx.fillText(`${this.fmtValue(w.channel, val)}`, w.x + 12, w.y + 22);
+    ctx.shadowBlur = 0;
+
+    // Bottom numeric scale markers
+    ctx.fillStyle = "#67E8F9";
+    ctx.font = "700 10px 'Courier New', monospace";
+    ctx.textBaseline = "bottom";
+    ctx.textAlign = "left";   ctx.fillText(String(Math.round(min)), w.x + padX, w.y + w.h - 6);
+    ctx.textAlign = "center"; ctx.fillText(String(Math.round((min + max) / 2)), w.x + w.w / 2, w.y + w.h - 6);
+    ctx.textAlign = "right";  ctx.fillText(`${Math.round(max)} ${meta.unit}`, w.x + w.w - padX, w.y + w.h - 6);
+  }
+
+  /* ==================== RETRO EXOTIC 2: GLOWING VACUUM NIXIE TUBE READOUT ==================== */
+  _drawRetroNixieTube(ctx, w, meta, val, accent, settings) {
+    // Dark brushed steel/brass hot-rod enclosure
+    this.roundRect(ctx, w.x, w.y, w.w, w.h, 10);
+    const encG = ctx.createLinearGradient(w.x, w.y, w.x, w.y + w.h);
+    encG.addColorStop(0, w.bg_color || "#1A1410");
+    encG.addColorStop(1, "#090706");
+    ctx.fillStyle = encG;
+    ctx.fill();
+    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = w.bezel_color || "#B45309";
+    ctx.stroke();
+
+    // Brass title plaque at top
+    ctx.fillStyle = "#FDBA74";
+    ctx.font = "800 10px Georgia, serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.fillText((w.label || meta.short).toUpperCase(), w.x + 10, w.y + 6);
+    ctx.textAlign = "right";
+    ctx.fillText(meta.unit || "", w.x + w.w - 10, w.y + 6);
+
+    const str = this.fmtValue(w.channel, val);
+    const chars = str.split("");
+    const padX = 10;
+    const topY = w.y + 22;
+    const tubeH = Math.max(28, w.h - 32);
+    const gap = 5;
+    const tubeW = Math.max(16, (w.w - padX * 2 - gap * (chars.length - 1)) / Math.max(1, chars.length));
+    const glowCol = w.text_color || "#FF6B1A";
+
+    chars.forEach((ch, idx) => {
+      const tx = w.x + padX + idx * (tubeW + gap);
+      // Curved vacuum glass tube cylinder
+      this.roundRect(ctx, tx, topY, tubeW, tubeH, Math.min(12, tubeW * 0.42));
+      const tg = ctx.createLinearGradient(tx, topY, tx + tubeW, topY);
+      tg.addColorStop(0, "#24140B");
+      tg.addColorStop(0.3, "#140A05");
+      tg.addColorStop(0.75, "#0B0604");
+      tg.addColorStop(1, "#2A160B");
+      ctx.fillStyle = tg;
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255, 190, 130, 0.25)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Subtle dark hexagonal wire anode mesh inside tube
+      ctx.strokeStyle = "rgba(255, 140, 60, 0.12)";
+      for (let my = topY + 6; my < topY + tubeH - 4; my += 6) {
+        ctx.beginPath(); ctx.moveTo(tx + 3, my); ctx.lineTo(tx + tubeW - 3, my); ctx.stroke();
+      }
+
+      // Warm neon-orange vacuum glow behind filament digit!
+      const radG = ctx.createRadialGradient(tx + tubeW / 2, topY + tubeH / 2, 2, tx + tubeW / 2, topY + tubeH / 2, tubeH * 0.55);
+      radG.addColorStop(0, glowCol + "88");
+      radG.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = radG;
+      ctx.fillRect(tx, topY, tubeW, tubeH);
+
+      // Glowing Nixie cathode filament digit
+      ctx.fillStyle = "#FFF7ED";
+      ctx.shadowColor = glowCol;
+      ctx.shadowBlur = 14;
+      ctx.font = `700 ${Math.max(14, Math.min(tubeH * 0.72, tubeW * 1.15))}px "Courier New", monospace`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(ch, tx + tubeW / 2, topY + tubeH / 2 + 1);
+      ctx.shadowBlur = 0;
+
+      // Vertical glass highlight reflection on left of cylinder
+      ctx.fillStyle = "rgba(255, 255, 255, 0.18)";
+      ctx.fillRect(tx + 3, topY + 5, Math.max(2, tubeW * 0.1), tubeH - 10);
+    });
+  }
+
+  /* ==================== RETRO EXOTIC 3: 1960s REVOLVING DRUM / BARREL SPEEDO (TORONADO STYLE!) ==================== */
+  _drawRetroRevolvingDrum(ctx, w, meta, val, accent, settings) {
+    const min = w.min ?? meta.min;
+    const max = w.max ?? meta.max;
+    const bezelCol = w.bezel_color || "#E4E4E7";
+    const needleCol = w.needle_color || "#EF4444";
+
+    // Chrome rectangular slot bezel
+    this.roundRect(ctx, w.x, w.y, w.w, w.h, 12);
+    ctx.fillStyle = "#18181B";
+    ctx.fill();
+    const rim = ctx.createLinearGradient(w.x, w.y, w.x + w.w, w.y + w.h);
+    rim.addColorStop(0, "#FFFFFF");
+    rim.addColorStop(0.35, bezelCol);
+    rim.addColorStop(0.65, "#3F3F46");
+    rim.addColorStop(1, "#FAFAFA");
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = rim;
+    ctx.stroke();
+
+    // Inner revolving drum window clipped cleanly
+    const padX = 12, padY = 12;
+    const dx = w.x + padX, dy = w.y + padY, dw = w.w - padX * 2, dh = w.h - padY * 2;
+    ctx.save();
+    this.roundRect(ctx, dx, dy, dw, dh, 7);
+    ctx.clip();
+
+    // Cylindrical curved drum shading (dark top & bottom rolling away in 3D!)
+    const drumG = ctx.createLinearGradient(0, dy, 0, dy + dh);
+    drumG.addColorStop(0, "#050608");
+    drumG.addColorStop(0.22, w.bg_color || "#1E222A");
+    drumG.addColorStop(0.5, w.bg_color || "#2B313C");
+    drumG.addColorStop(0.78, w.bg_color || "#1E222A");
+    drumG.addColorStop(1, "#050608");
+    ctx.fillStyle = drumG;
+    ctx.fillRect(dx, dy, dw, dh);
+
+    // Moving numbered tape scrolling horizontally past the fixed center hairline!
+    const span = Math.max(10, max - min);
+    const stepUnit = span > 1000 ? 500 : span > 80 ? 10 : 5;
+    const pxPerUnit = dw / (stepUnit * 5.2);
+    const centerX = dx + dw / 2;
+    const tickCol = w.tick_color || "#FEF3C7";
+
+    const firstMark = Math.floor((val - stepUnit * 4) / stepUnit) * stepUnit;
+    const lastMark = Math.ceil((val + stepUnit * 4) / stepUnit) * stepUnit;
+    for (let m = firstMark; m <= lastMark; m += stepUnit / 2) {
+      if (m < min || m > max) continue;
+      const mx = centerX + (m - val) * pxPerUnit;
+      if (mx < dx - 20 || mx > dx + dw + 20) continue;
+      const isMaj = Math.abs(m % stepUnit) < 0.001;
+      ctx.beginPath();
+      ctx.moveTo(mx, dy + dh * (isMaj ? 0.56 : 0.68));
+      ctx.lineTo(mx, dy + dh * 0.88);
+      ctx.strokeStyle = tickCol;
+      ctx.lineWidth = isMaj ? 2.4 : 1.2;
+      ctx.stroke();
+
+      if (isMaj) {
+        ctx.fillStyle = tickCol;
+        ctx.font = `900 ${Math.max(13, Math.min(26, dh * 0.34))}px Georgia, serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(span > 1000 ? (m / 1000).toFixed(1) : String(Math.round(m)), mx, dy + dh * 0.34);
+      }
+    }
+
+    // Fixed glowing red Toronado vertical center indicator wire + triangle pointer!
+    ctx.strokeStyle = needleCol;
+    ctx.shadowColor = needleCol;
+    ctx.shadowBlur = 10;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(centerX, dy);
+    ctx.lineTo(centerX, dy + dh);
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    ctx.fillStyle = needleCol;
+    ctx.beginPath();
+    ctx.moveTo(centerX, dy + 11);
+    ctx.lineTo(centerX - 7, dy);
+    ctx.lineTo(centerX + 7, dy);
+    ctx.closePath();
+    ctx.fill();
+
+    // Label corner badge
+    ctx.fillStyle = "rgba(0,0,0,0.68)";
+    ctx.fillRect(dx + 4, dy + 4, 86, 18);
+    ctx.fillStyle = accent;
+    ctx.font = "800 10px Inter, sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText((w.label || meta.short).toUpperCase(), dx + 8, dy + 13);
+
+    ctx.restore();
+  }
+
+  /* ==================== RETRO EXOTIC 4: WWII P-51 MUSTANG AIRCRAFT INSTRUMENT ==================== */
+  _drawRetroAircraftP51(ctx, w, meta, val, accent, settings) {
+    const cx = w.x + w.w / 2;
+    const cy = w.y + w.h / 2;
+    const side = Math.min(w.w, w.h);
+    const sx = cx - side / 2;
+    const sy = cy - side / 2;
+    const R = side * 0.44;
+    const min = w.min ?? meta.min;
+    const max = w.max ?? meta.max;
+    const redline = w.redline ?? max * 0.85;
+    const pct = Math.max(0, Math.min(1, (val - min) / Math.max(0.001, max - min)));
+    const startA = Math.PI * 0.72;
+    const sweep = Math.PI * 1.56;
+    const needleA = startA + pct * sweep;
+
+    // Matte black anodized aircraft square flange + 4 corner hex screws!
+    this.roundRect(ctx, sx + 2, sy + 2, side - 4, side - 4, 14);
+    ctx.fillStyle = "#141618";
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = w.bezel_color || "#3F434A";
+    ctx.stroke();
+
+    const screwOff = side * 0.10;
+    for (const [bx, by] of [
+      [sx + screwOff, sy + screwOff],
+      [sx + side - screwOff, sy + screwOff],
+      [sx + screwOff, sy + side - screwOff],
+      [sx + side - screwOff, sy + side - screwOff],
+    ]) {
+      ctx.beginPath();
+      ctx.arc(bx, by, Math.max(4, side * 0.032), 0, Math.PI * 2);
+      ctx.fillStyle = "#52525B";
+      ctx.fill();
+      ctx.strokeStyle = "#18181B";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(bx - 3, by - 2);
+      ctx.lineTo(bx + 3, by + 2);
+      ctx.stroke();
+    }
+
+    // Deep aviation matte black dial well
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fillStyle = w.bg_color || "#090B0C";
+    ctx.fill();
+    ctx.strokeStyle = "#27272A";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Radium-mint / crisp white aviation stencil ticks & green/red operational arcs
+    const tickCol = w.tick_color || "#D9F99D"; // Classic radium-green tritium aviation paint!
+    const redCol = w.redline_color || "#EF4444";
+    // Safe operating green arc
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * 0.90, startA + sweep * 0.18, startA + sweep * 0.80);
+    ctx.strokeStyle = "#22C55E";
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    if (redline < max) {
+      const rs = startA + Math.max(0, (redline - min) / (max - min)) * sweep;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R * 0.90, rs, startA + sweep);
+      ctx.strokeStyle = redCol;
+      ctx.lineWidth = 5;
+      ctx.stroke();
+    }
+
+    const isRpm = w.channel === "rpm";
+    const isFuel = w.channel === "fuel_level";
+    const maj = isFuel ? 4 : R >= 72 ? 8 : 5;
+    const total = maj * 4;
+    for (let i = 0; i <= total; i++) {
+      const f = i / total;
+      const a = startA + f * sweep;
+      const isM = i % 4 === 0;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * R * (isM ? 0.72 : 0.82), cy + Math.sin(a) * R * (isM ? 0.72 : 0.82));
+      ctx.lineTo(cx + Math.cos(a) * R * 0.93, cy + Math.sin(a) * R * 0.93);
+      ctx.strokeStyle = tickCol;
+      ctx.lineWidth = isM ? 2.4 : 1.1;
+      ctx.stroke();
+
+      if (isM && R >= 48) {
+        const tv = min + f * (max - min);
+        const txt = isFuel ? ["E", "¼", "½", "¾", "F"][Math.round(f * 4)] : isRpm ? String(Math.round(tv / 1000)) : String(Math.round(tv));
+        ctx.fillStyle = tickCol;
+        ctx.font = `900 ${Math.max(8, Math.round(R * 0.15))}px "Courier New", monospace`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(txt, cx + Math.cos(a) * R * 0.56, cy + Math.sin(a) * R * 0.56);
+      }
+    }
+
+    ctx.fillStyle = tickCol;
+    ctx.font = `800 ${Math.max(7.5, Math.round(R * 0.11))}px "Courier New", monospace`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText((w.label || meta.short).toUpperCase(), cx, cy - R * 0.32);
+    ctx.fillStyle = w.text_color || tickCol;
+    ctx.font = `900 ${Math.max(10, Math.round(R * 0.18))}px "Courier New", monospace`;
+    ctx.fillText(this.fmtValue(w.channel, val), cx, cy + R * 0.54);
+
+    // Classic broad white aviation instrument pointer with counterweight!
+    const needleCol = w.needle_color || "#F8FAFC";
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(needleA);
+    ctx.fillStyle = needleCol;
+    ctx.beginPath();
+    ctx.moveTo(-R * 0.25, -4);
+    ctx.lineTo(R * 0.65, -3);
+    ctx.lineTo(R * 0.86, 0);
+    ctx.lineTo(R * 0.65, 3);
+    ctx.lineTo(-R * 0.25, 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, Math.max(6, R * 0.13), 0, Math.PI * 2);
+    ctx.fillStyle = "#18181B";
+    ctx.fill();
+  }
+
+  /* ==================== RETRO EXOTIC 5: 1980s JDM DIGITAL VFD GRAPH (300ZX Z31 STYLE) ==================== */
+  _drawRetroVfd80s(ctx, w, meta, val, accent, settings) {
+    const min = w.min ?? meta.min;
+    const max = w.max ?? meta.max;
+    const pct = Math.max(0, Math.min(1, (val - min) / Math.max(0.001, max - min)));
+    this.roundRect(ctx, w.x, w.y, w.w, w.h, 8);
+    ctx.fillStyle = w.bg_color || "#030B0D";
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = w.bezel_color || "#155E75";
+    ctx.stroke();
+
+    const cols = 20;
+    const padX = 12;
+    const barW = w.w - padX * 2;
+    const cellW = (barW - (cols - 1) * 3) / cols;
+    const cellH = Math.max(10, w.h * 0.24);
+    const barY = w.y + w.h - cellH - 12;
+
+    for (let i = 0; i < cols; i++) {
+      const f = (i + 1) / cols;
+      const lit = pct >= (i + 0.3) / cols;
+      const col = lit ? (f > 0.8 ? "#FF3B30" : f > 0.55 ? "#FACC15" : "#22D3EE") : "#0C2229";
+      ctx.fillStyle = col;
+      if (lit) { ctx.shadowColor = col; ctx.shadowBlur = 9; }
+      ctx.fillRect(w.x + padX + i * (cellW + 3), barY, cellW, cellH);
+      ctx.shadowBlur = 0;
+    }
+
+    ctx.fillStyle = "#67E8F9";
+    ctx.font = "800 10.5px 'Courier New', monospace";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.fillText((w.label || meta.short).toUpperCase(), w.x + 12, w.y + 8);
+
+    ctx.fillStyle = w.text_color || "#22D3EE";
+    ctx.shadowColor = "#22D3EE";
+    ctx.shadowBlur = 10;
+    ctx.font = `900 ${Math.min(34, Math.max(16, w.h * 0.36))}px 'Courier New', monospace`;
+    ctx.textAlign = "right";
+    ctx.fillText(`${this.fmtValue(w.channel, val)} ${meta.unit}`, w.x + w.w - 12, w.y + 6);
+    ctx.shadowBlur = 0;
+  }
+
+  /* ==================== RETRO EXOTIC 6: 1968 PONTIAC GTO / FIREBIRD HOOD TACH ==================== */
+  _drawRetroGtoHood(ctx, w, meta, val, accent, settings) {
+    const cx = w.x + w.w / 2;
+    const cy = w.y + w.h / 2;
+    const R = Math.max(36, Math.min(w.w, w.h) / 2 - 4);
+    const min = w.min ?? meta.min;
+    const max = w.max ?? meta.max;
+    const redline = w.redline ?? max * 0.82;
+    const pct = Math.max(0, Math.min(1, (val - min) / Math.max(0.001, max - min)));
+    const startA = Math.PI * 0.78;
+    const sweep = Math.PI * 1.44;
+    const needleA = startA + pct * sweep;
+
+    // Thick matte-black Pontiac hood-tach bucket housing
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fillStyle = w.bezel_color || "#18181B";
+    ctx.fill();
+    ctx.strokeStyle = "#3F3F46";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    const faceR = R * 0.88;
+    ctx.beginPath();
+    ctx.arc(cx, cy, faceR, 0, Math.PI * 2);
+    ctx.fillStyle = w.bg_color || "#08090B";
+    ctx.fill();
+
+    // Thick orange-red Pontiac striped redline zone
+    const redCol = w.redline_color || "#EA580C";
+    if (redline < max) {
+      const rs = startA + Math.max(0, (redline - min) / (max - min)) * sweep;
+      ctx.beginPath();
+      ctx.arc(cx, cy, faceR * 0.86, rs, startA + sweep);
+      ctx.strokeStyle = redCol;
+      ctx.lineWidth = Math.max(7, R * 0.09);
+      ctx.stroke();
+    }
+
+    const tickCol = w.tick_color || "#F8FAFC";
+    const isRpm = w.channel === "rpm";
+    const maj = R >= 80 ? 8 : 5;
+    for (let i = 0; i <= maj * 2; i++) {
+      const f = i / (maj * 2);
+      const a = startA + f * sweep;
+      const isM = i % 2 === 0;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * faceR * (isM ? 0.72 : 0.82), cy + Math.sin(a) * faceR * (isM ? 0.72 : 0.82));
+      ctx.lineTo(cx + Math.cos(a) * faceR * 0.94, cy + Math.sin(a) * faceR * 0.94);
+      ctx.strokeStyle = tickCol;
+      ctx.lineWidth = isM ? 3 : 1.5;
+      ctx.stroke();
+
+      if (isM && R >= 52) {
+        const tv = min + f * (max - min);
+        const txt = isRpm ? String(Math.round(tv / 1000)) : String(Math.round(tv));
+        ctx.fillStyle = tickCol;
+        ctx.font = `900 ${Math.max(10, Math.round(R * 0.165))}px "Arial Black", sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(txt, cx + Math.cos(a) * faceR * 0.55, cy + Math.sin(a) * faceR * 0.55);
+      }
+    }
+
+    ctx.fillStyle = "#A1A1AA";
+    ctx.font = `800 ${Math.max(8, Math.round(R * 0.105))}px Inter, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText((w.label || meta.short).toUpperCase(), cx, cy - faceR * 0.32);
+
+    ctx.fillStyle = w.text_color || "#F8FAFC";
+    ctx.font = `900 ${Math.max(10, Math.round(R * 0.17))}px Cascadia Code, monospace`;
+    ctx.fillText(this.fmtValue(w.channel, val), cx, cy + faceR * 0.62);
+
+    // Classic fat flat-white Pontiac hood-tach needle!
+    const needleCol = w.needle_color || "#FFFFFF";
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(needleA);
+    ctx.fillStyle = needleCol;
+    ctx.fillRect(-faceR * 0.12, -3.5, faceR * 0.94, 7);
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, Math.max(8, R * 0.16), 0, Math.PI * 2);
+    ctx.fillStyle = "#27272A";
+    ctx.fill();
+  }
+
+  /* ==================== SHOWSTOPPER WIDGET: 3D G-FORCE RADAR METER ==================== */
+  _drawGForceMeter(ctx, w, gforce, accent, settings) {
+    const cx = w.x + w.w / 2;
+    const cy = w.y + w.h / 2 + 4;
+    const R = Math.max(36, Math.min(w.w, w.h) / 2 - 14);
+    const gf = gforce || { latG: 0, lonG: 0, peakG: 0, trail: [] };
+
+    // Sleek radar housing
+    this.roundRect(ctx, w.x, w.y, w.w, w.h, 12);
+    ctx.fillStyle = w.bg_color || "#080C14";
+    ctx.fill();
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = w.bezel_color || "#334155";
+    ctx.stroke();
+
+    // Header + Peak G badge
+    ctx.fillStyle = accent;
+    ctx.font = "800 10px Inter, sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.fillText((w.label || "G-FORCE").toUpperCase(), w.x + 10, w.y + 7);
+    ctx.fillStyle = "#F8FAFC";
+    ctx.textAlign = "right";
+    ctx.fillText(`PK ${gf.peakG.toFixed(2)}G`, w.x + w.w - 10, w.y + 7);
+
+    // Concentric 0.5G, 1.0G, 1.5G target rings + crosshairs
+    for (const ring of [0.33, 0.66, 1.0]) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, R * ring, 0, Math.PI * 2);
+      ctx.strokeStyle = ring === 1.0 ? accent + "66" : "rgba(148,163,184,0.22)";
+      ctx.lineWidth = ring === 1.0 ? 1.5 : 1;
+      ctx.stroke();
+    }
+    ctx.strokeStyle = "rgba(148,163,184,0.22)";
+    ctx.beginPath();
+    ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy);
+    ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R);
+    ctx.stroke();
+
+    // Plasma trail of recent G-force vector
+    const scaleG = R / 1.5;
+    if (gf.trail && gf.trail.length > 1) {
+      gf.trail.forEach((pt, idx) => {
+        const px = cx + Math.max(-R, Math.min(R, pt.x * scaleG));
+        const py = cy + Math.max(-R, Math.min(R, pt.y * scaleG));
+        const a = (idx + 1) / gf.trail.length;
+        ctx.beginPath();
+        ctx.arc(px, py, 3 + a * 3, 0, Math.PI * 2);
+        ctx.fillStyle = accent + Math.round(a * 110).toString(16).padStart(2, "0");
+        ctx.fill();
+      });
+    }
+
+    // Glowing live G-ball
+    const bx = cx + Math.max(-R, Math.min(R, gf.latG * scaleG));
+    const by = cy + Math.max(-R, Math.min(R, gf.lonG * scaleG));
+    ctx.beginPath();
+    ctx.arc(bx, by, 7, 0, Math.PI * 2);
+    ctx.fillStyle = w.needle_color || "#EF4444";
+    ctx.shadowColor = w.needle_color || "#EF4444";
+    ctx.shadowBlur = 14;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "#FFFFFF";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Live total G bottom-left
+    const tot = Math.hypot(gf.latG, gf.lonG);
+    ctx.fillStyle = w.text_color || "#F8FAFC";
+    ctx.font = "900 11px Cascadia Code, monospace";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "bottom";
+    ctx.fillText(`${tot.toFixed(2)} G`, w.x + 10, w.y + w.h - 6);
+  }
+
+  /* ==================== ANIMATED MECHANICAL 1: 3D PUMPING V8 PISTONS & SPARK FLASH ==================== */
+  _drawAnimPistons(ctx, w, meta, val, accent, settings, now) {
+    const cx = w.x + w.w / 2;
+    const cy = w.y + w.h / 2;
+    const R = Math.max(40, Math.min(w.w, w.h) / 2 - 4);
+    const min = w.min ?? meta.min;
+    const max = w.max ?? meta.max;
+    const pct = Math.max(0, Math.min(1, (val - min) / Math.max(0.001, max - min)));
+    const bezelCol = w.bezel_color || "#94A3B8";
+
+    // Outer 3D billet engine block housing
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.85)";
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 6;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fillStyle = "#080B12";
+    ctx.fill();
+    ctx.restore();
+
+    const rimG = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+    rimG.addColorStop(0, "#FFFFFF");
+    rimG.addColorStop(0.32, bezelCol);
+    rimG.addColorStop(0.68, "#1E293B");
+    rimG.addColorStop(1, bezelCol);
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fillStyle = rimG;
+    ctx.fill();
+
+    const innerR = R * 0.88;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
+    ctx.fillStyle = w.bg_color || "#070A10";
+    ctx.fill();
+    ctx.clip();
+
+    // Crankshaft angle advances faster as RPM rises!
+    const crankSpeed = 0.0025 + pct * 0.018;
+    const crankA = (now * crankSpeed) % (Math.PI * 2);
+    const crankY = cy + innerR * 0.24;
+    const crankR = innerR * 0.19;
+
+    // Draw V8 90-degree left & right cylinder bores + pumping aluminum pistons!
+    for (const side of [-1, 1]) {
+      const bankAng = side * (Math.PI * 0.25); // 45° left & right V8 banks!
+      const phase = side === -1 ? crankA : crankA + Math.PI * 0.85;
+      const stroke = Math.sin(phase); // -1 (BDC) -> +1 (TDC!)
+      const pDist = innerR * 0.44 + stroke * (innerR * 0.20);
+
+      ctx.save();
+      ctx.translate(cx, crankY);
+      ctx.rotate(bankAng);
+
+      // Cylinder sleeve walls
+      const cylW = innerR * 0.34;
+      const cylTop = -innerR * 0.84;
+      ctx.fillStyle = "#111827";
+      ctx.fillRect(-cylW / 2, cylTop, cylW, innerR * 0.72);
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-cylW / 2, cylTop, cylW, innerR * 0.72);
+
+      // Combustion chamber spark & fire flash near TDC!
+      if (stroke > 0.72) {
+        const intensity = (stroke - 0.72) / 0.28;
+        const fireG = ctx.createRadialGradient(0, cylTop + 6, 2, 0, cylTop + 10, cylW * 0.75);
+        fireG.addColorStop(0, `rgba(255, 250, 210, ${intensity})`);
+        fireG.addColorStop(0.5, `rgba(255, 115, 20, ${intensity * 0.85})`);
+        fireG.addColorStop(1, "rgba(239, 68, 68, 0)");
+        ctx.fillStyle = fireG;
+        ctx.fillRect(-cylW / 2, cylTop, cylW, innerR * 0.34);
+      }
+
+      // Connecting rod from crankpin to piston wrist pin
+      const pinX = Math.cos(phase) * crankR * 0.65;
+      const pinY = Math.sin(phase) * crankR * 0.65;
+      ctx.strokeStyle = "#94A3B8";
+      ctx.lineWidth = Math.max(4, innerR * 0.065);
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(pinX, pinY);
+      ctx.lineTo(0, -pDist);
+      ctx.stroke();
+
+      // Machined Billet Aluminum Piston Crown + 2 Piston Rings!
+      const pH = innerR * 0.22;
+      const pG = ctx.createLinearGradient(-cylW / 2, 0, cylW / 2, 0);
+      pG.addColorStop(0, "#64748B");
+      pG.addColorStop(0.35, "#F8FAFC");
+      pG.addColorStop(0.7, "#94A3B8");
+      pG.addColorStop(1, "#334155");
+      ctx.fillStyle = pG;
+      ctx.fillRect(-cylW * 0.45, -pDist - pH * 0.6, cylW * 0.9, pH);
+      // Dark compression rings
+      ctx.fillStyle = "#1E293B";
+      ctx.fillRect(-cylW * 0.45, -pDist - pH * 0.42, cylW * 0.9, 2);
+      ctx.fillRect(-cylW * 0.45, -pDist - pH * 0.22, cylW * 0.9, 2);
+
+      ctx.restore();
+    }
+
+    // Spinning steel crankshaft counterweight disk
+    ctx.beginPath();
+    ctx.arc(cx, crankY, crankR * 1.15, 0, Math.PI * 2);
+    const ckG = ctx.createRadialGradient(cx - 4, crankY - 4, 2, cx, crankY, crankR * 1.15);
+    ckG.addColorStop(0, "#94A3B8");
+    ckG.addColorStop(1, "#1E293B");
+    ctx.fillStyle = ckG;
+    ctx.fill();
+    ctx.strokeStyle = "#475569";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.restore();
+
+    // Glowing perimeter progress arc
+    const startA = Math.PI * 0.75;
+    const sweep = Math.PI * 1.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy, innerR * 0.94, startA, startA + pct * sweep);
+    ctx.strokeStyle = pct > 0.84 ? (w.redline_color || "#EF4444") : accent;
+    ctx.lineWidth = Math.max(4, R * 0.055);
+    ctx.shadowColor = accent;
+    ctx.shadowBlur = 12;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // Floating value banner at bottom
+    const boxW = innerR * 1.05;
+    const boxH = Math.max(26, innerR * 0.34);
+    const boxY = cy + innerR * 0.34;
+    this.roundRect(ctx, cx - boxW / 2, boxY, boxW, boxH, 7);
+    ctx.fillStyle = "rgba(4, 7, 13, 0.88)";
+    ctx.fill();
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.fillStyle = w.text_color || "#FFFFFF";
+    ctx.font = `italic 900 ${Math.max(13, Math.round(boxH * 0.62))}px Inter, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(this.fmtValue(w.channel, val), cx, boxY + boxH * 0.45);
+
+    ctx.fillStyle = accent;
+    ctx.font = `800 ${Math.max(8, Math.round(boxH * 0.28))}px Inter, sans-serif`;
+    ctx.fillText((w.label || meta.short).toUpperCase(), cx, cy - innerR * 0.72);
+  }
+
+  /* ==================== ANIMATED MECHANICAL 2: 3D ROOTS SUPERCHARGER BLOWER ROTORS ==================== */
+  _drawAnimBlower(ctx, w, meta, val, accent, settings, now) {
+    const cx = w.x + w.w / 2;
+    const cy = w.y + w.h / 2;
+    const min = w.min ?? meta.min;
+    const max = w.max ?? meta.max;
+    const pct = Math.max(0, Math.min(1, (val - min) / Math.max(0.001, max - min)));
+    const bezelCol = w.bezel_color || "#CBD5E1";
+
+    // Polished 3D blower case housing
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.85)";
+    ctx.shadowBlur = 16;
+    ctx.shadowOffsetY = 6;
+    this.roundRect(ctx, w.x, w.y, w.w, w.h, Math.min(28, w.h * 0.26));
+    ctx.fillStyle = "#080B12";
+    ctx.fill();
+    ctx.restore();
+
+    this.roundRect(ctx, w.x, w.y, w.w, w.h, Math.min(28, w.h * 0.26));
+    const caseG = ctx.createLinearGradient(w.x, w.y, w.x + w.w, w.y + w.h);
+    caseG.addColorStop(0, "#FFFFFF");
+    caseG.addColorStop(0.3, bezelCol);
+    caseG.addColorStop(0.65, "#1E293B");
+    caseG.addColorStop(1, bezelCol);
+    ctx.fillStyle = caseG;
+    ctx.fill();
+
+    // Inner dark Roots blower chamber
+    const inset = 6;
+    ctx.save();
+    this.roundRect(ctx, w.x + inset, w.y + inset, w.w - inset * 2, w.h - inset * 2, Math.min(22, w.h * 0.22));
+    ctx.fillStyle = w.bg_color || "#070B12";
+    ctx.fill();
+    ctx.clip();
+
+    // Twin counter-rotating 3-lobe polished billet Roots blower rotors!
+    const spin = (now * (0.0012 + pct * 0.011)) % (Math.PI * 2);
+    const rotR = Math.min(w.w * 0.23, w.h * 0.36);
+    const sep = rotR * 1.38;
+
+    const drawRotor = (rx, ry, ang) => {
+      ctx.save();
+      ctx.translate(rx, ry);
+      ctx.rotate(ang);
+      for (let lobe = 0; lobe < 3; lobe++) {
+        ctx.save();
+        ctx.rotate((lobe * Math.PI * 2) / 3);
+        const lg = ctx.createLinearGradient(-rotR * 0.35, -rotR, rotR * 0.35, 0);
+        lg.addColorStop(0, "#F8FAFC");
+        lg.addColorStop(0.45, "#64748B");
+        lg.addColorStop(1, "#1E293B");
+        ctx.beginPath();
+        ctx.ellipse(0, -rotR * 0.48, rotR * 0.33, rotR * 0.56, 0, 0, Math.PI * 2);
+        ctx.fillStyle = lg;
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.28)";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.beginPath();
+      ctx.arc(0, 0, rotR * 0.26, 0, Math.PI * 2);
+      ctx.fillStyle = "#0F172A";
+      ctx.fill();
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    drawRotor(cx - sep / 2, cy, spin);
+    drawRotor(cx + sep / 2, cy, -spin + Math.PI / 3);
+
+    // Glowing manifold pressure bar along bottom
+    const bw = w.w - 28;
+    ctx.fillStyle = "rgba(15,23,42,0.85)";
+    ctx.fillRect(w.x + 14, w.y + w.h - 18, bw, 7);
+    ctx.fillStyle = pct > 0.8 ? (w.redline_color || "#EF4444") : accent;
+    ctx.shadowColor = accent;
+    ctx.shadowBlur = 10;
+    ctx.fillRect(w.x + 14, w.y + w.h - 18, bw * pct, 7);
+    ctx.shadowBlur = 0;
+
+    // Floating center HUD badge
+    const badgeW = Math.min(126, w.w * 0.54);
+    const badgeH = Math.max(38, w.h * 0.32);
+    this.roundRect(ctx, cx - badgeW / 2, cy - badgeH / 2, badgeW, badgeH, 8);
+    ctx.fillStyle = "rgba(5, 8, 15, 0.86)";
+    ctx.fill();
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    ctx.fillStyle = w.text_color || "#FFFFFF";
+    ctx.font = `italic 900 ${Math.max(15, Math.round(badgeH * 0.56))}px Inter, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(`${this.fmtValue(w.channel, val)} ${meta.unit}`, cx, cy - 3);
+
+    ctx.fillStyle = accent;
+    ctx.font = "800 9.5px Inter, sans-serif";
+    ctx.fillText((w.label || meta.short).toUpperCase(), cx, cy + badgeH * 0.33);
+
+    ctx.restore();
+  }
+
+  /* ==================== ANIMATED MECHANICAL 3: 3D SLOSHING LIQUID FUEL / COOLANT TANK ==================== */
+  _drawAnimLiquidTank(ctx, w, meta, val, gforce, accent, settings, now) {
+    const min = w.min ?? meta.min;
+    const max = w.max ?? meta.max;
+    const pct = Math.max(0.03, Math.min(1, (val - min) / Math.max(0.001, max - min)));
+    const isFuel = w.channel === "fuel_level";
+    const isLowFuel = isFuel && val < 18;
+    const liqCol = isLowFuel ? "#EF4444" : (isFuel && val < 32 ? "#F59E0B" : accent);
+
+    // 3D Machined sight-glass frame
+    this.roundRect(ctx, w.x, w.y, w.w, w.h, 12);
+    const frameG = ctx.createLinearGradient(w.x, w.y, w.x + w.w, w.y + w.h);
+    frameG.addColorStop(0, "#E2E8F0");
+    frameG.addColorStop(0.4, w.bezel_color || "#475569");
+    frameG.addColorStop(1, "#0F172A");
+    ctx.fillStyle = frameG;
+    ctx.fill();
+
+    const inset = 5;
+    const gx = w.x + inset, gy = w.y + inset, gw = w.w - inset * 2, gh = w.h - inset * 2;
+    ctx.save();
+    this.roundRect(ctx, gx, gy, gw, gh, 8);
+    ctx.fillStyle = w.bg_color || "#070B12";
+    ctx.fill();
+    ctx.clip();
+
+    // Real sloshing liquid wave driven by G-force tilt + live time ripple!
+    const tilt = (gforce?.latG || 0) * 14 + (gforce?.lonG || 0) * 6;
+    const baseLiqY = gy + gh * (1 - pct);
+    const waveT = now * 0.0045;
+
+    ctx.beginPath();
+    ctx.moveTo(gx, gy + gh);
+    for (let x = 0; x <= gw; x += 6) {
+      const xf = x / gw;
+      const slosh = (xf - 0.5) * tilt + Math.sin(xf * 7 + waveT) * 4 + Math.cos(xf * 11 - waveT * 1.3) * 2;
+      ctx.lineTo(gx + x, baseLiqY + slosh);
+    }
+    ctx.lineTo(gx + gw, gy + gh);
+    ctx.closePath();
+
+    const liqG = ctx.createLinearGradient(0, baseLiqY - 8, 0, gy + gh);
+    liqG.addColorStop(0, liqCol);
+    liqG.addColorStop(0.35, liqCol + "CC");
+    liqG.addColorStop(1, liqCol + "55");
+    ctx.fillStyle = liqG;
+    ctx.fill();
+
+    // Glowing meniscus surface line
+    ctx.beginPath();
+    for (let x = 0; x <= gw; x += 6) {
+      const xf = x / gw;
+      const slosh = (xf - 0.5) * tilt + Math.sin(xf * 7 + waveT) * 4 + Math.cos(xf * 11 - waveT * 1.3) * 2;
+      if (x === 0) ctx.moveTo(gx + x, baseLiqY + slosh);
+      else ctx.lineTo(gx + x, baseLiqY + slosh);
+    }
+    ctx.strokeStyle = "#FFFFFF";
+    ctx.lineWidth = 2;
+    ctx.shadowColor = liqCol;
+    ctx.shadowBlur = 10;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // Rising tiny bubbles inside liquid
+    for (let b = 0; b < 7; b++) {
+      const bx = gx + ((b * 37 + 19) % Math.max(20, gw - 16)) + 8;
+      const by = gy + gh - (((now * 0.025 + b * 29) % Math.max(12, gh * pct)));
+      if (by > baseLiqY + 6) {
+        ctx.beginPath();
+        ctx.arc(bx, by, 2.2, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255,255,255,0.45)";
+        ctx.fill();
+      }
+    }
+
+    // Sight-glass tick markings on left wall
+    for (let t = 1; t <= 3; t++) {
+      const ty = gy + (gh * t) / 4;
+      ctx.strokeStyle = "rgba(255,255,255,0.35)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(gx + 3, ty); ctx.lineTo(gx + 13, ty); ctx.stroke();
+    }
+
+    // Crisp label + huge readout
+    ctx.fillStyle = "#F8FAFC";
+    ctx.font = "800 10.5px Inter, sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.fillText((isFuel ? "⛽ " : "") + (w.label || meta.short).toUpperCase(), gx + 10, gy + 7);
+
+    ctx.font = `italic 900 ${Math.max(18, Math.min(34, gh * 0.34))}px Inter, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "rgba(0,0,0,0.65)";
+    ctx.fillText(`${this.fmtValue(w.channel, val)}${meta.unit === "%" ? "%" : " " + meta.unit}`, gx + gw / 2 + 1.5, gy + gh * 0.56 + 2);
+    ctx.fillStyle = w.text_color || "#FFFFFF";
+    ctx.fillText(`${this.fmtValue(w.channel, val)}${meta.unit === "%" ? "%" : " " + meta.unit}`, gx + gw / 2, gy + gh * 0.56);
+
+    // Curved vertical glass reflection shine
+    const gl = ctx.createLinearGradient(gx, 0, gx + gw * 0.35, 0);
+    gl.addColorStop(0, "rgba(255,255,255,0.22)");
+    gl.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = gl;
+    ctx.fillRect(gx, gy, gw * 0.35, gh);
+    ctx.restore();
+  }
+
+  /* ==================== CUSTOM & BAKED-IN AUTOMOTIVE LOGO BADGES ==================== */
+  _drawLogoBadge(ctx, w, accent, settings, mediaLibrary) {
+    const cx = w.x + w.w / 2;
+    const cy = w.y + w.h / 2;
+    const preset = w.badge_preset || "wagon_crest";
+
+    // Optional uploaded custom PNG/JPG logo!
+    if (preset === "custom_upload" && w.media_id) {
+      const item = mediaLibrary.find((m) => m.id === w.media_id);
+      if (item) {
+        const rec = this.getOrLoadMedia(item);
+        ctx.save();
+        this.roundRect(ctx, w.x, w.y, w.w, w.h, 10);
+        ctx.clip();
+        if (this.drawCoverMedia(ctx, rec, w.x, w.y, w.w, w.h)) {
+          ctx.restore();
+          return;
+        }
+        ctx.restore();
+      }
+    }
+
+    const col = w.color || "#F59E0B";
+    const chrome = ctx.createLinearGradient(w.x, w.y, w.x, w.y + w.h);
+    chrome.addColorStop(0, "#FFFFFF");
+    chrome.addColorStop(0.45, "#CBD5E1");
+    chrome.addColorStop(0.55, "#475569");
+    chrome.addColorStop(1, "#F8FAFC");
+
+    ctx.save();
+    if (preset === "bowtie_retro") {
+      // Classic Gold & Chrome Street Bowtie Emblem!
+      const bw = w.w * 0.88, bh = Math.min(w.h * 0.72, bw * 0.36);
+      ctx.beginPath();
+      ctx.moveTo(cx - bw * 0.5, cy - bh * 0.28);
+      ctx.lineTo(cx - bw * 0.16, cy - bh * 0.28);
+      ctx.lineTo(cx - bw * 0.12, cy - bh * 0.5);
+      ctx.lineTo(cx + bw * 0.16, cy - bh * 0.5);
+      ctx.lineTo(cx + bw * 0.12, cy - bh * 0.28);
+      ctx.lineTo(cx + bw * 0.5, cy - bh * 0.28);
+      ctx.lineTo(cx + bw * 0.42, cy + bh * 0.28);
+      ctx.lineTo(cx + bw * 0.14, cy + bh * 0.28);
+      ctx.lineTo(cx + bw * 0.10, cy + bh * 0.5);
+      ctx.lineTo(cx - bw * 0.18, cy + bh * 0.5);
+      ctx.lineTo(cx - bw * 0.14, cy + bh * 0.28);
+      ctx.lineTo(cx - bw * 0.42, cy + bh * 0.28);
+      ctx.closePath();
+      ctx.fillStyle = col;
+      ctx.shadowColor = col;
+      ctx.shadowBlur = 12;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = chrome;
+      ctx.stroke();
+    } else if (preset === "ford_oval") {
+      // Classic Blue & Chrome Oval Emblem!
+      const rx = w.w * 0.44, ry = Math.min(w.h * 0.42, rx * 0.48);
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      const ovG = ctx.createLinearGradient(cx, cy - ry, cx, cy + ry);
+      ovG.addColorStop(0, "#2563EB");
+      ovG.addColorStop(1, "#1E3A8A");
+      ctx.fillStyle = ovG;
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = chrome;
+      ctx.stroke();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = `italic 900 ${Math.max(13, Math.round(ry * 0.95))}px Georgia, serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(w.label || "FORD V8", cx, cy + 1);
+    } else if (preset === "holley_efi") {
+      // Holley Terminator X Max Crimson/Chrome Shield
+      this.roundRect(ctx, w.x + 2, w.y + 2, w.w - 4, w.h - 4, 10);
+      ctx.fillStyle = "#18090C";
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "#EF4444";
+      ctx.stroke();
+      ctx.fillStyle = "#EF4444";
+      ctx.font = `italic 900 ${Math.max(12, Math.round(w.h * 0.36))}px Impact, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("TERMINATOR X MAX", cx, cy - w.h * 0.14);
+      ctx.fillStyle = "#E2E8F0";
+      ctx.font = `800 ${Math.max(8, Math.round(w.h * 0.20))}px Inter, sans-serif`;
+      ctx.fillText("HOLLEY EFI · 1Mbps CAN", cx, cy + w.h * 0.24);
+    } else if (preset === "turbo_snail") {
+      // Chrome Turbocharger Snail Crest
+      const r = Math.min(w.w, w.h) * 0.38;
+      ctx.beginPath();
+      ctx.arc(cx - r * 0.15, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = "#0F172A";
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = chrome;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx - r * 0.15, cy, r * 0.45, 0, Math.PI * 2);
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.fillStyle = chrome;
+      ctx.fillRect(cx - r * 0.15, cy - r, r * 1.25, r * 0.42);
+      ctx.fillStyle = "#F8FAFC";
+      ctx.font = `italic 900 ${Math.max(9, Math.round(r * 0.42))}px Inter, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(w.label || "BOOSTED", cx, cy + r + 8);
+    } else if (preset === "checkered_flags") {
+      // Crossed Checkered Racing Flags
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.translate(cx, cy + w.h * 0.12);
+        ctx.rotate(side * 0.42);
+        ctx.strokeStyle = chrome;
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(0, w.h * 0.32); ctx.lineTo(0, -w.h * 0.45); ctx.stroke();
+        const fw = w.w * 0.28, fh = w.h * 0.36;
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 4; c++) {
+            ctx.fillStyle = (r + c) % 2 === 0 ? "#F8FAFC" : "#090D16";
+            ctx.fillRect(side > 0 ? c * (fw / 4) : -(c + 1) * (fw / 4), -w.h * 0.45 + r * (fh / 3), fw / 4, fh / 3);
+          }
+        }
+        ctx.restore();
+      }
+    } else if (preset === "v8_shield") {
+      // Classic Chrome V8 Shield
+      const sw = Math.min(w.w * 0.85, w.h * 1.05), sh = w.h * 0.88;
+      ctx.beginPath();
+      ctx.moveTo(cx - sw / 2, cy - sh * 0.45);
+      ctx.lineTo(cx + sw / 2, cy - sh * 0.45);
+      ctx.lineTo(cx + sw * 0.42, cy + sh * 0.12);
+      ctx.lineTo(cx, cy + sh * 0.5);
+      ctx.lineTo(cx - sw * 0.42, cy + sh * 0.12);
+      ctx.closePath();
+      ctx.fillStyle = "#180A0C";
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = chrome;
+      ctx.stroke();
+      ctx.fillStyle = col;
+      ctx.font = `italic 900 ${Math.max(16, Math.round(sh * 0.52))}px Impact, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(w.label || "V8", cx, cy - 2);
+    } else {
+      // Default: WAGON V8 Winged Chrome Crest!
+      const wingW = w.w * 0.46;
+      ctx.strokeStyle = chrome;
+      ctx.lineWidth = 2.6;
+      for (let i = 0; i < 3; i++) {
+        const yy = cy - 6 + i * 7;
+        ctx.beginPath(); ctx.moveTo(cx - wingW, yy); ctx.lineTo(cx - wingW * 0.38, yy); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx + wingW * 0.38, yy); ctx.lineTo(cx + wingW, yy); ctx.stroke();
+      }
+      ctx.fillStyle = chrome;
+      ctx.shadowColor = col;
+      ctx.shadowBlur = 12;
+      ctx.font = `italic 900 ${Math.max(14, Math.min(34, w.h * 0.55))}px Impact, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText((w.label || "WAGON").toUpperCase(), cx, cy);
+      ctx.shadowBlur = 0;
+    }
+    ctx.restore();
+  }
+
+  /* ==================== INTERACTIVE TOUCH RELAY / FUNCTION BUTTON ==================== */
+  _drawTouchButton(ctx, w, accent, settings, opts) {
+    const isOn = !!w.btn_active || (w.btn_action === "night_mode" && opts.nightMode);
+    const col = w.color || "#EF4444";
+
+    // 3D Tactile Push-Button Housing
+    this.roundRect(ctx, w.x, w.y, w.w, w.h, 10);
+    const bgG = ctx.createLinearGradient(w.x, w.y, w.x, w.y + w.h);
+    if (isOn) {
+      bgG.addColorStop(0, col);
+      bgG.addColorStop(1, "#180A0C");
+    } else {
+      bgG.addColorStop(0, "#1E2636");
+      bgG.addColorStop(1, "#0B0F17");
+    }
+    ctx.fillStyle = bgG;
+    if (isOn) { ctx.shadowColor = col; ctx.shadowBlur = 14; }
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.lineWidth = isOn ? 2.2 : 1.5;
+    ctx.strokeStyle = isOn ? "#FFFFFF" : (w.bezel_color || "#475569");
+    ctx.stroke();
+
+    // Status LED pill at top of button
+    const ledW = Math.min(36, w.w * 0.36);
+    this.roundRect(ctx, w.x + w.w / 2 - ledW / 2, w.y + 6, ledW, 4, 2);
+    ctx.fillStyle = isOn ? "#FFFFFF" : "#334155";
+    ctx.fill();
+
+    // Button Title
+    ctx.fillStyle = isOn ? "#FFFFFF" : "#E2E8F0";
+    ctx.font = `900 ${Math.max(10, Math.min(14, w.h * 0.28))}px Inter, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText((w.label || "SWITCH").toUpperCase(), w.x + w.w / 2, w.y + w.h * 0.50);
+
+    // State / GPIO sub-label
+    const subTxt = isOn ? "ACTIVE ●" : (w.btn_gpio ? `GPIO ${w.btn_gpio}` : "TAP TO TOGGLE");
+    ctx.fillStyle = isOn ? "#FEF08A" : "#64748B";
+    ctx.font = "800 9px Inter, sans-serif";
+    ctx.fillText(subTxt, w.x + w.w / 2, w.y + w.h - 9);
+  }
+
+  /* ==================== 2. ICONIC HOLLEY / F1 SWEPT HOCKEY-STICK TACH ==================== */
+  _drawSweptTach(ctx, w, meta, val, accent, settings, now) {
+    const min = w.min ?? 0;
+    const max = w.max ?? 7500;
+    const redline = w.redline ?? 6500;
+    const pct = Math.max(0, Math.min(1, (val - min) / Math.max(0.001, max - min)));
+    const segs = 38;
+    const padX = 18;
+    const padY = 14;
+    const innerW = w.w - padX * 2;
+    const innerH = w.h - padY * 2;
+    const flash = val >= redline && Math.floor(now / 85) % 2 === 0;
+
+    for (let i = 0; i < segs; i++) {
+      const f = i / (segs - 1);
+      const segVal = min + f * (max - min);
+      const lit = pct >= (i + 0.3) / segs;
+
+      // Hockey-stick rising curve on left 35%, flattening smoothly across top!
+      const rise = f < 0.35 ? Math.pow(f / 0.35, 0.65) : 1.0;
+      const sx = w.x + padX + f * innerW;
+      const topY = w.y + padY + (1 - rise) * (innerH * 0.55);
+      const barH = Math.max(18, innerH * (0.34 + 0.14 * f));
+      const barW = Math.max(6, (innerW / segs) - 4);
+
+      let col = "rgba(30, 41, 59, 0.72)";
+      let glow = false;
+      if (lit) {
+        glow = true;
+        if (flash) col = "#FF2A2A";
+        else if (segVal >= redline) col = "#EF4444";
+        else if (f > 0.72) col = "#F59E0B";
+        else if (f > 0.42) col = "#22C55E";
+        else col = accent === "#EF4444" ? "#38BDF8" : accent;
+      }
+
+      ctx.save();
+      ctx.beginPath();
+      // Slight italic racing slant on each segment!
+      const slant = 6;
+      ctx.moveTo(sx + slant, topY);
+      ctx.lineTo(sx + barW + slant, topY);
+      ctx.lineTo(sx + barW, topY + barH);
+      ctx.lineTo(sx, topY + barH);
+      ctx.closePath();
+      ctx.fillStyle = col;
+      if (glow) {
+        ctx.shadowColor = col;
+        ctx.shadowBlur = 10;
+      }
+      ctx.fill();
+      ctx.restore();
+
+      // Scale ticks every 1000 RPM
+      if (i % 5 === 0) {
+        ctx.fillStyle = segVal >= redline ? "#EF4444" : "#94A3B8";
+        ctx.font = "800 10.5px Inter, system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(String(Math.round(segVal / 1000)), sx + barW / 2, topY + barH + 13);
+      }
+    }
+
+    // Huge italic racing RPM readout nestled in bottom-right pocket under the sweep
+    ctx.fillStyle = w.text_color || settings.theme_text || "#FFFFFF";
+    ctx.font = `italic 900 ${Math.min(54, w.h * 0.40)}px Inter, system-ui, sans-serif`;
+    ctx.textAlign = "right";
+    ctx.textBaseline = "bottom";
+    ctx.fillText(this.fmtValue(w.channel, val), w.x + w.w - 58, w.y + w.h - 8);
+
+    ctx.fillStyle = accent;
+    ctx.font = "900 13px Inter, system-ui, sans-serif";
+    ctx.fillText(meta.unit || "RPM", w.x + w.w - 16, w.y + w.h - 15);
+  }
+
+  /* ==================== 3. 180° HALF-MOON ARCH GAUGE ==================== */
+  _drawSemiGauge(ctx, w, meta, val, accent, settings) {
+    const cx = w.x + w.w / 2;
+    const cy = w.y + w.h * 0.78;
+    const R = Math.max(30, Math.min(w.w * 0.45, w.h * 0.68));
+    const min = w.min ?? meta.min;
+    const max = w.max ?? meta.max;
+    const redline = w.redline ?? max * 0.85;
+    const pct = Math.max(0, Math.min(1, (val - min) / Math.max(0.001, max - min)));
+    const startA = Math.PI;
+    const endA = Math.PI * 2;
+    const valA = startA + pct * Math.PI;
+
+    // Background track
+    ctx.lineCap = "round";
+    ctx.lineWidth = Math.max(9, R * 0.18);
+    ctx.strokeStyle = "#1E293B";
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, startA, endA);
+    ctx.stroke();
+
+    // Redzone
+    if (redline < max) {
+      const ra = startA + ((redline - min) / (max - min)) * Math.PI;
+      ctx.strokeStyle = "rgba(239, 68, 68, 0.35)";
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, ra, endA);
+      ctx.stroke();
+    }
+
+    // Active glowing sweep
+    const col = val >= redline && redline < max ? (w.redline_color || "#EF4444") : accent;
+    ctx.strokeStyle = col;
+    ctx.shadowColor = col;
+    ctx.shadowBlur = 14;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, startA, valA);
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // Value + label
+    ctx.fillStyle = w.text_color || settings.theme_text || "#F8FAFC";
+    ctx.font = `italic 900 ${Math.max(18, Math.round(R * 0.44))}px Inter, system-ui, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(this.fmtValue(w.channel, val), cx, cy - R * 0.24);
+
+    ctx.fillStyle = accent;
+    ctx.font = "800 10.5px Inter, system-ui, sans-serif";
+    ctx.fillText((w.label || meta.short).toUpperCase(), cx, w.y + w.h - 11);
+  }
+
+  /* ==================== 4. PRO NEON 270° ARC GAUGE ==================== */
+  _drawArcGauge(ctx, w, meta, val, accent, settings) {
+    const cx = w.x + w.w / 2;
+    const cy = w.y + w.h / 2 + 4;
+    const radius = Math.max(24, Math.min(w.w, w.h) / 2 - 20);
+    const min = w.min ?? meta.min;
+    const max = w.max ?? meta.max;
+    const pct = Math.max(0, Math.min(1, (val - min) / Math.max(0.001, max - min)));
+    const startA = Math.PI * 0.75;
+    const endA = Math.PI * 2.25;
+    const valA = startA + pct * (endA - startA);
+
+    // Inner tech ring
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius * 0.74, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(148,163,184,0.14)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Tick marks along outer ring
+    for (let i = 0; i <= 24; i++) {
+      const a = startA + (i / 24) * (endA - startA);
+      const isMaj = i % 4 === 0;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * (radius + 7), cy + Math.sin(a) * (radius + 7));
+      ctx.lineTo(cx + Math.cos(a) * (radius + (isMaj ? 13 : 10)), cy + Math.sin(a) * (radius + (isMaj ? 13 : 10)));
+      ctx.strokeStyle = i >= 20 ? "#EF4444" : isMaj ? "rgba(248,250,252,0.6)" : "rgba(148,163,184,0.28)";
+      ctx.lineWidth = isMaj ? 1.8 : 1;
+      ctx.stroke();
+    }
+
+    ctx.lineCap = "round";
+    ctx.lineWidth = Math.max(9, radius * 0.17);
+    ctx.strokeStyle = "#1E293B";
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, startA, endA);
+    ctx.stroke();
+
+    ctx.strokeStyle = "rgba(239, 68, 68, 0.35)";
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, startA + 0.85 * (endA - startA), endA);
+    ctx.stroke();
+
+    const col = pct > 0.86 ? (w.redline_color || "#EF4444") : accent;
+    ctx.strokeStyle = col;
+    ctx.shadowColor = col;
+    ctx.shadowBlur = 16;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, startA, valA);
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    const fontSize = Math.max(16, Math.min(44, radius * 0.48));
+    ctx.fillStyle = w.text_color || settings.theme_text || "#F8FAFC";
+    ctx.font = `italic 900 ${fontSize}px Inter, system-ui, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(this.fmtValue(w.channel, val), cx, cy - 2);
+
+    ctx.fillStyle = "#94A3B8";
+    ctx.font = `700 ${Math.max(10, fontSize * 0.32)}px Inter, system-ui, sans-serif`;
+    ctx.fillText(meta.unit || "", cx, cy + fontSize * 0.56);
+
+    ctx.fillStyle = accent;
+    ctx.font = `800 ${Math.max(11, Math.min(14, w.w * 0.065))}px Inter, system-ui, sans-serif`;
+    ctx.fillText((w.label || meta.short).toUpperCase(), cx, w.y + w.h - 13);
+  }
+
+  /* ==================== 5. RECESSED SHIFT LIGHT LENS BAR ==================== */
+  _drawShiftBar(ctx, w, sh, rpm, now) {
+    const startRpm = sh?.start_rpm ?? 4800;
+    const shiftRpm = sh?.shift_rpm ?? 6600;
+    const count = Math.max(6, Math.min(20, sh?.led_count ?? 14));
+    const padX = 12;
+    const step = (w.w - padX * 2) / count;
+    const rad = Math.max(4, Math.min(step * 0.36, (w.h - 10) / 2));
+    const cy = w.y + w.h / 2;
+    const flashAll = rpm >= shiftRpm && Math.floor(now / 85) % 2 === 0;
+
+    for (let i = 0; i < count; i++) {
+      const frac = (i + 1) / count;
+      const thresh = startRpm + frac * (shiftRpm - startRpm);
+      let col = "#182030";
+      let lit = false;
+      if (flashAll) {
+        col = "#FF2A2A";
+        lit = true;
+      } else if (rpm >= thresh) {
+        col = frac < 0.5 ? "#22C55E" : frac < 0.8 ? "#F59E0B" : "#EF4444";
+        lit = true;
+      }
+      const cx = w.x + padX + step * (i + 0.5);
+
+      // Chrome housing bezel ring
+      ctx.beginPath();
+      ctx.arc(cx, cy, rad + 1.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#334155";
+      ctx.fill();
+
+      // LED lens
+      ctx.beginPath();
+      ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+      ctx.fillStyle = col;
+      if (lit) {
+        ctx.shadowColor = col;
+        ctx.shadowBlur = 14;
+      }
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Specular glass glint
+      ctx.beginPath();
+      ctx.arc(cx - rad * 0.28, cy - rad * 0.28, rad * 0.28, 0, Math.PI * 2);
+      ctx.fillStyle = lit ? "rgba(255,255,255,0.75)" : "rgba(255,255,255,0.12)";
+      ctx.fill();
+    }
+  }
+
+  /* ==================== 6. SEGMENTED LED BAR / FUEL E-F GAUGE ==================== */
+  _drawBarGauge(ctx, w, meta, val, accent, settings) {
+    const pad = 10;
+    const min = w.min ?? meta.min;
+    const max = w.max ?? meta.max;
+    const redline = w.redline ?? max * 0.85;
+    const pct = Math.max(0, Math.min(1, (val - min) / Math.max(0.001, max - min)));
+    const isFuel = w.channel === "fuel_level";
+
+    ctx.fillStyle = settings.theme_muted || "#94A3B8";
+    ctx.font = "800 10.5px Inter, system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.fillText((isFuel ? "⛽ " : "") + (w.label || meta.short).toUpperCase(), w.x + pad, w.y + 6);
+
+    ctx.fillStyle = isFuel && val < 18 ? "#EF4444" : (w.text_color || settings.theme_text || "#F8FAFC");
+    ctx.font = `italic 900 ${Math.max(13, Math.min(22, w.h * 0.34))}px Inter, system-ui, sans-serif`;
+    ctx.textAlign = "right";
+    const sep = meta.unit === "%" ? "" : " ";
+    ctx.fillText(`${this.fmtValue(w.channel, val)}${meta.unit ? sep + meta.unit : ""}`, w.x + w.w - pad, w.y + 4);
+
+    const barX = w.x + pad;
+    const barY = w.y + Math.max(22, w.h * 0.44);
+    const barW = w.w - pad * 2;
+    const barH = Math.max(9, w.h - (barY - w.y) - (isFuel && w.h >= 56 ? 15 : 8));
+    const segs = Math.max(10, Math.min(44, Math.floor(barW / 12)));
+    const gap = 3;
+    const segW = (barW - gap * (segs - 1)) / segs;
+
+    for (let i = 0; i < segs; i++) {
+      const segPct = (i + 1) / segs;
+      const segVal = min + segPct * (max - min);
+      const lit = pct >= (i + 0.3) / segs;
+      let col = "#1B2435";
+      if (lit) {
+        if (isFuel) col = pct < 0.2 ? "#EF4444" : pct < 0.35 ? "#F59E0B" : accent;
+        else if (segVal >= redline) col = "#EF4444";
+        else if (segPct > 0.72) col = "#F59E0B";
+        else col = accent;
+      }
+      this.roundRect(ctx, barX + i * (segW + gap), barY, segW, barH, 3);
+      ctx.fillStyle = col;
+      if (lit) {
+        ctx.shadowColor = col;
+        ctx.shadowBlur = 6;
+      }
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+
+    if (isFuel && w.h >= 56) {
+      ctx.fillStyle = "#94A3B8";
+      ctx.font = "800 9.5px Inter, system-ui, sans-serif";
+      ctx.textBaseline = "bottom";
+      ctx.textAlign = "left";   ctx.fillText("E", barX, w.y + w.h - 3);
+      ctx.textAlign = "center"; ctx.fillText("1/2", barX + barW / 2, w.y + w.h - 3);
+      ctx.textAlign = "right";  ctx.fillText("F", barX + barW, w.y + w.h - 3);
+    }
+  }
+
+  /* ==================== 7. PRO DIGITAL MOTORSPORT CARD ==================== */
+  _drawDigital(ctx, w, meta, val, peak, accent, settings) {
+    // Glowing top accent stripe
+    ctx.fillStyle = accent;
+    ctx.shadowColor = accent;
+    ctx.shadowBlur = 6;
+    this.roundRect(ctx, w.x + 9, w.y + 4, Math.min(42, w.w * 0.32), 3, 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    ctx.fillStyle = settings.theme_muted || "#94A3B8";
+    ctx.font = `800 ${w.h < 56 ? 9 : 10.5}px Inter, system-ui, sans-serif`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.fillText((w.label || meta.short).toUpperCase(), w.x + 10, w.y + 10);
+
+    if (meta.unit) {
+      ctx.fillStyle = "#64748B";
+      ctx.font = `700 ${w.h < 56 ? 9 : 10.5}px Inter, system-ui, sans-serif`;
+      ctx.textAlign = "right";
+      ctx.fillText(meta.unit, w.x + w.w - 10, w.y + 10);
+    }
+
+    const valStr = this.fmtValue(w.channel, val);
+    const maxFont = Math.min(w.h * 0.56, (w.w - 16) / Math.max(2.1, valStr.length * 0.62));
+    const fsz = Math.max(15, Math.min(64, maxFont));
+    ctx.fillStyle = w.text_color || settings.theme_text || "#F8FAFC";
+    ctx.font = `italic 900 ${fsz}px Inter, system-ui, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(valStr, w.x + w.w / 2, w.y + w.h * (w.show_peak ? 0.52 : 0.59));
+
+    // Mini bottom live level bar for larger tiles
+    if (w.h >= 66 && w.channel !== "gear") {
+      const pct = Math.max(0, Math.min(1, (val - meta.min) / Math.max(0.001, meta.max - meta.min)));
+      const bx = w.x + 10;
+      const bw = w.w - 20;
+      const by = w.y + w.h - 7;
+      ctx.fillStyle = "rgba(30,41,59,0.7)";
+      ctx.fillRect(bx, by, bw, 3);
+      ctx.fillStyle = accent;
+      ctx.fillRect(bx, by, bw * pct, 3);
+    }
+
+    if (w.show_peak && w.h >= 68) {
+      ctx.fillStyle = accent;
+      ctx.font = "800 10px Inter, system-ui, sans-serif";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "bottom";
+      ctx.fillText(`PK ${this.fmtValue(w.channel, peak)}`, w.x + w.w - 10, w.y + w.h - 10);
+    }
+  }
+
+  /* ==================== 8. DUAL COMPARE WITH CENTER-ZERO DELTA BAR ==================== */
+  _drawDualCompare(ctx, w, meta, val, tgt, accent) {
+    const diff = val - tgt;
+    const isAfr = w.channel.startsWith("afr");
+    const bad = isAfr ? diff > 0.7 : Math.abs(diff) > 3.5;
+
+    ctx.fillStyle = "#94A3B8";
+    ctx.font = "800 10.5px Inter, system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.fillText((w.label || meta.short).toUpperCase(), w.x + 10, w.y + 7);
+
+    const fsz = Math.max(17, Math.min(40, w.h * 0.36));
+    ctx.fillStyle = bad ? "#EF4444" : accent;
+    ctx.font = `italic 900 ${fsz}px Inter, system-ui, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(this.fmtValue(w.channel, val), w.x + w.w / 2, w.y + w.h * 0.45);
+
+    // Center-zero deviation bar
+    const bx = w.x + 14;
+    const bw = w.w - 28;
+    const by = w.y + w.h - 21;
+    ctx.fillStyle = "#1E293B";
+    ctx.fillRect(bx, by, bw, 4);
+    const maxSpan = isAfr ? 2.5 : 8.0;
+    const norm = Math.max(-1, Math.min(1, diff / maxSpan));
+    ctx.fillStyle = bad ? "#EF4444" : "#22C55E";
+    if (norm >= 0) ctx.fillRect(bx + bw / 2, by, (bw / 2) * norm, 4);
+    else ctx.fillRect(bx + bw / 2 + (bw / 2) * norm, by, -(bw / 2) * norm, 4);
+    ctx.fillStyle = "#F8FAFC";
+    ctx.fillRect(bx + bw / 2 - 1, by - 1, 2, 6);
+
+    const sign = diff >= 0 ? "+" : "";
+    ctx.fillStyle = bad ? "#FCA5A5" : "#94A3B8";
+    ctx.font = "700 10px Inter, system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "bottom";
+    ctx.fillText(`TGT ${tgt.toFixed(meta.decimals)} (${sign}${diff.toFixed(meta.decimals)})`, w.x + w.w / 2, w.y + w.h - 4);
+  }
+
+  _drawChart(ctx, w, meta, val, hist, accent) {
+    const pad = 10;
+    ctx.fillStyle = accent;
+    ctx.font = "800 11px Inter, system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.fillText((w.label || meta.short).toUpperCase(), w.x + pad, w.y + 7);
+
+    ctx.fillStyle = "#F8FAFC";
+    ctx.font = "italic 900 15px Inter, system-ui, sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText(`${this.fmtValue(w.channel, val)} ${meta.unit || ""}`, w.x + w.w - pad, w.y + 5);
+
+    const gx = w.x + pad;
+    const gy = w.y + 26;
+    const gw = w.w - pad * 2;
+    const gh = w.h - 34;
+
+    ctx.fillStyle = "#06090F";
+    this.roundRect(ctx, gx, gy, gw, gh, 6);
+    ctx.fill();
+
+    ctx.strokeStyle = "rgba(148,163,184,0.12)";
+    ctx.lineWidth = 1;
+    for (let r = 1; r <= 3; r++) {
+      const yy = gy + (gh * r) / 4;
+      ctx.beginPath(); ctx.moveTo(gx, yy); ctx.lineTo(gx + gw, yy); ctx.stroke();
+    }
+
+    if (hist.length > 1) {
+      const min = w.min ?? meta.min;
+      const max = w.max ?? meta.max;
+      ctx.beginPath();
+      hist.forEach((v, idx) => {
+        const px = gx + (idx / Math.max(1, hist.length - 1)) * gw;
+        const norm = Math.max(0, Math.min(1, (v - min) / Math.max(0.001, max - min)));
+        const py = gy + gh - norm * gh;
+        if (idx === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 2.4;
+      ctx.shadowColor = accent;
+      ctx.shadowBlur = 8;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      ctx.lineTo(gx + gw, gy + gh);
+      ctx.lineTo(gx, gy + gh);
+      ctx.closePath();
+      const fillG = ctx.createLinearGradient(0, gy, 0, gy + gh);
+      fillG.addColorStop(0, accent + "48");
+      fillG.addColorStop(1, accent + "04");
+      ctx.fillStyle = fillG;
+      ctx.fill();
+    }
+  }
+
+  _drawPill(ctx, w, val) {
+    const on = val > 0.5;
+    ctx.fillStyle = on ? "#05070B" : "#64748B";
+    ctx.font = "900 11.5px Inter, system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText((w.label || "STATUS").toUpperCase(), w.x + w.w / 2, w.y + w.h / 2);
+  }
+
+  _drawDragTimer(ctx, w, drag, accent) {
+    ctx.fillStyle = accent;
+    ctx.font = "800 12px Inter, system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.fillText((w.label || "0-60 / DRAG SLIP").toUpperCase(), w.x + 12, w.y + 10);
+
+    const badgeCol = drag.status === "RUNNING" ? "#22C55E" : drag.status === "ARMED" ? "#F59E0B" : "#38BDF8";
+    ctx.fillStyle = badgeCol;
+    ctx.font = "900 11px Inter, system-ui, sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText(drag.status, w.x + w.w - 12, w.y + 10);
+
+    const rows = [
+      ["0 - 60 MPH", drag.t0_60 ? `${drag.t0_60.toFixed(2)} s` : "--.-- s"],
+      ["60 FT", drag.t60 ? `${drag.t60.toFixed(2)} s` : "--.-- s"],
+      ["330 FT", drag.t330 ? `${drag.t330.toFixed(2)} s` : "--.-- s"],
+      ["1/8 MILE", drag.tEighth ? `${drag.tEighth.toFixed(2)}s @ ${drag.mphEighth.toFixed(0)}` : "--.--s"],
+      ["1/4 MILE", drag.tQuarter ? `${drag.tQuarter.toFixed(2)}s @ ${drag.mphQuarter.toFixed(0)}` : "--.--s"],
+    ];
+
+    const startY = w.y + 38;
+    const rowH = Math.max(24, (w.h - 48) / rows.length);
+    rows.forEach(([k, v], i) => {
+      const y = startY + i * rowH;
+      ctx.fillStyle = "#94A3B8";
+      ctx.font = "700 13px Inter, system-ui, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(k, w.x + 14, y);
+
+      ctx.fillStyle = "#F8FAFC";
+      ctx.font = "900 17px Cascadia Code, Consolas, monospace";
+      ctx.textAlign = "right";
+      ctx.fillText(v, w.x + w.w - 14, y - 2);
+    });
+  }
+
+  _drawMediaWidget(ctx, w, project, mediaLibrary, accent) {
+    ctx.save();
+    this.roundRect(ctx, w.x + 1, w.y + 1, w.w - 2, w.h - 2, 9);
+    ctx.clip();
+
+    const targetId = w.media_id || project.settings?.boot_media_id;
+    const item = mediaLibrary.find((m) => m.id === targetId) || mediaLibrary[0];
+    let drew = false;
+    if (item) {
+      const rec = this.getOrLoadMedia(item);
+      drew = this.drawCoverMedia(ctx, rec, w.x, w.y, w.w, w.h);
+    }
+
+    if (!drew) {
+      const grad = ctx.createLinearGradient(w.x, w.y, w.x + w.w, w.y + w.h);
+      grad.addColorStop(0, "#111827");
+      grad.addColorStop(1, "#24101A");
+      ctx.fillStyle = grad;
+      ctx.fillRect(w.x, w.y, w.w, w.h);
+
+      ctx.fillStyle = accent;
+      ctx.font = "900 34px Inter, system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("▶", w.x + w.w / 2, w.y + w.h / 2 - 20);
+
+      ctx.fillStyle = "#F8FAFC";
+      ctx.font = "800 14px Inter, system-ui, sans-serif";
+      ctx.fillText("CUSTOM VIDEO / SHOW LOOP", w.x + w.w / 2, w.y + w.h / 2 + 16);
+
+      ctx.fillStyle = "#94A3B8";
+      ctx.font = "600 11.5px Inter, system-ui, sans-serif";
+      ctx.fillText("Upload MP4 / GIF / Image in Tab 2 to play here!", w.x + w.w / 2, w.y + w.h / 2 + 38);
+    }
+
+    ctx.fillStyle = "rgba(5, 8, 14, 0.72)";
+    ctx.fillRect(w.x, w.y, w.w, 26);
+    ctx.fillStyle = "#F8FAFC";
+    ctx.font = "800 11px Inter, system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(`▶  ${(w.label || (item ? item.name : "VIDEO PLAYER")).toUpperCase()}`, w.x + 10, w.y + 13);
+    ctx.restore();
+  }
+
+  /* ==================== SUPERCAR COMPOUND GAUGES (GAUGES INSIDE GAUGES) ==================== */
+  _comboVal(sim, chId, minV, maxV, sweepFrac) {
+    if (sweepFrac !== null && sweepFrac !== undefined) {
+      return minV + sweepFrac * (maxV - minV);
+    }
+    return sim.values[chId] ?? minV;
+  }
+
+  _drawComboLfaRing(ctx, w, sim, accent, settings, sweepFrac) {
+    // Lexus LFA / Ferrari All-In-One Moving-Ring Dial:
+    // Outer 270° RPM Ring + Inner Left Curved Fuel Arc + Inner Right Curved Coolant Arc
+    // + Center Floating Metallic Ring with Huge Digital MPH, Gear Badge & Boost Micro-Pill
+    const cx = w.x + w.w / 2;
+    const cy = w.y + w.h / 2;
+    const R = Math.min(w.w, w.h) / 2 - 4;
+    if (R < 34) return;
+
+    const minV = w.min ?? 0;
+    const maxV = w.max ?? 8500;
+    const redline = w.redline ?? 7000;
+    const rpm = this._comboVal(sim, "rpm", minV, maxV, sweepFrac);
+    const vss = this._comboVal(sim, "vss", 0, 160, sweepFrac);
+    const fuel = this._comboVal(sim, "fuel_level", 0, 100, sweepFrac);
+    const clt = this._comboVal(sim, "clt", 100, 250, sweepFrac);
+    const boost = this._comboVal(sim, "boost_psi", -15, 25, sweepFrac);
+    const gear = Math.round(sim.values.gear ?? 0);
+
+    const frac = Math.max(0, Math.min(1, (rpm - minV) / Math.max(1, maxV - minV)));
+    const redFrac = Math.max(0, Math.min(1, (redline - minV) / Math.max(1, maxV - minV)));
+    const inRed = rpm >= redline;
+    const redCol = w.redline_color || "#EF4444";
+    const ringCol = inRed ? redCol : accent;
+    const bezelCol = w.bezel_color || "#94A3B8";
+    const textCol = w.text_color || "#FFFFFF";
+    const tickCol = w.tick_color || "#E2E8F0";
+
+    // Outer deep shadow & machined titanium ring bezel
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.75)";
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 5;
+    const rimG = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+    rimG.addColorStop(0, "#F8FAFC");
+    rimG.addColorStop(0.28, bezelCol);
+    rimG.addColorStop(0.55, "#1E293B");
+    rimG.addColorStop(0.82, "#CBD5E1");
+    rimG.addColorStop(1, "#0F172A");
+    ctx.fillStyle = rimG;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Inner recessed obsidian carbon dial dish
+    const faceR = R * 0.92;
+    const faceG = ctx.createRadialGradient(cx, cy - faceR * 0.2, faceR * 0.08, cx, cy, faceR);
+    faceG.addColorStop(0, w.bg_color || "#141A24");
+    faceG.addColorStop(0.75, "#090C12");
+    faceG.addColorStop(1, "#04060A");
+    ctx.fillStyle = faceG;
+    ctx.beginPath();
+    ctx.arc(cx, cy, faceR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Subtle redline ambient halo when near/above redline (classic LFA shift mood!)
+    if (frac > redFrac - 0.08) {
+      const halo = ctx.createRadialGradient(cx, cy, faceR * 0.45, cx, cy, faceR);
+      halo.addColorStop(0, "rgba(0,0,0,0)");
+      halo.addColorStop(1, inRed ? "rgba(239,68,68,0.42)" : "rgba(250,204,21,0.18)");
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(cx, cy, faceR, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Outer 270° RPM Swept Track (135° -> 405°)
+    const startA = (135 * Math.PI) / 180;
+    const sweepA = (270 * Math.PI) / 180;
+    const rpmR = faceR * 0.87;
+    const rpmW = Math.max(7, R * 0.082);
+
+    ctx.lineCap = "butt";
+    ctx.strokeStyle = "rgba(148,163,184,0.14)";
+    ctx.lineWidth = rpmW;
+    ctx.beginPath();
+    ctx.arc(cx, cy, rpmR, startA, startA + sweepA);
+    ctx.stroke();
+
+    // Redline zone band
+    ctx.strokeStyle = redCol + "66";
+    ctx.lineWidth = rpmW;
+    ctx.beginPath();
+    ctx.arc(cx, cy, rpmR, startA + sweepA * redFrac, startA + sweepA);
+    ctx.stroke();
+
+    // Active glowing RPM sweep arc
+    if (frac > 0.004) {
+      ctx.save();
+      ctx.strokeStyle = ringCol;
+      ctx.shadowColor = ringCol;
+      ctx.shadowBlur = inRed ? 16 : 10;
+      ctx.lineWidth = rpmW;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rpmR, startA, startA + sweepA * frac);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // RPM Ticks & Numerals (0..8)
+    const maxK = Math.max(6, Math.min(10, Math.floor(maxV / 1000)));
+    const numTicks = maxK;
+    const fontSz = Math.max(9, Math.round(R * 0.092));
+    for (let i = 0; i <= numTicks * 2; i++) {
+      const f = i / (numTicks * 2);
+      const a = startA + sweepA * f;
+      const isMaj = i % 2 === 0;
+      const isRedT = f >= redFrac;
+      const r1 = rpmR + rpmW * 0.5;
+      const r2 = isMaj ? rpmR - rpmW * 0.72 : rpmR - rpmW * 0.36;
+      ctx.strokeStyle = isRedT ? redCol : tickCol;
+      ctx.lineWidth = isMaj ? 2 : 1;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+      ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
+      ctx.stroke();
+
+      if (isMaj) {
+        const nr = rpmR - rpmW * 1.28;
+        ctx.fillStyle = isRedT ? redCol : tickCol;
+        ctx.font = `800 ${fontSz}px Inter, system-ui, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(String(Math.round((minV + (maxK * 1000 - minV) * f) / 1000)), cx + Math.cos(a) * nr, cy + Math.sin(a) * nr);
+      }
+    }
+
+    // Glowing moving LFA cursor needle tip on outer ring
+    const curA = startA + sweepA * frac;
+    ctx.save();
+    ctx.strokeStyle = w.needle_color || "#FFFFFF";
+    ctx.shadowColor = ringCol;
+    ctx.shadowBlur = 12;
+    ctx.lineWidth = Math.max(2.6, R * 0.022);
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(curA) * (rpmR - rpmW * 0.9), cy + Math.sin(curA) * (rpmR - rpmW * 0.9));
+    ctx.lineTo(cx + Math.cos(curA) * (rpmR + rpmW * 0.65), cy + Math.sin(curA) * (rpmR + rpmW * 0.65));
+    ctx.stroke();
+    ctx.restore();
+
+    // ===== INNER-LEFT CURVED SUB-GAUGE: FUEL TANK (E -> F) =====
+    const subR = faceR * 0.64;
+    const subW = Math.max(5, R * 0.044);
+    const fuelStart = (146 * Math.PI) / 180; // bottom-left (E)
+    const fuelEnd = (214 * Math.PI) / 180;   // top-left (F)
+    const fuelFrac = Math.max(0, Math.min(1, fuel / 100));
+    const fuelSegs = 10;
+    for (let s = 0; s < fuelSegs; s++) {
+      const sf0 = s / fuelSegs;
+      const sf1 = (s + 0.78) / fuelSegs;
+      const a0 = fuelStart + (fuelEnd - fuelStart) * sf0;
+      const a1 = fuelStart + (fuelEnd - fuelStart) * sf1;
+      const lit = fuelFrac >= (s + 0.3) / fuelSegs;
+      const col = fuel <= 18 ? "#EF4444" : s < 2 ? "#F59E0B" : "#22C55E";
+      ctx.strokeStyle = lit ? col : "rgba(148,163,184,0.16)";
+      ctx.lineWidth = subW;
+      ctx.beginPath();
+      ctx.arc(cx, cy, subR, a0, a1);
+      ctx.stroke();
+    }
+    const subLblSz = Math.max(8, Math.round(R * 0.066));
+    ctx.font = `800 ${subLblSz}px Inter, system-ui, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#22C55E";
+    ctx.fillText("F", cx + Math.cos(fuelEnd + 0.14) * subR, cy + Math.sin(fuelEnd + 0.14) * subR);
+    ctx.fillStyle = fuel <= 18 ? "#EF4444" : "#94A3B8";
+    ctx.fillText("E", cx + Math.cos(fuelStart - 0.14) * subR, cy + Math.sin(fuelStart - 0.14) * subR);
+    ctx.fillStyle = "#94A3B8";
+    ctx.font = `700 ${Math.max(6.5, Math.round(R * 0.052))}px Inter, sans-serif`;
+    ctx.fillText(`FUEL`, cx - faceR * 0.505, cy - 6);
+    ctx.fillStyle = "#E2E8F0";
+    ctx.font = `800 ${Math.max(7.5, Math.round(R * 0.06))}px Cascadia Code, Consolas, monospace`;
+    ctx.fillText(`${Math.round(fuel)}%`, cx - faceR * 0.505, cy + 6);
+
+    // ===== INNER-RIGHT CURVED SUB-GAUGE: COOLANT TEMP (C -> H) =====
+    const cltStart = (34 * Math.PI) / 180;   // bottom-right (C)
+    const cltEnd = (-34 * Math.PI) / 180;    // top-right (H)
+    const cltFrac = Math.max(0, Math.min(1, (clt - 100) / 150));
+    for (let s = 0; s < fuelSegs; s++) {
+      const sf0 = s / fuelSegs;
+      const sf1 = (s + 0.78) / fuelSegs;
+      const a0 = cltStart + (cltEnd - cltStart) * sf0;
+      const a1 = cltStart + (cltEnd - cltStart) * sf1;
+      const lit = cltFrac >= (s + 0.3) / fuelSegs;
+      const col = s >= 8 ? "#EF4444" : s >= 6 ? "#F59E0B" : "#38BDF8";
+      ctx.strokeStyle = lit ? col : "rgba(148,163,184,0.16)";
+      ctx.lineWidth = subW;
+      ctx.beginPath();
+      ctx.arc(cx, cy, subR, a1, a0);
+      ctx.stroke();
+    }
+    ctx.font = `800 ${subLblSz}px Inter, system-ui, sans-serif`;
+    ctx.fillStyle = clt >= 215 ? "#EF4444" : "#FB923C";
+    ctx.fillText("H", cx + Math.cos(cltEnd - 0.14) * subR, cy + Math.sin(cltEnd - 0.14) * subR);
+    ctx.fillStyle = "#38BDF8";
+    ctx.fillText("C", cx + Math.cos(cltStart + 0.14) * subR, cy + Math.sin(cltStart + 0.14) * subR);
+    ctx.fillStyle = "#94A3B8";
+    ctx.font = `700 ${Math.max(6.5, Math.round(R * 0.052))}px Inter, sans-serif`;
+    ctx.fillText(`CLT`, cx + faceR * 0.505, cy - 6);
+    ctx.fillStyle = clt >= 215 ? "#EF4444" : "#E2E8F0";
+    ctx.font = `800 ${Math.max(7.5, Math.round(R * 0.06))}px Cascadia Code, Consolas, monospace`;
+    ctx.fillText(`${Math.round(clt)}°`, cx + faceR * 0.505, cy + 6);
+
+    // ===== FLOATING METALLIC CENTER LFA RING (HUGE MPH + GEAR + BOOST) =====
+    const coreR = faceR * 0.39;
+    const coreRim = ctx.createLinearGradient(cx - coreR, cy - coreR, cx + coreR, cy + coreR);
+    coreRim.addColorStop(0, "#E2E8F0");
+    coreRim.addColorStop(0.5, "#334155");
+    coreRim.addColorStop(1, "#94A3B8");
+    ctx.strokeStyle = coreRim;
+    ctx.lineWidth = Math.max(2.4, R * 0.022);
+    ctx.fillStyle = "#06090F";
+    ctx.beginPath();
+    ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Digital RPM tiny header at top of center ring
+    ctx.fillStyle = ringCol;
+    ctx.font = `800 ${Math.max(8, Math.round(R * 0.07))}px Cascadia Code, Consolas, monospace`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(`${Math.round(rpm)} RPM`, cx, cy - coreR * 0.56);
+
+    // Giant Italic Digital MPH
+    ctx.fillStyle = textCol;
+    ctx.font = `italic 900 ${Math.max(22, Math.round(R * 0.34))}px Inter, system-ui, sans-serif`;
+    ctx.fillText(String(Math.round(vss)), cx, cy - coreR * 0.06);
+
+    ctx.fillStyle = "#94A3B8";
+    ctx.font = `800 ${Math.max(8, Math.round(R * 0.072))}px Inter, sans-serif`;
+    ctx.fillText("MPH", cx, cy + coreR * 0.34);
+
+    // Glowing Gear Pill tucked cleanly at bottom of center ring
+    const gBoxW = coreR * 0.56;
+    const gBoxH = coreR * 0.42;
+    this.roundRect(ctx, cx - gBoxW / 2, cy + coreR * 0.52, gBoxW, gBoxH, 5);
+    ctx.fillStyle = inRed ? redCol : ringCol + "28";
+    ctx.fill();
+    ctx.strokeStyle = inRed ? "#FFFFFF" : ringCol;
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.fillStyle = inRed ? "#FFFFFF" : ringCol;
+    ctx.font = `900 ${Math.max(10, Math.round(R * 0.11))}px Inter, sans-serif`;
+    ctx.fillText(gear <= 0 ? "N" : `G${gear}`, cx, cy + coreR * 0.52 + gBoxH / 2);
+
+    // Bottom open-arch Boost PSI badge inside outer rim (6 o'clock)
+    const bPillW = R * 0.66;
+    const bPillH = Math.max(18, R * 0.145);
+    const bPillY = cy + faceR * 0.68;
+    this.roundRect(ctx, cx - bPillW / 2, bPillY - bPillH / 2, bPillW, bPillH, 6);
+    ctx.fillStyle = "rgba(10, 15, 24, 0.92)";
+    ctx.fill();
+    ctx.strokeStyle = boost > 0.5 ? ringCol : "#334155";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.fillStyle = boost > 0.5 ? ringCol : "#94A3B8";
+    ctx.font = `800 ${Math.max(8.5, Math.round(R * 0.078))}px Cascadia Code, Consolas, monospace`;
+    ctx.fillText(`${boost >= 0 ? "+" : ""}${boost.toFixed(1)} PSI`, cx, bPillY);
+
+    // Curved sapphire glass specular highlight
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, faceR, 0, Math.PI * 2);
+    ctx.clip();
+    const gloss = ctx.createLinearGradient(cx, cy - faceR, cx, cy);
+    gloss.addColorStop(0, "rgba(255,255,255,0.12)");
+    gloss.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = gloss;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy - faceR * 0.58, faceR * 0.85, faceR * 0.45, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  _drawComboBugattiChrono(ctx, w, meta, val, sim, accent, settings, sweepFrac) {
+    // Bugatti Chiron / Pagani Watchmaker Triple-Subdial Chronometer:
+    // Outer sweeping main dial (RPM or MPH) + Top Digital Jewel Aperture + 3 Embedded Sweeping Mini-Subdials INSIDE!
+    const cx = w.x + w.w / 2;
+    const cy = w.y + w.h / 2;
+    const R = Math.min(w.w, w.h) / 2 - 4;
+    if (R < 36) return;
+
+    const minV = w.min ?? meta.min ?? 0;
+    const maxV = w.max ?? meta.max ?? 100;
+    const redline = w.redline ?? maxV * 0.85;
+    const isRpm = w.channel === "rpm";
+    const isVss = w.channel === "vss";
+    const frac = Math.max(0, Math.min(1, (val - minV) / Math.max(1e-5, maxV - minV)));
+    const redFrac = Math.max(0, Math.min(1, (redline - minV) / Math.max(1e-5, maxV - minV)));
+
+    const bezelCol = w.bezel_color || settings.theme_bezel || "#E2E8F0";
+    const faceCol = w.bg_color || "#0E131D";
+    const tickCol = w.tick_color || "#F8FAFC";
+    const textCol = w.text_color || "#FFFFFF";
+    const needleCol = w.needle_color || settings.theme_needle || "#EF4444";
+    const redCol = w.redline_color || "#EF4444";
+
+    // Multi-stepped Swiss Horology Bezel
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.78)";
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 5;
+    const bG = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+    bG.addColorStop(0, "#FFFFFF");
+    bG.addColorStop(0.22, bezelCol);
+    bG.addColorStop(0.5, "#334155");
+    bG.addColorStop(0.78, bezelCol);
+    bG.addColorStop(1, "#0F172A");
+    ctx.fillStyle = bG;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Inner chamfer ring
+    const innerRimR = R * 0.93;
+    ctx.strokeStyle = "rgba(0,0,0,0.65)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, innerRimR, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Guilloché concentric watch dial face
+    const faceR = R * 0.91;
+    const fG = ctx.createRadialGradient(cx, cy - faceR * 0.25, faceR * 0.05, cx, cy, faceR);
+    fG.addColorStop(0, faceCol);
+    fG.addColorStop(0.8, "#090D14");
+    fG.addColorStop(1, "#04060A");
+    ctx.fillStyle = fG;
+    ctx.beginPath();
+    ctx.arc(cx, cy, faceR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Fine concentric watchmaker guilloché grooves
+    ctx.strokeStyle = "rgba(255,255,255,0.03)";
+    ctx.lineWidth = 0.8;
+    for (let rr = faceR * 0.22; rr < faceR * 0.95; rr += 5) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, rr, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Outer scale ticks (135° to 405°)
+    const startA = (135 * Math.PI) / 180;
+    const sweepA = (270 * Math.PI) / 180;
+    const majorCount = isRpm ? Math.max(6, Math.round(maxV / 1000)) : 8;
+    const totalMinor = majorCount * 5;
+    for (let i = 0; i <= totalMinor; i++) {
+      const f = i / totalMinor;
+      const a = startA + sweepA * f;
+      const isMaj = i % 5 === 0;
+      const isRedT = f >= redFrac;
+      const rOut = faceR * 0.95;
+      const rIn = isMaj ? faceR * 0.83 : faceR * 0.89;
+      ctx.strokeStyle = isRedT ? redCol : isMaj ? tickCol : "rgba(226,232,240,0.35)";
+      ctx.lineWidth = isMaj ? 2.1 : 1;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * rOut, cy + Math.sin(a) * rOut);
+      ctx.lineTo(cx + Math.cos(a) * rIn, cy + Math.sin(a) * rIn);
+      ctx.stroke();
+
+      if (isMaj) {
+        const valAt = minV + (maxV - minV) * f;
+        const lbl = isRpm ? String(Math.round(valAt / 1000)) : String(Math.round(valAt));
+        const nr = faceR * 0.72;
+        ctx.fillStyle = isRedT ? redCol : tickCol;
+        ctx.font = `800 ${Math.max(9, Math.round(R * 0.09))}px Georgia, Inter, serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(lbl, cx + Math.cos(a) * nr, cy + Math.sin(a) * nr);
+      }
+    }
+
+    // Top 12 o'clock Jewel Aperture (shows opposite primary metric: MPH/RPM + Gear)
+    const apW = faceR * 0.56;
+    const apH = Math.max(18, faceR * 0.17);
+    const apY = cy - faceR * 0.42;
+    this.roundRect(ctx, cx - apW / 2, apY - apH / 2, apW, apH, 4);
+    ctx.fillStyle = "#04060A";
+    ctx.fill();
+    ctx.strokeStyle = bezelCol;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    const altVal = isVss
+      ? `${Math.round(this._comboVal(sim, "rpm", 0, 8000, sweepFrac))} RPM`
+      : `${Math.round(this._comboVal(sim, "vss", 0, 160, sweepFrac))} MPH`;
+    ctx.fillStyle = accent;
+    ctx.font = `800 ${Math.max(8.5, Math.round(R * 0.082))}px Cascadia Code, Consolas, monospace`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(altVal, cx, apY);
+
+    // ===== 3 EMBEDDED SWEEPING WATCHMAKER MINI-SUBDIALS =====
+    const drawMiniSubdial = (sx, sy, sr, title, chId, sMin, sMax, loLbl, hiLbl, unitStr, dangerHigh, dangerVal) => {
+      const sv = this._comboVal(sim, chId, sMin, sMax, sweepFrac);
+      const sf = Math.max(0, Math.min(1, (sv - sMin) / Math.max(1e-5, sMax - sMin)));
+      const inWarn = dangerHigh ? sv >= dangerVal : sv <= dangerVal;
+
+      // Recessed subdial well & silver micro-bezel
+      const sg = ctx.createRadialGradient(sx, sy, 1, sx, sy, sr);
+      sg.addColorStop(0, "#151B27");
+      sg.addColorStop(1, "#05070B");
+      ctx.fillStyle = sg;
+      ctx.beginPath();
+      ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = inWarn ? "#EF4444" : bezelCol;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      // Subdial mini ticks (140° to 400°)
+      const sa0 = (140 * Math.PI) / 180;
+      const ssw = (260 * Math.PI) / 180;
+      for (let t = 0; t <= 8; t++) {
+        const tf = t / 8;
+        const ta = sa0 + ssw * tf;
+        const maj = t % 2 === 0;
+        ctx.strokeStyle = (t === 0 && !dangerHigh) || (t === 8 && dangerHigh) ? "#EF4444" : "rgba(226,232,240,0.65)";
+        ctx.lineWidth = maj ? 1.3 : 0.8;
+        ctx.beginPath();
+        ctx.moveTo(sx + Math.cos(ta) * (sr * 0.90), sy + Math.sin(ta) * (sr * 0.90));
+        ctx.lineTo(sx + Math.cos(ta) * (sr * (maj ? 0.68 : 0.78)), sy + Math.sin(ta) * (sr * (maj ? 0.68 : 0.78)));
+        ctx.stroke();
+      }
+
+      // Title + E/F or C/H markers
+      ctx.fillStyle = "#94A3B8";
+      ctx.font = `800 ${Math.max(6.5, Math.round(sr * 0.27))}px Inter, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(title, sx, sy - sr * 0.32);
+
+      ctx.fillStyle = "#CBD5E1";
+      ctx.font = `800 ${Math.max(6.5, Math.round(sr * 0.25))}px Inter, sans-serif`;
+      ctx.fillText(loLbl, sx - sr * 0.44, sy + sr * 0.45);
+      ctx.fillText(hiLbl, sx + sr * 0.44, sy + sr * 0.45);
+
+      // Sweeping micro-needle
+      const na = sa0 + ssw * sf;
+      ctx.strokeStyle = inWarn ? "#EF4444" : accent;
+      ctx.lineWidth = Math.max(1.5, sr * 0.085);
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(sx - Math.cos(na) * (sr * 0.16), sy - Math.sin(na) * (sr * 0.16));
+      ctx.lineTo(sx + Math.cos(na) * (sr * 0.72), sy + Math.sin(na) * (sr * 0.72));
+      ctx.stroke();
+
+      ctx.fillStyle = bezelCol;
+      ctx.beginPath();
+      ctx.arc(sx, sy, Math.max(2.2, sr * 0.13), 0, Math.PI * 2);
+      ctx.fill();
+
+      // Tiny digital live readout at 6 o'clock of subdial
+      ctx.fillStyle = inWarn ? "#FCA5A5" : textCol;
+      ctx.font = `800 ${Math.max(7, Math.round(sr * 0.28))}px Cascadia Code, Consolas, monospace`;
+      ctx.fillText(`${Math.round(sv)}${unitStr}`, sx, sy + sr * 0.56);
+    };
+
+    const subR = faceR * 0.225;
+    const subOff = faceR * 0.44;
+    if (isVss) {
+      drawMiniSubdial(cx - subOff, cy + faceR * 0.04, subR, "FUEL", "fuel_level", 0, 100, "E", "F", "%", false, 16);
+      drawMiniSubdial(cx + subOff, cy + faceR * 0.04, subR, "OIL", "oil_psi", 0, 90, "0", "90", "", false, 22);
+      drawMiniSubdial(cx, cy + subOff * 1.04, subR, "TEMP", "clt", 100, 250, "C", "H", "°", true, 215);
+    } else {
+      drawMiniSubdial(cx - subOff, cy + faceR * 0.04, subR, "BOOST", "boost_psi", -15, 28, "-", "+", "", true, 22);
+      drawMiniSubdial(cx + subOff, cy + faceR * 0.04, subR, "OIL", "oil_psi", 0, 90, "0", "90", "", false, 22);
+      drawMiniSubdial(cx, cy + subOff * 1.04, subR, "FUEL", "fuel_level", 0, 100, "E", "F", "%", false, 16);
+    }
+
+    // Center Label above pivot
+    ctx.fillStyle = "rgba(226,232,240,0.68)";
+    ctx.font = `700 ${Math.max(7.5, Math.round(R * 0.068))}px Georgia, serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText((w.label || meta.short).toUpperCase(), cx, cy - faceR * 0.19);
+
+    // Main Watchmaker Sweeping Lancet Needle with Shadow
+    const nAng = startA + sweepA * frac;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(nAng);
+    ctx.shadowColor = "rgba(0,0,0,0.75)";
+    ctx.shadowBlur = 7;
+    ctx.shadowOffsetX = 3;
+    ctx.shadowOffsetY = 4;
+    ctx.fillStyle = needleCol;
+    ctx.beginPath();
+    ctx.moveTo(-faceR * 0.22, -3.2);
+    ctx.lineTo(faceR * 0.86, -0.8);
+    ctx.lineTo(faceR * 0.86, 0.8);
+    ctx.lineTo(-faceR * 0.22, 3.2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // 3D Machined Jeweled Center Cap
+    const capR = Math.max(7, R * 0.082);
+    const capG = ctx.createRadialGradient(cx - capR * 0.3, cy - capR * 0.3, 1, cx, cy, capR);
+    capG.addColorStop(0, "#FFFFFF");
+    capG.addColorStop(0.5, bezelCol);
+    capG.addColorStop(1, "#1E293B");
+    ctx.fillStyle = capG;
+    ctx.beginPath();
+    ctx.arc(cx, cy, capR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Sapphire dome top reflection
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, faceR, 0, Math.PI * 2);
+    ctx.clip();
+    const gl = ctx.createLinearGradient(cx, cy - faceR, cx, cy);
+    gl.addColorStop(0, "rgba(255,255,255,0.13)");
+    gl.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = gl;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy - faceR * 0.62, faceR * 0.84, faceR * 0.42, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  _drawComboPorschePod(ctx, w, meta, val, sim, accent, settings, sweepFrac) {
+    // Porsche 911 GT3 RS Center Tachometer Pod:
+    // Signature Speed-Yellow (or custom color) analog tach + sweeping crimson needle
+    // + Recessed Bottom OLED Multifunction Display (Digital MPH + Gear + Fuel/Oil/Water!)
+    const cx = w.x + w.w / 2;
+    const cy = w.y + w.h / 2;
+    const R = Math.min(w.w, w.h) / 2 - 3;
+    if (R < 34) return;
+
+    const minV = w.min ?? 0;
+    const maxV = w.max ?? 8500;
+    const redline = w.redline ?? 7000;
+    const frac = Math.max(0, Math.min(1, (val - minV) / Math.max(1e-5, maxV - minV)));
+    const redFrac = Math.max(0, Math.min(1, (redline - minV) / Math.max(1e-5, maxV - minV)));
+
+    const vss = this._comboVal(sim, "vss", 0, 180, sweepFrac);
+    const fuel = this._comboVal(sim, "fuel_level", 0, 100, sweepFrac);
+    const oil = this._comboVal(sim, "oil_psi", 0, 90, sweepFrac);
+    const clt = this._comboVal(sim, "clt", 100, 250, sweepFrac);
+    const gear = Math.round(sim.values.gear ?? 0);
+
+    const faceHex = w.bg_color || "#EAB308";
+    const tickCol = w.tick_color || "#09090B";
+    const needleCol = w.needle_color || "#DC2626";
+    const redCol = w.redline_color || "#DC2626";
+    const bezelCol = w.bezel_color || "#D4D4D8";
+
+    // Outer stepped satin-chrome Porsche pod ring
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.8)";
+    ctx.shadowBlur = 16;
+    ctx.shadowOffsetY = 4;
+    const rimG = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+    rimG.addColorStop(0, "#FFFFFF");
+    rimG.addColorStop(0.3, bezelCol);
+    rimG.addColorStop(0.6, "#27272A");
+    rimG.addColorStop(1, "#A1A1AA");
+    ctx.fillStyle = rimG;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Inner dark recessed bezel lip
+    ctx.fillStyle = "#111318";
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * 0.93, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Speed-Yellow (or custom) Porsche Dial Face
+    const faceR = R * 0.89;
+    const fG = ctx.createRadialGradient(cx, cy - faceR * 0.25, faceR * 0.08, cx, cy, faceR);
+    fG.addColorStop(0, faceHex);
+    fG.addColorStop(0.86, faceHex);
+    fG.addColorStop(1, "#18181B");
+    ctx.fillStyle = fG;
+    ctx.beginPath();
+    ctx.arc(cx, cy, faceR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Scale 145° to 395° (leaves clean space at bottom for recessed OLED screen!)
+    const startA = (145 * Math.PI) / 180;
+    const sweepA = (250 * Math.PI) / 180;
+    const maxK = Math.max(6, Math.round(maxV / 1000));
+
+    // Redline wedge band
+    ctx.strokeStyle = redCol;
+    ctx.lineWidth = Math.max(5, R * 0.055);
+    ctx.beginPath();
+    ctx.arc(cx, cy, faceR * 0.91, startA + sweepA * redFrac, startA + sweepA);
+    ctx.stroke();
+
+    // Bold Porsche ticks & numerals
+    for (let i = 0; i <= maxK * 5; i++) {
+      const f = i / (maxK * 5);
+      const a = startA + sweepA * f;
+      const isMaj = i % 5 === 0;
+      const isRedT = f >= redFrac;
+      const rOut = faceR * 0.95;
+      const rIn = isMaj ? faceR * 0.80 : faceR * 0.87;
+      ctx.strokeStyle = isRedT ? redCol : tickCol;
+      ctx.lineWidth = isMaj ? 2.6 : 1.2;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * rOut, cy + Math.sin(a) * rOut);
+      ctx.lineTo(cx + Math.cos(a) * rIn, cy + Math.sin(a) * rIn);
+      ctx.stroke();
+
+      if (isMaj) {
+        const nr = faceR * 0.67;
+        ctx.fillStyle = isRedT ? redCol : tickCol;
+        ctx.font = `900 ${Math.max(10, Math.round(R * 0.125))}px Inter, system-ui, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(String(Math.round((minV + (maxV - minV) * f) / 1000)), cx + Math.cos(a) * nr, cy + Math.sin(a) * nr);
+      }
+    }
+
+    // GT3 / WAGON emblem script under 12 o'clock
+    ctx.fillStyle = tickCol;
+    ctx.font = `italic 900 ${Math.max(8, Math.round(R * 0.075))}px Inter, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText((w.label || "GT3 TACH").toUpperCase(), cx, cy - faceR * 0.34);
+    ctx.font = `700 ${Math.max(7, Math.round(R * 0.056))}px Inter, sans-serif`;
+    ctx.fillText("1/min x 1000", cx, cy - faceR * 0.21);
+
+    // ===== RECESSED BOTTOM OLED MULTIFUNCTION WINDOW (MPH + GEAR + FUEL/OIL/CLT) =====
+    const oledW = faceR * 1.18;
+    const oledH = faceR * 0.56;
+    const oledX = cx - oledW / 2;
+    const oledY = cy + faceR * 0.22;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, faceR * 0.96, 0, Math.PI * 2);
+    ctx.clip();
+
+    this.roundRect(ctx, oledX, oledY, oledW, oledH, 7);
+    ctx.fillStyle = "#06080E";
+    ctx.fill();
+    ctx.strokeStyle = "#3F3F46";
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    // Top half of OLED: Digital MPH + Gear badge
+    ctx.fillStyle = w.text_color || "#FFFFFF";
+    ctx.font = `900 ${Math.max(15, Math.round(R * 0.21))}px Cascadia Code, Consolas, monospace`;
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    ctx.fillText(String(Math.round(vss)), cx + oledW * 0.08, oledY + oledH * 0.32);
+
+    ctx.fillStyle = "#94A3B8";
+    ctx.font = `800 ${Math.max(7, Math.round(R * 0.065))}px Inter, sans-serif`;
+    ctx.textAlign = "left";
+    ctx.fillText("MPH", cx + oledW * 0.11, oledY + oledH * 0.36);
+
+    // Gear square pill
+    const gpS = Math.max(16, oledH * 0.44);
+    this.roundRect(ctx, oledX + 8, oledY + oledH * 0.10, gpS, gpS, 4);
+    ctx.fillStyle = "#FACC15";
+    ctx.fill();
+    ctx.fillStyle = "#09090B";
+    ctx.font = `900 ${Math.max(10, Math.round(gpS * 0.65))}px Inter, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.fillText(gear <= 0 ? "N" : String(gear), oledX + 8 + gpS / 2, oledY + oledH * 0.10 + gpS / 2 + 0.5);
+
+    // Divider line
+    ctx.strokeStyle = "rgba(148,163,184,0.22)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(oledX + 6, oledY + oledH * 0.62);
+    ctx.lineTo(oledX + oledW - 6, oledY + oledH * 0.62);
+    ctx.stroke();
+
+    // Bottom OLED row: FUEL % | OIL PSI | CLT °F
+    const rowY = oledY + oledH * 0.81;
+    const microSz = Math.max(7, Math.round(R * 0.066));
+    ctx.font = `800 ${microSz}px Cascadia Code, Consolas, monospace`;
+    ctx.textAlign = "center";
+    ctx.fillStyle = fuel <= 18 ? "#EF4444" : "#22C55E";
+    ctx.fillText(`F:${Math.round(fuel)}%`, oledX + oledW * 0.21, rowY);
+    ctx.fillStyle = oil <= 22 ? "#EF4444" : "#F59E0B";
+    ctx.fillText(`O:${Math.round(oil)}`, cx, rowY);
+    ctx.fillStyle = clt >= 215 ? "#EF4444" : "#38BDF8";
+    ctx.fillText(`${Math.round(clt)}°`, oledX + oledW * 0.79, rowY);
+    ctx.restore();
+
+    // Sweeping Razor-Sharp Crimson Porsche Needle
+    const nAng = startA + sweepA * frac;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(nAng);
+    ctx.shadowColor = "rgba(0,0,0,0.55)";
+    ctx.shadowBlur = 5;
+    ctx.shadowOffsetY = 3;
+    ctx.fillStyle = needleCol;
+    ctx.beginPath();
+    ctx.moveTo(-faceR * 0.16, -3.2);
+    ctx.lineTo(faceR * 0.88, -1.0);
+    ctx.lineTo(faceR * 0.88, 1.0);
+    ctx.lineTo(-faceR * 0.16, 3.2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Matte Black Porsche Center Hub Cap
+    const capR = Math.max(8, R * 0.105);
+    ctx.fillStyle = "#18181B";
+    ctx.beginPath();
+    ctx.arc(cx, cy, capR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#52525B";
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+  }
+
+  _drawComboLamboCore(ctx, w, sim, accent, settings, sweepFrac) {
+    // Lamborghini Aventador / McLaren Fighter Hex Core:
+    // Angular chamfered hex bezel + Sweeping Segmented RPM Wing Arch
+    // + Giant Center Italic MPH & Hex Gear + Integrated Bottom Fuel & Boost Wing Bars + Vitals Strip!
+    const x = w.x, y = w.y, W = w.w, H = w.h;
+    const cx = x + W / 2;
+    const ch = Math.min(28, W * 0.085, H * 0.11);
+
+    const minV = w.min ?? 0;
+    const maxV = w.max ?? 8500;
+    const redline = w.redline ?? 7000;
+    const rpm = this._comboVal(sim, "rpm", minV, maxV, sweepFrac);
+    const vss = this._comboVal(sim, "vss", 0, 180, sweepFrac);
+    const fuel = this._comboVal(sim, "fuel_level", 0, 100, sweepFrac);
+    const boost = this._comboVal(sim, "boost_psi", -15, 28, sweepFrac);
+    const oil = this._comboVal(sim, "oil_psi", 0, 90, sweepFrac);
+    const clt = this._comboVal(sim, "clt", 100, 250, sweepFrac);
+    const batt = this._comboVal(sim, "batt", 10, 16, sweepFrac);
+    const gear = Math.round(sim.values.gear ?? 0);
+
+    const frac = Math.max(0, Math.min(1, (rpm - minV) / Math.max(1, maxV - minV)));
+    const redFrac = Math.max(0, Math.min(1, (redline - minV) / Math.max(1, maxV - minV)));
+    const inRed = rpm >= redline;
+    const redCol = w.redline_color || "#EF4444";
+    const textCol = w.text_color || "#FFFFFF";
+    const bezelCol = w.bezel_color || "#475569";
+
+    const traceHex = (ox, oy, ow, oh, c) => {
+      ctx.beginPath();
+      ctx.moveTo(ox + c, oy);
+      ctx.lineTo(ox + ow - c, oy);
+      ctx.lineTo(ox + ow, oy + c);
+      ctx.lineTo(ox + ow, oy + oh - c);
+      ctx.lineTo(ox + ow - c, oy + oh);
+      ctx.lineTo(ox + c, oy + oh);
+      ctx.lineTo(ox, oy + oh - c);
+      ctx.lineTo(ox, oy + c);
+      ctx.closePath();
+    };
+
+    // Fighter Hex Housing
+    ctx.save();
+    traceHex(x, y, W, H, ch);
+    const bgG = ctx.createLinearGradient(x, y, x, y + H);
+    bgG.addColorStop(0, w.bg_color || "#101726");
+    bgG.addColorStop(0.55, "#070B13");
+    bgG.addColorStop(1, "#04060B");
+    ctx.fillStyle = bgG;
+    ctx.shadowColor = "rgba(0,0,0,0.75)";
+    ctx.shadowBlur = 16;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = inRed ? redCol : bezelCol;
+    ctx.stroke();
+
+    // Inner glowing accent hex outline
+    traceHex(x + 4, y + 4, W - 8, H - 8, ch * 0.85);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = (inRed ? redCol : accent) + "66";
+    ctx.stroke();
+    ctx.restore();
+
+    // ===== UPPER SWEPT SEGMENTED FIGHTER RPM ARCH =====
+    const archCy = y + H * 0.56;
+    const archRx = W * 0.41;
+    const archRy = H * 0.44;
+    const segs = 34;
+    const startA = (196 * Math.PI) / 180;
+    const endA = (344 * Math.PI) / 180;
+
+    for (let i = 0; i < segs; i++) {
+      const f0 = i / segs;
+      const f1 = (i + 0.72) / segs;
+      const a0 = startA + (endA - startA) * f0;
+      const a1 = startA + (endA - startA) * f1;
+      const lit = frac >= (i + 0.35) / segs;
+      const isR = f0 >= redFrac;
+      const isWarn = f0 >= redFrac - 0.14 && !isR;
+      const col = isR ? redCol : isWarn ? "#F59E0B" : accent;
+
+      const thick = 0.84 + f0 * 0.04;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a0) * archRx, archCy + Math.sin(a0) * archRy);
+      ctx.lineTo(cx + Math.cos(a1) * archRx, archCy + Math.sin(a1) * archRy);
+      ctx.lineTo(cx + Math.cos(a1) * (archRx * thick), archCy + Math.sin(a1) * (archRy * thick));
+      ctx.lineTo(cx + Math.cos(a0) * (archRx * thick), archCy + Math.sin(a0) * (archRy * thick));
+      ctx.closePath();
+
+      if (lit) {
+        ctx.fillStyle = col;
+        ctx.shadowColor = col;
+        ctx.shadowBlur = isR ? 12 : 6;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      } else {
+        ctx.fillStyle = isR ? "rgba(239,68,68,0.18)" : "rgba(148,163,184,0.14)";
+        ctx.fill();
+      }
+    }
+
+    // RPM Scale Numbers along inner arch
+    const maxK = Math.max(6, Math.round(maxV / 1000));
+    for (let k = 0; k <= maxK; k++) {
+      const f = k / maxK;
+      const a = startA + (endA - startA) * f;
+      const nx = cx + Math.cos(a) * (archRx * 0.74);
+      const ny = archCy + Math.sin(a) * (archRy * 0.72);
+      ctx.fillStyle = f >= redFrac ? redCol : (w.tick_color || "#CBD5E1");
+      ctx.font = `italic 800 ${Math.max(9, Math.round(H * 0.046))}px Inter, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(String(k), nx, ny);
+    }
+
+    // Drive mode header badge
+    ctx.fillStyle = accent;
+    ctx.font = `italic 900 ${Math.max(9, Math.round(H * 0.042))}px Inter, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText((w.label || "CORSA MODE").toUpperCase(), cx, y + H * 0.365);
+
+    // ===== CENTER FIGHTER HUD: GIANT HEX GEAR + GIANT ITALIC MPH =====
+    const centerY = y + H * 0.52;
+    const hexS = Math.max(24, Math.min(40, H * 0.145));
+    const gCx = cx - W * 0.19;
+    ctx.beginPath();
+    for (let s = 0; s < 6; s++) {
+      const a = (Math.PI / 3) * s - Math.PI / 6;
+      const px = gCx + Math.cos(a) * hexS;
+      const py = centerY + Math.sin(a) * hexS;
+      if (s === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fillStyle = inRed ? redCol : accent + "24";
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = inRed ? "#FFFFFF" : accent;
+    ctx.stroke();
+
+    ctx.fillStyle = "#94A3B8";
+    ctx.font = `800 8px Inter, sans-serif`;
+    ctx.fillText("GEAR", gCx, centerY - hexS * 0.52);
+    ctx.fillStyle = inRed ? "#FFFFFF" : accent;
+    ctx.font = `italic 900 ${Math.round(hexS * 0.92)}px Inter, sans-serif`;
+    ctx.fillText(gear <= 0 ? "N" : String(gear), gCx, centerY + 3);
+
+    // Giant Italic Digital MPH
+    ctx.fillStyle = textCol;
+    ctx.font = `italic 900 ${Math.max(34, Math.round(H * 0.255))}px Inter, system-ui, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.fillText(String(Math.round(vss)), cx + W * 0.07, centerY - 2);
+
+    ctx.fillStyle = "#94A3B8";
+    ctx.font = `800 ${Math.max(10, Math.round(H * 0.048))}px Inter, sans-serif`;
+    ctx.textAlign = "left";
+    ctx.fillText("MPH", cx + W * 0.24, centerY - 10);
+    ctx.fillStyle = inRed ? redCol : accent;
+    ctx.font = `800 ${Math.max(10, Math.round(H * 0.046))}px Cascadia Code, Consolas, monospace`;
+    ctx.fillText(`${Math.round(rpm)}`, cx + W * 0.24, centerY + 10);
+
+    // ===== INTEGRATED BOTTOM TWIN WING BARS (FUEL LEFT + BOOST RIGHT) =====
+    const barY = y + H * 0.72;
+    const barH = Math.max(14, H * 0.068);
+    const padX = Math.max(18, ch * 0.85);
+    const halfW = (W - padX * 2 - 16) / 2;
+
+    const drawWingBar = (bx, label, valTxt, fracBar, barCol, warnLow) => {
+      ctx.fillStyle = "#94A3B8";
+      ctx.font = `800 ${Math.max(8.5, Math.round(H * 0.038))}px Inter, sans-serif`;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "bottom";
+      ctx.fillText(label, bx, barY - 3);
+      ctx.fillStyle = warnLow ? "#EF4444" : "#F8FAFC";
+      ctx.font = `800 ${Math.max(9.5, Math.round(H * 0.042))}px Cascadia Code, Consolas, monospace`;
+      ctx.textAlign = "right";
+      ctx.fillText(valTxt, bx + halfW, barY - 3);
+
+      const nSeg = 14;
+      const sw = (halfW - (nSeg - 1) * 2) / nSeg;
+      for (let i = 0; i < nSeg; i++) {
+        const lit = fracBar >= (i + 0.35) / nSeg;
+        const sx = bx + i * (sw + 2);
+        ctx.fillStyle = lit ? (warnLow ? "#EF4444" : barCol) : "rgba(148,163,184,0.14)";
+        ctx.beginPath();
+        ctx.moveTo(sx + 3, barY);
+        ctx.lineTo(sx + sw + 3, barY);
+        ctx.lineTo(sx + sw, barY + barH);
+        ctx.lineTo(sx, barY + barH);
+        ctx.closePath();
+        ctx.fill();
+      }
+    };
+
+    drawWingBar(
+      x + padX,
+      "FUEL TANK",
+      `${Math.round(fuel)}%`,
+      Math.max(0, Math.min(1, fuel / 100)),
+      "#22C55E",
+      fuel <= 18
+    );
+    drawWingBar(
+      x + padX + halfW + 16,
+      "BOOST PSI",
+      `${boost >= 0 ? "+" : ""}${boost.toFixed(1)}`,
+      Math.max(0, Math.min(1, (boost + 15) / 43)),
+      boost >= 20 ? redCol : accent,
+      boost >= 24
+    );
+
+    // Bottom micro-telemetry strip inside core
+    const footY = y + H * 0.90;
+    ctx.strokeStyle = "rgba(148,163,184,0.18)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x + padX, footY - 12);
+    ctx.lineTo(x + W - padX, footY - 12);
+    ctx.stroke();
+
+    ctx.font = `800 ${Math.max(8.5, Math.round(H * 0.04))}px Cascadia Code, Consolas, monospace`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#CBD5E1";
+    ctx.fillText(
+      `OIL ${Math.round(oil)} PSI   ·   CLT ${Math.round(clt)}°F   ·   ${batt.toFixed(1)}V`,
+      cx,
+      footY
+    );
+  }
+
+  _drawFooter(ctx, W, H, pageName, settings) {
+    const fh = 34;
+    const fy = H - fh;
+    ctx.fillStyle = "rgba(8, 11, 18, 0.94)";
+    ctx.fillRect(0, fy, W, fh);
+    ctx.strokeStyle = settings.theme_border || "#1E293B";
+    ctx.beginPath(); ctx.moveTo(0, fy); ctx.lineTo(W, fy); ctx.stroke();
+
+    const drawBtn = (x, bw, txt, bg) => {
+      this.roundRect(ctx, x, fy + 5, bw, 24, 5);
+      ctx.fillStyle = bg;
+      ctx.fill();
+      ctx.fillStyle = "#E2E8F0";
+      ctx.font = "800 10.5px Inter, system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(txt, x + bw / 2, fy + 17);
+    };
+
+    const compact = W < 420;
+    drawBtn(6, compact ? 42 : 62, compact ? "< PG" : "< PAGE", "#1E293B");
+    drawBtn(compact ? 52 : 74, compact ? 42 : 62, compact ? "PG >" : "PAGE >", "#1E293B");
+    drawBtn(W - (compact ? 98 : 146), compact ? 44 : 66, "LOG", "#7F1D1D");
+    drawBtn(W - (compact ? 50 : 74), compact ? 44 : 68, "PEAK", "#1E293B");
+
+    ctx.fillStyle = "#94A3B8";
+    ctx.font = `700 ${compact ? 9.5 : 11}px Inter, system-ui, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const statusTxt = compact
+      ? `${pageName} · SIM`
+      : `${pageName}  |  HOLLEY CAN 1Mbps (SIM)  |  192.168.4.1`;
+    ctx.fillText(statusTxt, W / 2, fy + 17);
+  }
+}
+
+window.DashCanvasRenderer = DashCanvasRenderer;

@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+generated_firmware/
+projects/*.json
+media_uploads/*
+!media_uploads/.gitkeep
+!media_uploads/wagon_bomb_boot*
+!media_uploads/library.json
+.DS_Store
+Thumbs.db
