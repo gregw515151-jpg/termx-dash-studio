@@ -568,7 +568,14 @@ function syncAlertsAndShiftUI() {
 
   const st = state.project.settings;
   $("setTankGal").value = st.fuel_tank_gallons ?? 18;
-  $("setFuelSender").value = st.fuel_sender_type || "GM 0-90 Ohm (Holley IO #1)";
+  if ($("setFuelSource")) $("setFuelSource").value = st.fuel_source || "esp32_adc";
+  if ($("setFuelSender")) $("setFuelSender").value = st.fuel_sender_type || "GM 0-90 Ohm (Classic)";
+  if ($("setFuelAdcPin")) $("setFuelAdcPin").value = st.fuel_adc_pin ?? 6;
+  if ($("setFuelPullup")) $("setFuelPullup").value = st.fuel_pullup_ohms ?? 100;
+  if ($("setFuelEmptyOhm")) $("setFuelEmptyOhm").value = st.fuel_empty_ohms ?? 0;
+  if ($("setFuelFullOhm")) $("setFuelFullOhm").value = st.fuel_full_ohms ?? 90;
+  if ($("setFuelSmooth")) $("setFuelSmooth").value = st.fuel_smooth_sec ?? 5;
+  updateFuelVoltPreview();
   $("setWifiSsid").value = st.wifi_ssid;
   $("setWifiPass").value = st.wifi_pass;
   $("setLogHz").value = st.sd_log_hz;
@@ -577,6 +584,28 @@ function syncAlertsAndShiftUI() {
   $("setAutoLog").checked = st.auto_log_on_launch;
 
   renderAlertsTable();
+}
+
+function updateFuelVoltPreview() {
+  const st = state.project?.settings || {};
+  const src = st.fuel_source || "esp32_adc";
+  const directFields = $("directFuelFields");
+  const pinWrap = $("fuelPinWrap");
+  const preview = $("fuelVoltPreview");
+  if (directFields) directFields.classList.toggle("hidden", src === "holley_can");
+  if (pinWrap) pinWrap.classList.toggle("hidden", src !== "esp32_adc");
+  if (!preview) return;
+  if (src === "holley_can") {
+    preview.innerHTML = `<b>Holley CAN Input #1 Mode:</b> Wire tank sender + 100Ω pull-up to Holley +5V Ref into Holley Input #1 (<code>0x1E501000</code>).`;
+    return;
+  }
+  const rPull = Math.max(10, Number(st.fuel_pullup_ohms ?? 100));
+  const rEmp = Math.max(0, Number(st.fuel_empty_ohms ?? 0));
+  const rFul = Math.max(0, Number(st.fuel_full_ohms ?? 90));
+  const rMid = (rEmp + rFul) / 2;
+  const vAt = (r) => ((3.3 * r) / (rPull + r)).toFixed(2);
+  const srcName = src === "ads1115_i2c" ? "ADS1115 I2C A0" : `ESP32 GPIO ${st.fuel_adc_pin ?? 6}`;
+  preview.innerHTML = `<b>Multimeter Check (${srcName} · 3.3V + ${rPull}Ω):</b> Empty (${rEmp}Ω) = <b>${vAt(rEmp)}V</b> · Half = <b>${vAt(rMid)}V</b> · Full (${rFul}Ω) = <b>${vAt(rFul)}V</b> (See Tab 6 → Section 5 for full wiring diagram!)`;
 }
 
 function renderAlertsTable() {
@@ -1221,7 +1250,37 @@ function bindEvents() {
   bindObj("shEnabled", "shift_light", "enabled", false, true);
 
   bindObj("setTankGal", "settings", "fuel_tank_gallons", true);
+  bindObj("setFuelSource", "settings", "fuel_source");
   bindObj("setFuelSender", "settings", "fuel_sender_type");
+  bindObj("setFuelAdcPin", "settings", "fuel_adc_pin", true);
+  bindObj("setFuelPullup", "settings", "fuel_pullup_ohms", true);
+  bindObj("setFuelEmptyOhm", "settings", "fuel_empty_ohms", true);
+  bindObj("setFuelFullOhm", "settings", "fuel_full_ohms", true);
+  bindObj("setFuelSmooth", "settings", "fuel_smooth_sec", true);
+
+  if ($("setFuelSender")) {
+    $("setFuelSender").addEventListener("change", () => {
+      const presets = {
+        "GM 0-90 Ohm (Classic)":     { empty: 0,   full: 90,  pullup: 100 },
+        "Ford / Mopar 73-10 Ohm":    { empty: 73,  full: 10,  pullup: 100 },
+        "GM 40-250 Ohm (Late Model)":{ empty: 40,  full: 250, pullup: 220 },
+        "Aftermarket 240-33 Ohm":    { empty: 240, full: 33,  pullup: 220 },
+      };
+      const p = presets[$("setFuelSender").value];
+      if (p) {
+        state.project.settings.fuel_empty_ohms = p.empty;
+        state.project.settings.fuel_full_ohms = p.full;
+        state.project.settings.fuel_pullup_ohms = p.pullup;
+        $("setFuelEmptyOhm").value = p.empty;
+        $("setFuelFullOhm").value = p.full;
+        $("setFuelPullup").value = p.pullup;
+      }
+      updateFuelVoltPreview();
+    });
+  }
+  ["setFuelSource", "setFuelPullup", "setFuelEmptyOhm", "setFuelFullOhm"].forEach((id) => {
+    if ($(id)) $(id).addEventListener("input", updateFuelVoltPreview);
+  });
   bindObj("setBootDuration", "settings", "boot_duration_sec", true);
   bindObj("setDayBright", "settings", "day_brightness", true);
   bindObj("setNightBright", "settings", "night_brightness", true);

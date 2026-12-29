@@ -477,19 +477,39 @@
     <div class="two-col-grid">
       <div class="card">
         <h2>Street Wagon Fuel Tank &amp; Sender Setup</h2>
-        <p class="muted">Calibrates Fuel Level %, Miles-to-Empty Range, and Low Fuel warning from your wagon's tank sender (wired to Holley Input #1).</p>
+        <p class="muted">Calibrates Fuel Level %, Sloshing Tank, Miles-to-Empty Range, and Low Fuel Warning — wire directly to the ESP32 with a 10¢ resistor, via a $4 ADS1115 I2C module, OR through Holley Input #1!</p>
         <div class="field-grid-2">
-          <div class="field"><label>Fuel Tank Size (Gallons)</label><input id="setTankGal" type="number" step="0.5" value="18" class="input-dark" /></div>
           <div class="field">
-            <label>Fuel Level Sender Type</label>
-            <select id="setFuelSender" class="select-dark">
-              <option>GM 0-90 Ohm (Holley IO #1)</option>
-              <option>GM 40-250 Ohm (Late Model)</option>
-              <option>Ford / Mopar 73-10 Ohm</option>
-              <option>Aftermarket 240-33 Ohm</option>
-              <option>0-5V Linear Tank Sensor</option>
+            <label>Fuel Sender Input Method</label>
+            <select id="setFuelSource" class="select-dark">
+              <option value="esp32_adc">Direct ESP32 ADC Pin (100Ω Divider)</option>
+              <option value="ads1115_i2c">ADS1115 16-Bit I2C Module (A0 — Best for 5"/7")</option>
+              <option value="holley_can">Holley CAN Input #1 (0x1E501000)</option>
             </select>
           </div>
+          <div class="field"><label>Fuel Tank Size (Gallons)</label><input id="setTankGal" type="number" step="0.5" value="18" class="input-dark" /></div>
+        </div>
+        <div class="field-grid-2" style="margin-top:8px">
+          <div class="field">
+            <label>Fuel Tank Sender Preset</label>
+            <select id="setFuelSender" class="select-dark">
+              <option value="GM 0-90 Ohm (Classic)">GM 0–90 Ω (Classic 65–97)</option>
+              <option value="Ford / Mopar 73-10 Ohm">Ford / Mopar 73–10 Ω</option>
+              <option value="GM 40-250 Ohm (Late Model)">GM 40–250 Ω (Late Model)</option>
+              <option value="Aftermarket 240-33 Ohm">Aftermarket 240–33 Ω (AutoMeter)</option>
+              <option value="Custom Ohms">Custom Resistance Calibration</option>
+            </select>
+          </div>
+          <div class="field"><label>Anti-Slosh Smoothing (sec)</label><input id="setFuelSmooth" type="number" min="0.5" max="20" step="0.5" value="5" class="input-dark" /></div>
+        </div>
+        <div id="directFuelFields" class="field-grid-2" style="margin-top:8px">
+          <div class="field" id="fuelPinWrap"><label>ESP32 ADC1 GPIO Pin</label><input id="setFuelAdcPin" type="number" min="0" max="39" value="6" class="input-dark" /></div>
+          <div class="field"><label>Pull-Up Resistor (Ω to 3.3V)</label><input id="setFuelPullup" type="number" min="22" max="1000" step="1" value="100" class="input-dark" /></div>
+          <div class="field"><label>Empty Resistance (Ω)</label><input id="setFuelEmptyOhm" type="number" min="0" max="500" step="1" value="0" class="input-dark" /></div>
+          <div class="field"><label>Full Resistance (Ω)</label><input id="setFuelFullOhm" type="number" min="0" max="500" step="1" value="90" class="input-dark" /></div>
+        </div>
+        <div id="fuelVoltPreview" class="guide-callout callout-info" style="margin-top:8px">
+          <b>Multimeter Check (3.3V + 100Ω):</b> Empty = <b>0.00V</b> · Half = <b>1.02V</b> · Full = <b>1.56V</b> (See Tab 6 → Section 5 for full wiring diagram!)
         </div>
 
         <h2 style="margin-top:18px">Sequential Shift Light Ladder</h2>
@@ -748,6 +768,16 @@
               </td>
             </tr>
             <tr>
+              <td><b>ADS1115 16-Bit I2C ADC + 100Ω Resistor &amp; 10µF Cap</b><br/><span class="muted-sm">Direct Fuel Tank Sender Kit (Plug into I2C!)</span></td>
+              <td><span class="tag-opt">DIRECT FUEL</span></td>
+              <td><b>~$8</b></td>
+              <td>Lets you wire your wagon's gas tank sender <b>straight to the ESP32</b> without using a Holley input! Plugs cleanly into the Waveshare 4-pin I2C port with zero pin conflicts.</td>
+              <td class="link-cell">
+                <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=ADS1115+16+bit+I2C+ADC+module">ADS1115 I2C ↗</a>
+                <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=100+ohm+1%2F2+watt+resistor+10uF+capacitor+kit">100Ω + 10µF ↗</a>
+              </td>
+            </tr>
+            <tr>
               <td><b>4-Ch 3.3V Opto Relay Board + 40A Bosch Auto Relays</b></td>
               <td><span class="tag-opt">OPTIONAL</span></td>
               <td><b>~$18</b></td>
@@ -944,36 +974,158 @@
       </div>
     </div>
 
-    <!-- SECTION 5: FUEL SENDER & TOUCH RELAYS -->
-    <div id="g-relays" class="two-col-grid guide-section">
-      <div class="card">
-        <h2>5A. Wagon Fuel Tank Sender Wiring Example (GM 0–90Ω / Ford 73–10Ω)</h2>
-        <p class="muted">Old-school gas tanks use a resistance sender to ground. Here is the exact 5-minute way to feed it into Holley Terminator X Max so your dash shows <b>Fuel %, Sloshing Tank, Miles-to-Empty Range &amp; Low Fuel Warning</b>:</p>
-        <ol class="guide-steps">
-          <li>Connect a <b>100Ω (1/2 Watt) resistor</b> between Holley <b>+5V Sensor Reference</b> and <b>Holley Input #1</b> (this acts as a voltage divider pull-up).</li>
-          <li>Connect your wagon's original <b>Fuel Tank Sender Wire</b> (usually Tan or Pink on GM wagons; Yellow/White on Ford) to that same <b>Holley Input #1</b> wire.</li>
-          <li>In Holley software → <b>Inputs/Outputs → Input #1</b> → Type = <b>Custom 0–5V</b>, Units = <b>%</b>:
-            <ul>
-              <li><b>GM 0–90Ω Tank:</b> <code>0.00V = 0% (Empty)</code> · <code>2.37V = 100% (Full)</code></li>
-              <li><b>Ford 73–10Ω Tank:</b> <code>2.11V = 0% (Empty)</code> · <code>0.45V = 100% (Full)</code></li>
-              <li><b>Aftermarket 240–33Ω:</b> <code>3.53V = 0% (Empty)</code> · <code>1.24V = 100% (Full)</code></li>
-            </ul>
-          </li>
-          <li>Set your tank gallons in <b>Tab 3</b> (e.g., 18 Gal) — the dash calculates live Miles-to-Empty automatically!</li>
-        </ol>
+    <!-- SECTION 5: DIRECT ESP32 FUEL SENDER + HOLLEY OPTION + TOUCH RELAYS -->
+    <div id="g-relays" class="card guide-section">
+      <h2>5. How to Hook Up Your Fuel Tank Sender (Direct to ESP32 OR via Holley)</h2>
+      <p class="muted">A classic car fuel tank sender is just a passive variable resistor to chassis ground (no power of its own!). You can hook it <b>directly to your ESP32</b> using a single 10¢ resistor, or plug in a $4 ADS1115 I2C board so you never touch a display pin.</p>
+
+      <div class="guide-callout callout-danger" style="margin-bottom:14px">
+        <b>RULE #1 BEFORE WIRING YOUR FUEL SENDER:</b> Always <b>unplug the fuel sender wire from your old factory dash gauge first!</b> Old stock gauges push 12V (or 5V–10V) onto that wire, which will fry the 3.3V ESP32. Once disconnected from the factory cluster, the tank wire has <b>0V</b> on it and is 100% safe.
       </div>
 
-      <div class="card">
-        <h2>5B. Wiring On-Screen Touch Buttons (Exhaust Cutout, Fan, Line Lock)</h2>
-        <p class="muted">Never wire a heavy car accessory directly to the ESP32! Use a tiny <b>3.3V relay board</b> to trigger a heavy-duty <b>40A Bosch automotive relay</b>:</p>
-        <ol class="guide-steps">
-          <li>In Tab 1, add a <b>Touch Switch</b> button and set its GPIO (default: <code>GPIO 38</code> Exhaust Cutout, <code>GPIO 39</code> Fan Override, <code>GPIO 40</code> Line Lock).</li>
-          <li>Wire ESP32 <code>GPIO 38</code> → 3.3V Relay Module <code>IN1</code> (plus 3.3V &amp; GND).</li>
-          <li>Wire the 3.3V Relay's dry contacts (<code>COM</code> &amp; <code>NO</code>) to send 12V to <b>Pin 86</b> of a 40A Bosch relay (Pin 85 → Ground).</li>
-          <li>Wire <b>Fused 12V Battery</b> → Bosch <b>Pin 30</b>, and Bosch <b>Pin 87</b> → your Electric Fan / Exhaust Cutout / Line Lock solenoid!</li>
-        </ol>
-        <div class="guide-callout callout-info">
-          <b>Virtual Touch Buttons (Zero Wiring!):</b> Setting a Touch Switch to <b>Toggle Day/Night</b>, <b>Start/Stop SD Log</b>, or <b>Reset Peaks</b> uses <code>GPIO 0</code> and works right out of the box with zero extra hardware!
+      <!-- COLOR-CODED SVG FUEL SENDER WIRING DIAGRAM -->
+      <div class="svg-diagram-wrap" style="margin-bottom:14px">
+        <svg viewBox="0 0 980 315" xmlns="http://www.w3.org/2000/svg" class="wiring-svg">
+          <defs>
+            <linearGradient id="fBox" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#131c2e"/><stop offset="100%" stop-color="#0a101d"/></linearGradient>
+          </defs>
+
+          <!-- LEFT PANEL: DIRECT ESP32 ADC1 PIN -->
+          <rect x="10" y="10" width="470" height="295" rx="12" fill="#080e1a" stroke="#22c55e" stroke-width="1.8"/>
+          <text x="26" y="34" fill="#4ade80" font-size="13" font-weight="900">OPTION A1: DIRECT TO ESP32 ADC1 PIN (10¢ RESISTOR)</text>
+          <text x="26" y="50" fill="#94a3b8" font-size="10.5">Best for regular ESP32 / CYD (GPIO 34/35) or Waveshare free GPIO 6</text>
+
+          <!-- ESP32 Box Left -->
+          <rect x="26" y="68" width="142" height="172" rx="9" fill="url(#fBox)" stroke="#38bdf8" stroke-width="2"/>
+          <text x="97" y="92" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="900">ESP32 BOARD</text>
+          <text x="40" y="120" fill="#f87171" font-size="11.5" font-weight="800">● 3.3V Out</text>
+          <text x="40" y="166" fill="#4ade80" font-size="11.5" font-weight="800">● ADC1 Pin</text>
+          <text x="48" y="180" fill="#94a3b8" font-size="9.5">(GPIO 6 or 34)</text>
+          <text x="40" y="218" fill="#cbd5e1" font-size="11.5" font-weight="800">● GND</text>
+
+          <!-- 100 Ohm Pull-Up Resistor -->
+          <line x1="168" y1="115" x2="205" y2="115" stroke="#ef4444" stroke-width="3"/>
+          <rect x="205" y="101" width="84" height="28" rx="5" fill="#2a1b0e" stroke="#f59e0b" stroke-width="2"/>
+          <text x="247" y="119" text-anchor="middle" fill="#fde047" font-size="11" font-weight="900">100 Ω R1</text>
+          <line x1="289" y1="115" x2="312" y2="115" stroke="#facc15" stroke-width="3"/>
+          <line x1="312" y1="115" x2="312" y2="162" stroke="#facc15" stroke-width="3"/>
+          <circle cx="312" cy="162" r="5" fill="#4ade80"/>
+
+          <!-- Junction to ADC1 -->
+          <line x1="168" y1="162" x2="312" y2="162" stroke="#4ade80" stroke-width="3"/>
+          <text x="240" y="154" text-anchor="middle" fill="#86efac" font-size="10" font-weight="800">0.00V – 1.56V SAFE!</text>
+
+          <!-- 10uF Anti-Slosh Capacitor -->
+          <line x1="248" y1="162" x2="248" y2="184" stroke="#38bdf8" stroke-width="2.2"/>
+          <line x1="234" y1="184" x2="262" y2="184" stroke="#38bdf8" stroke-width="3"/>
+          <line x1="234" y1="193" x2="262" y2="193" stroke="#38bdf8" stroke-width="3"/>
+          <line x1="248" y1="193" x2="248" y2="215" stroke="#94a3b8" stroke-width="2.2"/>
+          <text x="268" y="193" text-anchor="start" fill="#7dd3fc" font-size="9.5" font-weight="700">10µF Cap</text>
+
+          <!-- Fuel Tank Box Left -->
+          <line x1="312" y1="162" x2="348" y2="162" stroke="#fb923c" stroke-width="3"/>
+          <rect x="348" y="114" width="116" height="126" rx="9" fill="#18120c" stroke="#fb923c" stroke-width="2"/>
+          <text x="406" y="136" text-anchor="middle" fill="#fb923c" font-size="11.5" font-weight="900">GAS TANK</text>
+          <text x="406" y="152" text-anchor="middle" fill="#fde68a" font-size="10">Sender Wire</text>
+          <text x="406" y="166" text-anchor="middle" fill="#94a3b8" font-size="9.5">(Tan / Pink)</text>
+          <rect x="366" y="176" width="80" height="24" rx="4" fill="#0d1117" stroke="#fb923c" stroke-dasharray="3,2"/>
+          <text x="406" y="192" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="800">0 – 90 Ω</text>
+          <text x="406" y="224" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="700">Tank GND</text>
+
+          <!-- Shared Chassis Ground Bus Left -->
+          <line x1="168" y1="215" x2="348" y2="215" stroke="#94a3b8" stroke-width="3"/>
+          <text x="256" y="233" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="700">Shared Chassis Ground (REQUIRED!)</text>
+          <text x="26" y="272" fill="#86efac" font-size="10.5" font-weight="700">✓ Set Tab 3 → Fuel Source = "Direct ESP32 ADC Pin"</text>
+          <text x="26" y="290" fill="#94a3b8" font-size="10">✓ Only 0.03A max current — zero spark risk inside the tank!</text>
+
+          <!-- RIGHT PANEL: ADS1115 I2C MODULE (WAVESHARE 5"/7") -->
+          <rect x="498" y="10" width="472" height="295" rx="12" fill="#080e1a" stroke="#38bdf8" stroke-width="1.8"/>
+          <text x="514" y="34" fill="#38bdf8" font-size="13" font-weight="900">OPTION A2: $4 ADS1115 I2C PLUG-IN (WAVESHARE 5" / 7")</text>
+          <text x="514" y="50" fill="#94a3b8" font-size="10.5">Plugs straight into Waveshare 4-pin I2C port — zero RGB LCD pin conflicts!</text>
+
+          <!-- Waveshare I2C Box -->
+          <rect x="514" y="68" width="134" height="172" rx="9" fill="url(#fBox)" stroke="#38bdf8" stroke-width="2"/>
+          <text x="581" y="90" text-anchor="middle" fill="#38bdf8" font-size="11.5" font-weight="900">WAVESHARE</text>
+          <text x="581" y="104" text-anchor="middle" fill="#94a3b8" font-size="9.5">4-Pin I2C Header</text>
+          <text x="526" y="128" fill="#f87171" font-size="11" font-weight="800">● 3.3V</text>
+          <text x="526" y="152" fill="#cbd5e1" font-size="11" font-weight="800">● GND</text>
+          <text x="526" y="176" fill="#38bdf8" font-size="11" font-weight="800">● SDA (GPIO 8)</text>
+          <text x="526" y="200" fill="#a78bfa" font-size="11" font-weight="800">● SCL (GPIO 9)</text>
+
+          <!-- 4 I2C Wires to ADS1115 -->
+          <line x1="648" y1="124" x2="684" y2="124" stroke="#ef4444" stroke-width="2.5"/>
+          <line x1="648" y1="148" x2="684" y2="148" stroke="#94a3b8" stroke-width="2.5"/>
+          <line x1="648" y1="172" x2="684" y2="172" stroke="#38bdf8" stroke-width="2.5"/>
+          <line x1="648" y1="196" x2="684" y2="196" stroke="#a78bfa" stroke-width="2.5"/>
+
+          <!-- ADS1115 Board -->
+          <rect x="684" y="76" width="118" height="156" rx="9" fill="#0d1b2a" stroke="#60a5fa" stroke-width="2"/>
+          <text x="743" y="98" text-anchor="middle" fill="#60a5fa" font-size="11.5" font-weight="900">ADS1115</text>
+          <text x="743" y="112" text-anchor="middle" fill="#94a3b8" font-size="9.5">16-Bit I2C (0x48)</text>
+          <text x="694" y="132" fill="#f87171" font-size="10">VDD</text>
+          <text x="694" y="152" fill="#cbd5e1" font-size="10">GND</text>
+          <text x="694" y="174" fill="#38bdf8" font-size="10">SDA</text>
+          <text x="694" y="198" fill="#a78bfa" font-size="10">SCL</text>
+          <text x="743" y="220" text-anchor="middle" fill="#94a3b8" font-size="9">Tie ADDR → GND</text>
+          <text x="794" y="160" text-anchor="end" fill="#4ade80" font-size="11" font-weight="900">A0 ●</text>
+
+          <!-- Resistor + Tank on ADS1115 A0 -->
+          <line x1="743" y1="76" x2="743" y2="62" stroke="#ef4444" stroke-width="2.5"/>
+          <line x1="743" y1="62" x2="824" y2="62" stroke="#ef4444" stroke-width="2.5"/>
+          <rect x="812" y="76" width="66" height="24" rx="4" fill="#2a1b0e" stroke="#f59e0b" stroke-width="2"/>
+          <text x="845" y="92" text-anchor="middle" fill="#fde047" font-size="10" font-weight="900">100 Ω R1</text>
+          <line x1="824" y1="62" x2="824" y2="76" stroke="#ef4444" stroke-width="2.5"/>
+          <line x1="845" y1="100" x2="845" y2="156" stroke="#facc15" stroke-width="2.5"/>
+          <line x1="802" y1="156" x2="868" y2="156" stroke="#4ade80" stroke-width="2.8"/>
+          <circle cx="845" cy="156" r="4.5" fill="#4ade80"/>
+
+          <!-- Gas Tank Right -->
+          <rect x="868" y="114" width="88" height="122" rx="8" fill="#18120c" stroke="#fb923c" stroke-width="2"/>
+          <text x="912" y="138" text-anchor="middle" fill="#fb923c" font-size="11" font-weight="900">GAS TANK</text>
+          <text x="912" y="160" text-anchor="middle" fill="#fde68a" font-size="9.5">Sender Wire</text>
+          <text x="912" y="182" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="800">0–90 Ω</text>
+          <text x="912" y="220" text-anchor="middle" fill="#cbd5e1" font-size="9.5">Chassis GND</text>
+          <line x1="743" y1="232" x2="743" y2="246" stroke="#94a3b8" stroke-width="2.5"/>
+          <line x1="743" y1="246" x2="912" y2="246" stroke="#94a3b8" stroke-width="2.5"/>
+          <line x1="912" y1="236" x2="912" y2="246" stroke="#94a3b8" stroke-width="2.5"/>
+
+          <text x="514" y="272" fill="#7dd3fc" font-size="10.5" font-weight="700">✓ Set Tab 3 → Fuel Source = "ADS1115 16-Bit I2C Module (A0)"</text>
+          <text x="514" y="290" fill="#94a3b8" font-size="10">✓ Built-in zero-library I2C driver + 5s anti-slosh filter included in firmware!</text>
+        </svg>
+      </div>
+
+      <div class="two-col-grid">
+        <div>
+          <h3 class="guide-subhead">Multimeter Quick-Check Voltage Table (3.3V Direct ESP32)</h3>
+          <p class="muted">Measure DC volts from the resistor/sender junction to Chassis Ground to verify your tank float before even flashing:</p>
+          <table class="data-table">
+            <thead>
+              <tr><th>Tank Sender Type</th><th>Resistor R1</th><th>Empty Volts</th><th>Half Volts</th><th>Full Volts</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><b>GM Classic 0–90 Ω</b></td><td><code>100 Ω</code></td><td><b>0.00 V</b></td><td><b>1.02 V</b></td><td><b>1.56 V</b></td></tr>
+              <tr><td><b>Ford / Mopar 73–10 Ω</b></td><td><code>100 Ω</code></td><td><b>1.39 V</b></td><td><b>0.97 V</b></td><td><b>0.30 V</b></td></tr>
+              <tr><td><b>GM Late 40–250 Ω</b></td><td><code>220 Ω</code></td><td><b>0.51 V</b></td><td><b>1.31 V</b></td><td><b>1.76 V</b></td></tr>
+              <tr><td><b>Aftermarket 240–33 Ω</b></td><td><code>220 Ω</code></td><td><b>1.72 V</b></td><td><b>1.26 V</b></td><td><b>0.43 V</b></td></tr>
+            </tbody>
+          </table>
+          <div class="guide-callout callout-info" style="margin-top:10px">
+            <b>Alternative — Through Holley Input #1:</b> Prefer wiring the fuel tank into Holley Terminator X Max instead? Use a <b>100Ω pull-up to Holley +5V Sensor Ref</b> into <b>Holley Input #1</b> (GM 0–90Ω: <code>0.00V = 0%</code>, <code>2.37V = 100%</code>) and set Tab 3 → <b>Holley CAN Input #1</b>.
+          </div>
+        </div>
+
+        <div>
+          <h3 class="guide-subhead">5B. Wiring On-Screen Touch Buttons (Exhaust Cutout, Fan, Line Lock)</h3>
+          <p class="muted">Never wire a heavy car accessory directly to the ESP32! Use a tiny <b>3.3V relay board</b> to trigger a heavy-duty <b>40A Bosch automotive relay</b>:</p>
+          <ol class="guide-steps">
+            <li>In Tab 1, add a <b>Touch Switch</b> button and set its GPIO (default: <code>GPIO 38</code> Exhaust Cutout, <code>GPIO 39</code> Fan Override, <code>GPIO 40</code> Line Lock).</li>
+            <li>Wire ESP32 <code>GPIO 38</code> → 3.3V Relay Module <code>IN1</code> (plus 3.3V &amp; GND).</li>
+            <li>Wire the 3.3V Relay's dry contacts (<code>COM</code> &amp; <code>NO</code>) to send 12V to <b>Pin 86</b> of a 40A Bosch relay (Pin 85 → Ground).</li>
+            <li>Wire <b>Fused 12V Battery</b> → Bosch <b>Pin 30</b>, and Bosch <b>Pin 87</b> → your Electric Fan / Exhaust Cutout / Line Lock solenoid!</li>
+          </ol>
+          <div class="guide-callout callout-info">
+            <b>Virtual Touch Buttons (Zero Wiring!):</b> Setting a Touch Switch to <b>Toggle Day/Night</b>, <b>Start/Stop SD Log</b>, or <b>Reset Peaks</b> uses <code>GPIO 0</code> and works right out of the box with zero extra hardware!
+          </div>
         </div>
       </div>
     </div>

@@ -409,6 +409,12 @@ def _gen_dash_config_h(project: dict, board: dict) -> str:
 #define NIGHT_BRIGHTNESS    {int(settings.get("night_brightness", 35))}
 #define HEADLIGHT_DIM_PIN   {int(settings.get("headlight_gpio", 11))}
 #define FUEL_TANK_GALLONS   {float(settings.get("fuel_tank_gallons", 18.0)):.1f}f
+#define FUEL_SOURCE_MODE    {1 if settings.get("fuel_source") == "esp32_adc" else (2 if settings.get("fuel_source") == "ads1115_i2c" else 0)}
+#define FUEL_ADC_PIN        {int(settings.get("fuel_adc_pin", 6))}
+#define FUEL_PULLUP_OHMS    {float(settings.get("fuel_pullup_ohms", 100.0)):.1f}f
+#define FUEL_EMPTY_OHMS     {float(settings.get("fuel_empty_ohms", 0.0)):.1f}f
+#define FUEL_FULL_OHMS      {float(settings.get("fuel_full_ohms", 90.0)):.1f}f
+#define FUEL_SMOOTH_SEC     {float(settings.get("fuel_smooth_sec", 5.0)):.1f}f
 #define BOOT_DURATION_MS    {int(float(settings.get("boot_duration_sec", 4)) * 1000)}UL
 
 /* ---------------- Theme Colors ---------------- */
@@ -574,10 +580,54 @@ extern HolleyCanBus holleyCan;
 def _gen_holley_can_cpp() -> str:
     return """#include "holley_can.h"
 #include "driver/twai.h"
+#include <Wire.h>
 #include <math.h>
 #include <string.h>
 
 HolleyCanBus holleyCan;
+
+static float g_fuel_smooth_pct = -1.0f;
+static uint32_t g_last_fuel_ms = 0;
+
+/* Read direct voltage-divider fuel tank sender (ESP32 ADC1 pin OR ADS1115 I2C 0x48 A0) */
+static bool readDirectFuelPercent(float& out_pct) {
+#if FUEL_SOURCE_MODE == 0
+    (void)out_pct;
+    return false;
+#else
+    float v = -1.0f;
+  #if FUEL_SOURCE_MODE == 1
+    if (FUEL_ADC_PIN < 0) return false;
+    uint32_t mv_sum = 0;
+    for (int i = 0; i < 8; i++) mv_sum += analogReadMilliVolts(FUEL_ADC_PIN);
+    v = (mv_sum / 8.0f) / 1000.0f;
+  #elif FUEL_SOURCE_MODE == 2
+    // Direct zero-dependency I2C single-shot read of ADS1115 @ 0x48 (AIN0, +/-4.096V PGA)
+    Wire.beginTransmission(0x48);
+    Wire.write(0x01); // Config register
+    Wire.write(0xC3); // Single-shot, AIN0 vs GND, +/-4.096V
+    Wire.write(0x83); // 128 SPS
+    if (Wire.endTransmission() != 0) return false;
+    delay(9);
+    Wire.beginTransmission(0x48);
+    Wire.write(0x00); // Conversion register
+    if (Wire.endTransmission() != 0) return false;
+    if (Wire.requestFrom(0x48, 2) != 2) return false;
+    int16_t raw = ((int16_t)Wire.read() << 8) | Wire.read();
+    if (raw < 0) raw = 0;
+    v = (raw * 4.096f) / 32768.0f;
+  #endif
+    if (v < 0.0f || v >= 3.24f) return false; // Open wire / disconnected sender guard
+    float r_sender = (FUEL_PULLUP_OHMS * v) / (3.30f - v);
+    float span = FUEL_FULL_OHMS - FUEL_EMPTY_OHMS;
+    if (fabsf(span) < 1.0f) return false;
+    float pct = ((r_sender - FUEL_EMPTY_OHMS) / span) * 100.0f;
+    if (pct < 0.0f) pct = 0.0f;
+    if (pct > 100.0f) pct = 100.0f;
+    out_pct = pct;
+    return true;
+#endif
+}
 
 float HolleyCanBus::readBigEndianFloat(const uint8_t* b) {
     uint32_t raw = ((uint32_t)b[0] << 24) |
@@ -597,6 +647,14 @@ bool HolleyCanBus::begin() {
     _state.values[CH_BATT] = 14.1f;
     _demo_start_ms = millis();
     _fps_window_ms = millis();
+#if FUEL_SOURCE_MODE == 1
+    if (FUEL_ADC_PIN >= 0) {
+        analogReadResolution(12);
+        analogSetPinAttenuation(FUEL_ADC_PIN, ADC_11db);
+    }
+#elif FUEL_SOURCE_MODE == 2
+    Wire.begin(I2C_SDA_PIN, I2C_SCL_PIN);
+#endif
 
     twai_general_config_t g_config = TWAI_GENERAL_CONFIG_DEFAULT(
         (gpio_num_t)CAN_TX_PIN,
@@ -730,6 +788,23 @@ void HolleyCanBus::poll() {
     } else {
         _state.demo_mode = false;
     }
+
+#if FUEL_SOURCE_MODE > 0
+    // Sample direct fuel tank sender every 100ms with anti-slosh exponential smoothing
+    if (now - g_last_fuel_ms >= 100) {
+        float dt = (g_last_fuel_ms > 0) ? ((now - g_last_fuel_ms) / 1000.0f) : 0.1f;
+        g_last_fuel_ms = now;
+        float raw_pct = 0.0f;
+        if (readDirectFuelPercent(raw_pct)) {
+            float tau = FUEL_SMOOTH_SEC > 0.5f ? FUEL_SMOOTH_SEC : 0.5f;
+            float alpha = dt / (tau + dt);
+            g_fuel_smooth_pct = (g_fuel_smooth_pct < 0.0f) ? raw_pct : (g_fuel_smooth_pct + alpha * (raw_pct - g_fuel_smooth_pct));
+            if (!_state.demo_mode || _state.can_online) {
+                _state.values[CH_FUEL_LEVEL] = g_fuel_smooth_pct;
+            }
+        }
+    }
+#endif
 
     updateDerivedChannels();
 }
