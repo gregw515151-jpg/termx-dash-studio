@@ -977,6 +977,16 @@ function bindEvents() {
     });
   });
 
+  document.querySelectorAll(".bp-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".bp-tab").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".board-photo-panel").forEach((p) => p.classList.add("hidden"));
+      btn.classList.add("active");
+      const target = $(`bp-${btn.dataset.bphoto}`);
+      if (target) target.classList.remove("hidden");
+    });
+  });
+
   $("projNameInput").addEventListener("input", (e) => (state.project.name = e.target.value));
 
   $("boardSelect").addEventListener("change", (e) => {

@@ -590,6 +590,46 @@ html, body {
   width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
   background: linear-gradient(135deg, #ef4444, #f97316); color: #fff; font-weight: 900; font-size: 13px;
 }
+
+/* REAL BOARD PHOTO & CONNECTOR PINOUT MAP */
+.board-photo-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.bp-tab {
+  background: #0a101d; color: #94a3b8; border: 1px solid #24324a; border-radius: 999px;
+  padding: 6px 13px; font-size: 12px; font-weight: 800; cursor: pointer; transition: all 0.14s;
+}
+.bp-tab:hover { border-color: var(--cyan); color: #fff; }
+.bp-tab.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
+.board-photo-grid {
+  display: grid; grid-template-columns: minmax(340px, 1.15fr) 1fr; gap: 16px; align-items: start;
+}
+.board-photo-frame {
+  background: #ffffff; border: 2px solid #2b3a55; border-radius: 12px; padding: 10px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+.board-photo-frame img { width: 100%; height: auto; display: block; border-radius: 8px; }
+.board-photo-cap {
+  text-align: center; font-size: 11px; font-weight: 800; color: #334155; margin-top: 6px;
+}
+.pinout-legend { display: flex; flex-direction: column; gap: 8px; }
+.pin-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  background: #090e19; border: 1px solid #1f2b40; border-left: 3px solid #64748b;
+  border-radius: 8px; padding: 8px 10px; font-size: 12px; line-height: 1.45; color: #dbe5f4;
+}
+.pin-item.pin-can  { border-left-color: #f97316; }
+.pin-item.pin-pwr  { border-left-color: #ef4444; }
+.pin-item.pin-fuel { border-left-color: #22c55e; }
+.pin-item.pin-sd   { border-left-color: #38bdf8; }
+.pin-item.pin-sig  { border-left-color: #a855f7; }
+.pin-num {
+  min-width: 34px; height: 24px; padding: 0 6px; border-radius: 999px;
+  background: #17233a; border: 1px solid #38bdf8; color: #fff;
+  font-weight: 900; font-size: 11px; display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-top: 1px;
+}
+@media (max-width: 1024px) {
+  .board-photo-grid { grid-template-columns: 1fr; }
+}
 @media (max-width: 1024px) {
   .three-col-grid { grid-template-columns: 1fr; }
 }
