@@ -25,12 +25,6 @@ const state = {
   sweepEndAt: 0,
   sweepStartAt: 0,
   nightMode: false,
-  tabletMode: false,
-  wakeLock: null,
-  canBridgeActive: false,
-  canBridgeTimer: null,
-  canBridgeUrl: "http://192.168.4.1/api/live",
-  hudFadeTimer: null,
   sim: new HolleyTerminatorSim(),
   audio: new V8SoundSynth(),
   renderer: null,
@@ -84,10 +78,8 @@ async function init() {
   $("wChannel").innerHTML = chOptions;
   $("wSecondary").innerHTML = `<option value="">-- None --</option>` + chOptions;
 
-  // Load Pro-Touring Analog Wagon default template (or RealDash Ice-Blue in ?tablet=1)!
-  const urlParams = new URLSearchParams(window.location.search);
-  const startTpl = urlParams.get("tpl") || (urlParams.get("tablet") === "1" ? "rd_ice_virtual_cockpit" : "wagon_analog_800");
-  const tpl = await (await fetch(`/api/template/${startTpl}`)).json();
+  // Load Pro-Touring Analog Wagon default template!
+  const tpl = await (await fetch("/api/template/wagon_analog_800")).json();
   loadProject(tpl);
 
   state.renderer = new DashCanvasRenderer($("dashCanvas"), state.channelsById);
@@ -96,9 +88,6 @@ async function init() {
   await refreshMediaLibrary();
   refreshPortsAndToolchain();
   buildCanMapTable();
-  if (urlParams.get("tablet") === "1") {
-    enterTabletMode(false);
-  }
   requestAnimationFrame(animationLoop);
 }
 
@@ -131,7 +120,6 @@ function loadProject(proj) {
   state.pageIdx = 0;
   state.selectedWidgetId = proj.pages?.[0]?.widgets?.[0]?.id || null;
   $("projNameInput").value = proj.name || "Pro-Touring Wagon Dash";
-  if ($("tbTplName")) $("tbTplName").textContent = proj.name || "TermX Dash";
   $("boardSelect").value = proj.board_id || "waveshare_s3_5";
   updateBoardBadges();
   renderPageList();
@@ -793,32 +781,6 @@ function bindCanvasPointer() {
     const page = state.project.pages[state.pageIdx];
     const widgets = page.widgets;
 
-    if (state.tabletMode) {
-      revealTabletHud();
-      // Allow footer page/peak clicks and touch_btn taps, but no editor selection/drag!
-      if (pt.y > state.project.height - 34) {
-        if (pt.x < 72) {
-          state.pageIdx = (state.pageIdx + state.project.pages.length - 1) % state.project.pages.length;
-        } else if (pt.x < 145) {
-          state.pageIdx = (state.pageIdx + 1) % state.project.pages.length;
-        } else if (pt.x > state.project.width - 75) {
-          state.sim.resetPeaks();
-          showToast("Peaks & 0-60 Timer Reset");
-        }
-        return;
-      }
-      for (let i = widgets.length - 1; i >= 0; i--) {
-        const w = widgets[i];
-        if (w.type === "touch_btn" && pt.x >= w.x && pt.x <= w.x + w.w && pt.y >= w.y && pt.y <= w.y + w.h) {
-          if (w.btn_action === "night_mode") $("btnNightMode").click();
-          else if (w.btn_action === "reset_peaks") { state.sim.resetPeaks(); showToast("Peaks Reset"); }
-          else { w.btn_active = !w.btn_active; showToast(`${w.label}: ${w.btn_active ? "ON" : "OFF"}`); }
-          return;
-        }
-      }
-      return;
-    }
-
     if (state.bootPreview && performance.now() < state.bootPreview.endAt) {
       state.bootPreview = null;
       return;
@@ -1338,122 +1300,6 @@ function bindEvents() {
     })
   );
   $("btnClearLog").addEventListener("click", () => ($("flashConsole").textContent = ""));
-
-  // Android Samsung Tab / Fullscreen In-Car Dash Mode
-  if ($("btnTabletMode")) $("btnTabletMode").addEventListener("click", () => enterTabletMode(true));
-  if ($("tbExit")) $("tbExit").addEventListener("click", exitTabletMode);
-  if ($("tbPrevTpl")) $("tbPrevTpl").addEventListener("click", () => cycleTemplate(-1));
-  if ($("tbNextTpl")) $("tbNextTpl").addEventListener("click", () => cycleTemplate(1));
-  if ($("tbBoot")) $("tbBoot").addEventListener("click", () => { revealTabletHud(); triggerBootPreview(); });
-  if ($("tbSweep")) $("tbSweep").addEventListener("click", () => { revealTabletHud(); triggerKeyOnSweep(); });
-  if ($("tbNight")) $("tbNight").addEventListener("click", () => { revealTabletHud(); $("btnNightMode").click(); });
-  if ($("tbAudio")) $("tbAudio").addEventListener("click", () => { revealTabletHud(); $("btnEngineAudio").click(); });
-  if ($("tbCanLink")) $("tbCanLink").addEventListener("click", toggleLiveCanBridge);
-
-  // Touch Swipe Left / Right on Android Samsung Tab to cycle Dash Styles!
-  let touchStartX = 0, touchStartY = 0;
-  const cvsEl = $("dashCanvas");
-  cvsEl.addEventListener("touchstart", (e) => {
-    if (!state.tabletMode || !e.touches?.length) return;
-    touchStartX = e.touches[0].clientX;
-    touchStartY = e.touches[0].clientY;
-    revealTabletHud();
-  }, { passive: true });
-  cvsEl.addEventListener("touchend", (e) => {
-    if (!state.tabletMode || !e.changedTouches?.length) return;
-    const dx = e.changedTouches[0].clientX - touchStartX;
-    const dy = e.changedTouches[0].clientY - touchStartY;
-    if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-      cycleTemplate(dx < 0 ? 1 : -1);
-    }
-  }, { passive: true });
-}
-
-function revealTabletHud() {
-  const bar = $("tabletHudBar");
-  if (!bar || !state.tabletMode) return;
-  bar.classList.remove("hidden", "hud-faded");
-  clearTimeout(state.hudFadeTimer);
-  state.hudFadeTimer = setTimeout(() => {
-    if (state.tabletMode) bar.classList.add("hud-faded");
-  }, 3800);
-}
-
-async function enterTabletMode(reqFullscreen = true) {
-  document.querySelector('[data-tab="designer"]').click();
-  state.tabletMode = true;
-  state.selectedWidgetId = null;
-  document.body.classList.add("tablet-dash-mode");
-  if ($("tbTplName")) $("tbTplName").textContent = state.project?.name || "TermX Dash";
-  revealTabletHud();
-  if (reqFullscreen && document.documentElement.requestFullscreen) {
-    try { await document.documentElement.requestFullscreen(); } catch (_) {}
-  }
-  if (navigator.wakeLock?.request) {
-    try { state.wakeLock = await navigator.wakeLock.request("screen"); } catch (_) {}
-  }
-  showToast("Tablet Fullscreen Dash Mode — Swipe Left/Right to flip styles!");
-}
-
-async function exitTabletMode() {
-  state.tabletMode = false;
-  document.body.classList.remove("tablet-dash-mode");
-  if ($("tabletHudBar")) $("tabletHudBar").classList.add("hidden");
-  if (document.fullscreenElement && document.exitFullscreen) {
-    try { await document.exitFullscreen(); } catch (_) {}
-  }
-  if (state.wakeLock) {
-    try { await state.wakeLock.release(); } catch (_) {}
-    state.wakeLock = null;
-  }
-}
-
-async function cycleTemplate(delta) {
-  if (!state.templates.length) return;
-  const curId = state.project?.id;
-  let idx = state.templates.findIndex((t) => t.id === curId);
-  if (idx < 0) idx = 0;
-  idx = (idx + delta + state.templates.length) % state.templates.length;
-  const next = state.templates[idx];
-  const tpl = await (await fetch(`/api/template/${next.id}`)).json();
-  loadProject(tpl);
-  state.selectedWidgetId = null;
-  revealTabletHud();
-  showToast(`${idx + 1}/${state.templates.length}: ${tpl.name}`);
-}
-
-function toggleLiveCanBridge() {
-  const btn = $("tbCanLink");
-  if (state.canBridgeActive) {
-    state.canBridgeActive = false;
-    clearInterval(state.canBridgeTimer);
-    state.canBridgeTimer = null;
-    if (btn) { btn.classList.remove("tb-live-on"); btn.textContent = "📡 CAN Live"; }
-    showToast("Disconnected from CAN Bridge — back to Demo Simulator");
-    return;
-  }
-  const url = prompt("ESP32 Holley CAN Bridge URL (connect Samsung Tab to TermX-Wagon Wi-Fi first):", state.canBridgeUrl);
-  if (!url) return;
-  state.canBridgeUrl = url.trim();
-  state.canBridgeActive = true;
-  if (btn) { btn.classList.add("tb-live-on"); btn.textContent = "🟢 CAN LIVE"; }
-  showToast(`Connecting to Holley CAN Bridge at ${state.canBridgeUrl}...`);
-  state.canBridgeTimer = setInterval(async () => {
-    if (!state.canBridgeActive) return;
-    try {
-      const d = await (await fetch(state.canBridgeUrl, { cache: "no-store" })).json();
-      const v = state.sim.values;
-      if (d.rpm !== undefined) v.rpm = d.rpm;
-      if (d.vss !== undefined) v.vss = d.vss;
-      if (d.boost !== undefined) v.boost_psi = d.boost;
-      if (d.afr !== undefined) v.afr1 = d.afr;
-      if (d.fuel_lvl !== undefined) v.fuel_level = d.fuel_lvl;
-      if (d.oil !== undefined) v.oil_psi = d.oil;
-      if (d.fuel !== undefined) v.fuel_psi = d.fuel;
-      if (d.clt !== undefined) v.clt = d.clt;
-      if (d.trans !== undefined) v.trans_temp = d.trans;
-    } catch (_) {}
-  }, 60);
 }
 
 function animationLoop(now) {
@@ -1472,12 +1318,12 @@ function animationLoop(now) {
     sweepFrac = Math.sin(u * Math.PI); // Smooth 0 -> 1 -> 0 sweep!
   }
   if (state.project && state.renderer) {
-    if (!state.canBridgeActive) state.sim.step();
+    state.sim.step();
     state.audio.update(state.sim);
     if ($("tab-designer").classList.contains("active")) {
-      state.renderer.render(state.project, state.pageIdx, state.sim, state.tabletMode ? null : state.selectedWidgetId, {
-        showGrid: state.tabletMode ? false : $("chkGrid").checked,
-        showBounds: state.tabletMode ? false : $("chkShowBounds").checked,
+      state.renderer.render(state.project, state.pageIdx, state.sim, state.selectedWidgetId, {
+        showGrid: $("chkGrid").checked,
+        showBounds: $("chkShowBounds").checked,
         activeDragMode: state.dragOp ? state.dragOp.mode : null,
         bootPreview: state.bootPreview,
         sweepFrac,

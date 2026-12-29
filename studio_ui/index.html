@@ -2,13 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#07090d" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="manifest" href="/manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="/static/icon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TermX Dash Studio — Holley Terminator X Max ESP32 Builder</title>
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
@@ -30,7 +24,6 @@
     </div>
 
     <div class="top-actions">
-      <button id="btnTabletMode" class="btn btn-tablet" title="Fullscreen In-Car / Android Tablet Dash Mode (Swipe to change styles!)">📺 Tablet Mode</button>
       <button id="btnKeySweep" class="btn btn-secondary" title="Play Key-On Needle Sweep & Lamp Test">⚡ Sweep</button>
       <button id="btnNightMode" class="btn btn-secondary" title="Toggle Headlights-On Night Auto-Dimmer">🌙 Night</button>
       <button id="btnPreviewBoot" class="btn btn-secondary" title="Play Custom Boot Video/Image on Dash">▶ Boot</button>
@@ -173,18 +166,6 @@
             <img id="bootImg" class="boot-media hidden" alt="Custom Boot Animation" />
             <video id="bootVid" class="boot-media hidden" muted playsinline></video>
             <div class="boot-bar-wrap"><div id="bootBarFill" class="boot-bar-fill"></div></div>
-          </div>
-          <!-- FLOATING FULLSCREEN ANDROID TABLET / CAR DASH HUD BAR -->
-          <div id="tabletHudBar" class="tablet-hud-bar hidden">
-            <button id="tbPrevTpl" class="tb-btn" title="Previous Dash Style">◀ Style</button>
-            <span id="tbTplName" class="tb-title">Dash</span>
-            <button id="tbNextTpl" class="tb-btn" title="Next Dash Style">Style ▶</button>
-            <button id="tbBoot" class="tb-btn">▶ Boot</button>
-            <button id="tbSweep" class="tb-btn">⚡ Sweep</button>
-            <button id="tbNight" class="tb-btn">🌙 Night</button>
-            <button id="tbAudio" class="tb-btn">🔊 V8</button>
-            <button id="tbCanLink" class="tb-btn" title="Connect to ESP32 Holley CAN Wi-Fi Bridge at 192.168.4.1">📡 CAN Live</button>
-            <button id="tbExit" class="tb-btn tb-exit">✕ Edit</button>
           </div>
         </div>
       </div>
@@ -665,7 +646,6 @@
         <a class="guide-pill" href="#g-relays">🔘 5. Fuel Sender &amp; Touch Relays</a>
         <a class="guide-pill" href="#g-phone">📱 6. Change Layouts &amp; Update via Phone</a>
         <a class="guide-pill" href="#g-flash">💾 7. First-Time Flash &amp; SD Card</a>
-        <a class="guide-pill" href="#g-tablet">📺 8. Use an Android Samsung Tablet!</a>
       </div>
     </div>
 
@@ -1054,32 +1034,6 @@
           <li><b>Copy Files to MicroSD Card:</b> Format your 32GB microSD card as <b>FAT32</b>, then copy everything inside the generated <code>sd_card_files/</code> folder (including <code>boot.mjpeg</code>) onto the root of the microSD card and click it into the back of the Waveshare screen.</li>
           <li><b>Key On &amp; Enjoy!</b> Watch the custom boot explosion → needle sweep ceremony → live Holley Terminator X Max gauges!</li>
         </ol>
-      </div>
-    </div>
-
-    <!-- SECTION 8: USING AN ANDROID SAMSUNG TABLET AS YOUR REAL DASH -->
-    <div id="g-tablet" class="card guide-section">
-      <h2>8. Using an Android Samsung Galaxy Tab as Your Real Holley Dash!</h2>
-      <p class="muted">Already own an Android Samsung Tab? You can run <b>ALL 33 exact 60-FPS Studio dashboards</b> (including RealDash Glass, 3D Pistons, Spinning Turbo, LFA Ring, Bugatti Chrono, and WAGON Bomb Boot) edge-to-edge on your tablet!</p>
-      <div class="two-col-grid">
-        <div>
-          <h3 class="guide-subhead">A. Try It Right Now (Zero Hardware Needed!)</h3>
-          <ol class="guide-steps">
-            <li>Open your live website link in <b>Chrome</b> on your Samsung Tab (rotate tablet sideways into Landscape).</li>
-            <li>Tap the blue <b>📺 Tablet Mode</b> button in the top bar — the dash fills your entire Samsung Tab screen edge-to-edge and keeps the screen awake!</li>
-            <li><b>Swipe Left / Right</b> (or tap <b>◀ Style / Style ▶</b> at the top) to flip through all 33 dashboards, tap <b>▶ Boot</b> for the fullscreen WAGON Bomb explosion, and tap <b>🔊 V8</b> to hear the live engine!</li>
-            <li><b>Install as a Fullscreen App:</b> In Chrome tap <b>⋮ (top-right) → Add to Home screen</b> — you get a <b>TermX Dash</b> icon that launches straight into Fullscreen Car Mode with zero browser bars!</li>
-          </ol>
-        </div>
-        <div>
-          <h3 class="guide-subhead">B. Hook Your Samsung Tab to Real Holley Terminator X Max (~$20!)</h3>
-          <ol class="guide-steps">
-            <li>Buy a tiny <b>$8 ESP32-S3 Dev Board</b> + <b>$4 SN65HVD230 3.3V CAN Transceiver</b> (or Waveshare ESP32-S3 CAN module) and tuck it behind your dash wired to Holley <b>CAN_H / CAN_L</b> + 5V Buck Converter.</li>
-            <li>Flash TermX firmware once — the hidden ESP32 reads 1 Mbps Holley CAN and broadcasts Wi-Fi <code>TermX-Wagon</code> (`http://192.168.4.1/api/live`).</li>
-            <li>Mount your Samsung Tab on a magnetic dash mount with a USB-C fast charger, join <code>TermX-Wagon</code> Wi-Fi, open <b>TermX Dash</b>, and tap <b>📡 CAN Live</b> on the floating top bar!</li>
-            <li>Your Samsung Tab now receives live Holley RPM, MPH, Boost, AFR, Fuel, Oil, Coolant &amp; Trans Temp wirelessly at smooth real-time speeds — with zero cables going to the tablet!</li>
-          </ol>
-        </div>
       </div>
     </div>
   </main>
