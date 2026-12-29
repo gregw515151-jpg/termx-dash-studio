@@ -627,6 +627,27 @@ html, body {
   font-weight: 900; font-size: 11px; display: inline-flex; align-items: center; justify-content: center;
   flex-shrink: 0; margin-top: 1px;
 }
+
+/* SECTION 0: BEFORE YOU BUY 5" VS 7" CARDS */
+.choose-card {
+  background: #090f1b; border: 1px solid #223047; border-radius: 12px; padding: 14px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.choose-5in { border-top: 3px solid #22c55e; }
+.choose-7in { border-top: 3px solid #38bdf8; }
+.choose-head h3 { margin: 6px 0 0; font-size: 15px; color: #fff; }
+.choose-badge {
+  display: inline-block; font-size: 10px; font-weight: 900; letter-spacing: 0.7px;
+  padding: 2px 8px; border-radius: 999px;
+}
+.badge-green { background: rgba(34, 197, 94, 0.18); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.45); }
+.badge-cyan  { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.45); }
+.choose-needs {
+  background: #060a12; border: 1px solid #1d2a40; border-radius: 8px; padding: 10px 12px;
+  font-size: 12px; color: #cbd5e1; line-height: 1.55; margin-top: auto;
+}
+.choose-needs ul { margin: 6px 0 0; padding-left: 18px; }
+.choose-needs li { margin-bottom: 4px; }
 @media (max-width: 1024px) {
   .board-photo-grid { grid-template-columns: 1fr; }
 }

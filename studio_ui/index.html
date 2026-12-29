@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TermX Dash Studio — Holley Terminator X Max ESP32 Builder</title>
-  <link rel="stylesheet" href="/static/styles.css?v=2" />
+  <link rel="stylesheet" href="/static/styles.css?v=3" />
 </head>
 <body>
   <!-- TOP COMMAND HEADER -->
@@ -659,6 +659,7 @@
         <button id="btnPrintGuide" class="btn btn-secondary" style="white-space:nowrap">🖨 Print / Save PDF</button>
       </div>
       <div class="guide-jump-bar">
+        <a class="guide-pill" href="#g-choose">🎯 0. Before You Buy: 5" vs 7"</a>
         <a class="guide-pill" href="#g-parts">🛒 1. What to Buy &amp; Links</a>
         <a class="guide-pill" href="#g-boardphoto">📷 2. Real Board Photo &amp; Pinout</a>
         <a class="guide-pill" href="#g-diagram">🔌 3. Master Wiring Diagram</a>
@@ -667,6 +668,75 @@
         <a class="guide-pill" href="#g-relays">⛽ 6. Fuel Sender &amp; Touch Relays</a>
         <a class="guide-pill" href="#g-phone">📱 7. Phone Control &amp; OTA</a>
         <a class="guide-pill" href="#g-flash">💾 8. First-Time Flash &amp; SD</a>
+      </div>
+    </div>
+
+    <!-- SECTION 0: BEFORE YOU BUY — CHOOSE 5" VS 7" -->
+    <div id="g-choose" class="card guide-section">
+      <div class="section-header" style="flex-wrap:wrap;gap:8px">
+        <h2 style="margin:0">0. Before You Buy: Choose the 5" vs 7" Screen (What Each Can Do &amp; What You Need)</h2>
+        <span class="guide-cost-badge">Read This First Before Ordering Parts!</span>
+      </div>
+      <p class="muted">Both screens run the <b>exact same TermX dashboards</b> and both have <b>built-in Holley CAN</b>, Wi-Fi Phone Control, and a MicroSD slot — but the hardware on the back is different. Pick the one that fits your wagon best:</p>
+
+      <div class="two-col-grid" style="margin-bottom:14px">
+        <div class="choose-card choose-5in">
+          <div class="choose-head">
+            <span class="choose-badge badge-green">EASIEST WIRING</span>
+            <h3>Choose the Waveshare 5" S3 (~$48) If…</h3>
+          </div>
+          <ul class="guide-bullets">
+            <li><b>You want built-in 12V Turn Signal &amp; Relay screw terminals:</b> Has <b>2 built-in 12V-safe inputs</b> (<code>#18–19 DI0/DI1</code> — screw Left &amp; Right Turn wires straight in!) and <b>2 built-in relay outputs</b> (<code>#17 DO0/DO1</code> for Exhaust Cutout / Fan).</li>
+            <li><b>Tighter classic wagon dash opening:</b> 5" fits easily into vintage instrument bezels without cutting metal.</li>
+          </ul>
+          <div class="choose-needs">
+            <b>Exact Parts Needed for the 5" Build:</b>
+            <ul>
+              <li><b>Required:</b> Waveshare 5" S3 + Holley <code>558-465</code> Splitter (+ <code>570-229</code> plug) + 12V→5V 3A Buck + 5A Fuse Tap + 32GB MicroSD</li>
+              <li><b>For Direct Fuel Sender (without Holley I/O):</b> Add <b>$4 ADS1115 I2C</b> + 100Ω resistor (screws into <code>#14</code> I2C)</li>
+              <li><b>For High Beam &amp; Night-Dimmer too:</b> Use spare Holley Inputs <i>OR</i> add the <b>$7 4-Ch PC817 Opto Board</b></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="choose-card choose-7in">
+          <div class="choose-head">
+            <span class="choose-badge badge-cyan">BIG PRO-DASH SIZE</span>
+            <h3>Choose the Waveshare 7" S3 (~$55) If…</h3>
+          </div>
+          <ul class="guide-bullets">
+            <li><b>You want the big 7" Holley Pro-Dash look:</b> Huge, ultra-readable gauges across the whole dash cluster.</li>
+            <li><b>Built-in Direct Fuel Sender port (<code>#8 Sensor AD</code>):</b> Already wired to free <code>GPIO 6</code> with <code>3V3</code> &amp; <code>GND</code> right next to it — just add one <b>10¢ 100Ω resistor</b> (no ADS1115 needed!).</li>
+            <li><b>Heads-up:</b> Does <b>NOT</b> have built-in 12V turn-signal or relay screw terminals (see below!).</li>
+          </ul>
+          <div class="choose-needs">
+            <b>Exact Parts Needed for the 7" Build:</b>
+            <ul>
+              <li><b>Required:</b> Waveshare 7" S3 + Holley <code>558-465</code> Splitter (+ <code>570-229</code> plug) + 12V→5V 3A USB-C Buck + 5A Fuse Tap + 32GB MicroSD + 100Ω Resistor</li>
+              <li><b>For Turn Signals, High Beam &amp; Night-Dimmer:</b> Either wire them into spare <b>Holley Terminator X Max 12V Inputs</b> (zero extra boards!) <i>OR</i> add the <b>$7 4-Ch PC817 Opto Board + $3 PCF8574 I2C Expander</b> (plugs straight into <code>#10 I2C</code> for 8 extra inputs/outputs!)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Feature / Capability</th>
+              <th>Waveshare 5" S3 (~$48)</th>
+              <th>Waveshare 7" S3 (~$55)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><b>Built-In Holley 1 Mbps CAN Bus</b></td><td><b style="color:#4ade80">YES</b> — Green screw terminals (<code>#15</code>)</td><td><b style="color:#4ade80">YES</b> — 2-pin plug (<code>#9</code>)</td></tr>
+            <tr><td><b>Built-In 12V Turn Signal Inputs</b></td><td><b style="color:#4ade80">YES (2×)</b> — <code>#18–19 DI0/DI1</code> (5–36V safe!)</td><td><b style="color:#fbbf24">Add-On</b> — Use Holley Inputs <i>or</i> $7 PC817 + $3 PCF8574</td></tr>
+            <tr><td><b>Built-In Relay Outputs (Cutout/Fan)</b></td><td><b style="color:#4ade80">YES (2×)</b> — <code>#17 DO0/DO1</code> isolated outputs</td><td><b style="color:#fbbf24">Add-On</b> — Use $3 PCF8574 I2C + $8 Relay Board</td></tr>
+            <tr><td><b>Built-In Direct Fuel Sender Pin</b></td><td><b style="color:#fbbf24">Add-On</b> — $4 ADS1115 on I2C screws (<code>#14</code>)</td><td><b style="color:#4ade80">YES</b> — Built-in <code>#8 Sensor AD</code> (GPIO 6 + 100Ω)</td></tr>
+            <tr><td><b>Car Power Input</b></td><td>USB-C 5V (<code>#3</code>) or 7–36V screws (<code>#13</code>) <i>(5V buck best!)</i></td><td>USB-C 5V (<code>#6</code>) from $9 12V→5V 3A Buck Converter</td></tr>
+            <tr><td><b>MicroSD Boot Video + Wi-Fi Phone OTA</b></td><td><b style="color:#4ade80">YES</b> (<code>#2</code> TF Card)</td><td><b style="color:#4ade80">YES</b> (<code>#4</code> TF Card)</td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
 
@@ -741,12 +811,13 @@
               </td>
             </tr>
             <tr>
-              <td><b>4-Channel PC817 12V-to-3.3V Optocoupler Isolation Board</b></td>
+              <td><b>4-Channel PC817 12V-to-3.3V Optocoupler + Optional PCF8574 I2C Expander</b></td>
               <td><span class="tag-req">FOR SIGNALS</span></td>
-              <td><b>~$7</b></td>
-              <td><b>Saves your ESP32!</b> Safely translates your wagon's 12V Left Turn, Right Turn, High Beam &amp; Headlight wires into 3.3V signals with complete optical isolation.</td>
+              <td><b>~$7–$10</b></td>
+              <td><b>Saves your ESP32!</b> Safely converts 12V Left Turn, Right Turn, High Beam &amp; Dash Lights into 3.3V signals. <i>(7" builders: add the $3 PCF8574 to plug all 4 signals straight into the <code>#10 I2C</code> port!)</i></td>
               <td class="link-cell">
-                <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=PC817+4+channel+12V+to+3.3V+optocoupler+isolation+board">Amazon ↗</a>
+                <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=PC817+4+channel+12V+to+3.3V+optocoupler+isolation+board">PC817 Opto ↗</a>
+                <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=PCF8574+I2C+IO+expander+board">PCF8574 I2C ↗</a>
               </td>
             </tr>
             <tr>
@@ -818,7 +889,7 @@
             <div class="pin-item pin-pwr"><span class="pin-num">3</span><div><b>USB-C Power &amp; PC Flashing Port</b><br/>Plug into PC for first flash, then plug your <b>12V→5V 3A Buck Converter</b> here! <i>(Or use <b>⑬ VIN/GND</b> 7–36V screws.)</i></div></div>
             <div class="pin-item pin-sd"><span class="pin-num">2</span><div><b><code>TF CARD</code> MicroSD Slot</b><br/>Insert 32GB FAT32 card with <code>/boot.mjpeg</code> (WAGON Bomb Boot) + 20Hz CSV datalogs!</div></div>
             <div class="pin-item pin-fuel"><span class="pin-num">14</span><div><b><code>VOUT / GND / SDA / SCL</code> — I2C Screw Terminals (Direct Fuel!)</b><br/>Connect your <b>$4 ADS1115 16-Bit ADC</b> here (<code>SDA</code>=GPIO8, <code>SCL</code>=GPIO9) to wire your gas tank sender straight to the screen! <i>(Set jumper ⑳ to 3.3V.)</i></div></div>
-            <div class="pin-item pin-sig"><span class="pin-num">18–19</span><div><b><code>DI_COM / GND / DI0 / DI1</code> — Built-In 5–36V Opto Inputs</b><br/>2 onboard optically isolated 12V inputs (tie <code>DI_COM</code> to Chassis GND) + use $7 4-Ch PC817 board if wiring all 4 signals.</div></div>
+            <div class="pin-item pin-sig"><span class="pin-num">18–19</span><div><b><code>DI_COM / GND / DI0 / DI1</code> — Built-In 12V-Safe Turn Signal Inputs!</b><br/><b>Direct 3-wire hookup (no extra board needed!):</b> <code>DI_COM</code> (#18 left) → <b>Chassis GND</b> · <code>DI0</code> (#19 left) → <b>Left Turn +12V</b> · <code>DI1</code> (#19 right) → <b>Right Turn +12V</b>! <i>(Protected by onboard opto chips #6, rated 5–36V.)</i></div></div>
             <div class="pin-item pin-sig"><span class="pin-num">17</span><div><b><code>DO0 / DO1</code> — Built-In Isolated Outputs</b><br/>2 onboard isolated outputs to trigger 12V Bosch relays (Exhaust Cutout / Cooling Fan Override).</div></div>
             <div class="pin-item"><span class="pin-num">4–5</span><div><b><code>BOOT</code> &amp; <code>RESET</code> Buttons</b><br/>Hold <code>BOOT</code> + tap <code>RESET</code> if Windows ever fails to auto-enter USB flash mode.</div></div>
           </div>
