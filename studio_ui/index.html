@@ -814,7 +814,7 @@
           <div class="pinout-legend">
             <h3 class="guide-subhead" style="margin-top:0">Where Every Wagon Wire Goes on the 5" Board:</h3>
             <div class="pin-item pin-can"><span class="pin-num">15</span><div><b>Holley CAN Bus (<code>CAN_L</code> / <code>CAN_H</code> Green Screws)</b><br/>Orange/Black → <code>CAN_H</code> · Solid Orange → <code>CAN_L</code></div></div>
-            <div class="pin-item pin-can"><span class="pin-num">9</span><div><b>CAN <code>120R</code> Termination DIP Switch</b><br/>Flip top <code>CAN</code> switch <b>ON</b> if this dash is the end of the CAN bus (OFF if handheld terminates end).</div></div>
+            <div class="pin-item pin-can"><span class="pin-num">9</span><div><b>CAN <code>120R</code> Switch ("Echo Absorber" Resistor)</b><br/><b>Keeping your 3.5" Holley handheld plugged in?</b> Flip top <code>CAN</code> switch <b>OFF</b> (handheld already has one). <b>Removing the handheld?</b> Flip it <b>ON</b>. <i>(Wrong position can't hurt anything!)</i></div></div>
             <div class="pin-item pin-pwr"><span class="pin-num">3</span><div><b>USB-C Power &amp; PC Flashing Port</b><br/>Plug into PC for first flash, then plug your <b>12V→5V 3A Buck Converter</b> here! <i>(Or use <b>⑬ VIN/GND</b> 7–36V screws.)</i></div></div>
             <div class="pin-item pin-sd"><span class="pin-num">2</span><div><b><code>TF CARD</code> MicroSD Slot</b><br/>Insert 32GB FAT32 card with <code>/boot.mjpeg</code> (WAGON Bomb Boot) + 20Hz CSV datalogs!</div></div>
             <div class="pin-item pin-fuel"><span class="pin-num">14</span><div><b><code>VOUT / GND / SDA / SCL</code> — I2C Screw Terminals (Direct Fuel!)</b><br/>Connect your <b>$4 ADS1115 16-Bit ADC</b> here (<code>SDA</code>=GPIO8, <code>SCL</code>=GPIO9) to wire your gas tank sender straight to the screen! <i>(Set jumper ⑳ to 3.3V.)</i></div></div>
@@ -835,7 +835,7 @@
           <div class="pinout-legend">
             <h3 class="guide-subhead" style="margin-top:0">Where Every Wagon Wire Goes on the 7" Board:</h3>
             <div class="pin-item pin-can"><span class="pin-num">9</span><div><b>Holley CAN Bus (<code>CAN</code> 2-Pin Plug: <code>H</code> / <code>L</code>)</b><br/>Orange/Black → <code>H</code> (GPIO20 TX) · Solid Orange → <code>L</code> (GPIO19 RX).</div></div>
-            <div class="pin-item pin-can"><span class="pin-num">13</span><div><b><code>CAN 120R</code> Jumper Pin</b><br/>Place yellow jumper on <code>120R</code> if end-of-bus, or on <code>NC</code> if handheld terminates end.</div></div>
+            <div class="pin-item pin-can"><span class="pin-num">13</span><div><b><code>CAN 120R</code> Little Yellow Cap ("Echo Absorber" Resistor)</b><br/><b>Keeping your 3.5" Holley handheld plugged in?</b> Slide yellow cap to <b><code>NC</code> (OFF)</b> — handheld already has one. <b>Removing the handheld?</b> Slide yellow cap to <b><code>120R</code> (ON)</b>. <i>(Can't hurt anything if backwards!)</i></div></div>
             <div class="pin-item pin-fuel"><span class="pin-num">8</span><div><b><code>Sensor AD</code> (<code>3V3 / GND / AD</code>) — BUILT-IN DIRECT FUEL PORT!</b><br/><b>Awesome 7" bonus:</b> <code>AD</code> is already wired to free <b>GPIO 6 (ADC1)</b> right next to <code>3V3</code> &amp; <code>GND</code>! Put your <code>100Ω</code> resistor between <code>3V3</code> &amp; <code>AD</code>, connect your gas tank wire to <code>AD</code>, tie <code>GND</code> to chassis — <b>no ADS1115 needed!</b></div></div>
             <div class="pin-item pin-fuel"><span class="pin-num">10</span><div><b><code>I2C</code> 4-Pin Header (<code>VCC / GND / SDA / SCL</code>)</b><br/>Optional expansion port for extra ADS1115 analog channels or I2C sensors (jumper ⑱ selects 3.3V/5V).</div></div>
             <div class="pin-item pin-pwr"><span class="pin-num">6</span><div><b><code>UART1</code> USB-C Port (Flash &amp; 5V Buck Power!)</b><br/>Plug into PC to flash firmware, and plug your <b>12V→5V 3A Buck Converter</b> here in the car! <i>(Make sure slide switch ⑮ is on <code>UART1</code>.)</i></div></div>
@@ -843,6 +843,11 @@
             <div class="pin-item"><span class="pin-num">16–17</span><div><b><code>BOOT</code> &amp; <code>RESET</code> Buttons</b><br/>Hold <code>BOOT</code> + tap <code>RESET</code> if needed during initial USB flash.</div></div>
           </div>
         </div>
+      </div>
+      <div class="guide-callout callout-info" style="margin-top:14px">
+        <b>Plain-English Guide — What Does "120R" / "NC" Mean?</b> Holley's CAN wires run at 1 million bits/sec. Without a <code>120 Ω</code> ("120R") echo-absorber resistor at <b>each end</b> of the wire, data signals bounce back and glitch. Your <b>Holley Terminator X Max ECU</b> already has one built in, so the dash side just needs <b>one</b> more:
+        <b>(1) Keeping your 3.5" Holley handheld plugged in via the Y-splitter?</b> Set <code>120R</code> to <b>OFF / <code>NC</code></b> (<code>NC</code> = "Not Connected", just a parking spot so you don't lose the yellow cap — your handheld already has the resistor!).
+        <b>(2) Unplugging/removing the handheld so this screen is your only dash?</b> Set <code>120R</code> to <b>ON</b>. Putting it on the wrong side <b>cannot fry or break anything</b> — worst case the gauges just won't show live data until you flip it!
       </div>
     </div>
 
@@ -958,7 +963,7 @@
             </ul>
           </li>
           <li><b>Twist the CAN-H &amp; CAN-L pair</b> (~1 twist per inch) all the way from the ECU to the dash. Keep away from spark plug wires &amp; ignition coils.</li>
-          <li><b>120Ω Termination Jumper:</b> Turn the little onboard <code>120R</code> switch <b>ON</b> if this dash is the last device on the CAN branch; leave <b>OFF</b> if your handheld is already terminating the end.</li>
+          <li><b>120R Switch / Yellow Cap ("Echo Absorber"):</b> Keeping your 3.5" Holley handheld plugged in too? Leave <code>120R</code> <b>OFF / <code>NC</code></b> (handheld already has it). Unplugging the handheld? Set <code>120R</code> <b>ON</b>. Can't hurt anything if flipped!</li>
           <li><b>Why It's 100% Safe for Your ECU:</b> TermX firmware runs ESP32 TWAI in <code>LISTEN_ONLY</code> mode at 1 Mbps — it passively reads live Holley broadcasts and can <i>never</i> write or corrupt your tune!</li>
         </ol>
         <div class="guide-callout callout-warn">
