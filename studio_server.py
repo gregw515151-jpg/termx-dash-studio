@@ -238,6 +238,11 @@ async def api_build_flash(payload: FlashPayload):
     return StreamingResponse(stream(), media_type="text/plain")
 
 
+@app.get("/manifest.json")
+def serve_manifest():
+    return FileResponse(UI_DIR / "manifest.json", media_type="application/manifest+json")
+
+
 @app.get("/")
 def serve_index():
     return FileResponse(UI_DIR / "index.html")

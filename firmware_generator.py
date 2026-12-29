@@ -1913,6 +1913,7 @@ void WifiPortal::begin() {
         server.send(200, "text/plain", next ? "Night Mode ON" : "Day Mode ON");
     });
     server.on("/api/live", HTTP_GET, []() {
+        server.sendHeader("Access-Control-Allow-Origin", "*");
         const auto& s = holleyCan.state();
         char json[320];
         snprintf(json, sizeof(json),
