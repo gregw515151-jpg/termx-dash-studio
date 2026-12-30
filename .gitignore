@@ -7,6 +7,7 @@ projects/*.json
 media_uploads/*
 !media_uploads/.gitkeep
 !media_uploads/wagon_bomb_boot*
+!media_uploads/camaro_89_burnout_boot*
 !media_uploads/library.json
 .DS_Store
 Thumbs.db
