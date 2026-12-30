@@ -4362,12 +4362,313 @@ class DashCanvasRenderer {
     ctx.restore();
   }
 
-  /* ==================== INTERACTIVE TOUCH RELAY / FUNCTION BUTTON ==================== */
+  /* ==================== INTERACTIVE TOUCH RELAY / FUNCTION SWITCHES (5 REAL STYLES!) ==================== */
   _drawTouchButton(ctx, w, accent, settings, opts) {
     const isOn = !!w.btn_active || (w.btn_action === "night_mode" && opts.nightMode);
     const col = w.color || "#EF4444";
+    const style = w.btn_style || "tactile_pad";
+    const isLog = w.btn_action === "holley_log" || w.btn_action === "sd_log";
+    const pulse = 0.55 + 0.45 * Math.sin(performance.now() / 220);
+    const onWord = isLog ? "● REC" : "● ON";
+    const offWord = "○ OFF";
+    const title = (w.label || "SWITCH").toUpperCase();
+    const cx = w.x + w.w / 2;
 
-    // 3D Tactile Push-Button Housing
+    // 1) 3D BILLET CHROME BAT-HANDLE TOGGLE SWITCH
+    if (style === "billet_toggle") {
+      this.roundRect(ctx, w.x, w.y, w.w, w.h, 10);
+      const plateG = ctx.createLinearGradient(w.x, w.y, w.x + w.w, w.y + w.h);
+      plateG.addColorStop(0, "#2B3444");
+      plateG.addColorStop(0.5, "#141A24");
+      plateG.addColorStop(1, "#0B0F17");
+      ctx.fillStyle = plateG;
+      ctx.fill();
+      ctx.lineWidth = isOn ? 2 : 1.4;
+      ctx.strokeStyle = isOn ? col : "#475569";
+      if (isOn) { ctx.shadowColor = col; ctx.shadowBlur = 12; }
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // 4 corner billet hex screws
+      const sp = 7;
+      [[w.x + sp, w.y + sp], [w.x + w.w - sp, w.y + sp], [w.x + sp, w.y + w.h - sp], [w.x + w.w - sp, w.y + w.h - sp]].forEach(([sx, sy]) => {
+        ctx.beginPath();
+        ctx.arc(sx, sy, 2.3, 0, Math.PI * 2);
+        ctx.fillStyle = "#64748B";
+        ctx.fill();
+      });
+
+      // Top Label
+      ctx.fillStyle = isOn ? "#FFFFFF" : "#CBD5E1";
+      ctx.font = `900 ${Math.max(9, Math.min(12, w.w * 0.105))}px Inter, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(title, cx, w.y + 13);
+
+      // Left-side Jewel Indicator LED + Right-side ON/OFF pill
+      const midY = w.y + w.h * 0.54;
+      const ledX = w.x + Math.max(18, w.w * 0.2);
+      ctx.beginPath();
+      ctx.arc(ledX, midY, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = isOn ? col : "#1E293B";
+      if (isOn) { ctx.shadowColor = col; ctx.shadowBlur = 14 * pulse; }
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = isOn ? "#FFFFFF" : "#475569";
+      ctx.stroke();
+
+      // Chrome Hex Nut Collar in center
+      const nutR = Math.min(12, w.h * 0.19);
+      ctx.beginPath();
+      ctx.arc(cx, midY, nutR, 0, Math.PI * 2);
+      const nutG = ctx.createRadialGradient(cx - 3, midY - 3, 2, cx, midY, nutR);
+      nutG.addColorStop(0, "#F8FAFC");
+      nutG.addColorStop(0.6, "#94A3B8");
+      nutG.addColorStop(1, "#334155");
+      ctx.fillStyle = nutG;
+      ctx.fill();
+      ctx.strokeStyle = "#0F172A";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // 3D Chrome Bat Handle — FLIPS UP when ON, FLIPS DOWN when OFF!
+      const tipY = isOn ? (midY - Math.min(18, w.h * 0.28)) : (midY + Math.min(18, w.h * 0.28));
+      const batG = ctx.createLinearGradient(cx - 6, midY, cx + 6, tipY);
+      batG.addColorStop(0, "#475569");
+      batG.addColorStop(0.5, "#F8FAFC");
+      batG.addColorStop(1, isOn ? "#FFFFFF" : "#94A3B8");
+      ctx.beginPath();
+      ctx.moveTo(cx - 3.5, midY);
+      ctx.lineTo(cx - 6, tipY);
+      ctx.arc(cx, tipY, 6, Math.PI, 0, !isOn);
+      ctx.lineTo(cx + 3.5, midY);
+      ctx.closePath();
+      ctx.fillStyle = batG;
+      ctx.fill();
+      ctx.strokeStyle = "#1E293B";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Crisp ON / OFF Badge at bottom
+      const badgeW = Math.min(54, w.w * 0.52);
+      this.roundRect(ctx, cx - badgeW / 2, w.y + w.h - 17, badgeW, 13, 4);
+      ctx.fillStyle = isOn ? col : "#1E293B";
+      ctx.fill();
+      ctx.fillStyle = isOn ? "#FFFFFF" : "#94A3B8";
+      ctx.font = "900 8.5px Inter, sans-serif";
+      ctx.fillText(isOn ? onWord : offWord, cx, w.y + w.h - 10.5);
+      return;
+    }
+
+    // 2) FIGHTER-JET RED MISSILE SAFETY GUARD SWITCH
+    if (style === "missile_guard") {
+      this.roundRect(ctx, w.x, w.y, w.w, w.h, 10);
+      ctx.fillStyle = "#0B0F17";
+      ctx.fill();
+      ctx.lineWidth = isOn ? 2.2 : 1.5;
+      ctx.strokeStyle = isOn ? col : "#475569";
+      if (isOn) { ctx.shadowColor = col; ctx.shadowBlur = 14; }
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Yellow/black hazard stripe strip at top
+      ctx.save();
+      this.roundRect(ctx, w.x + 4, w.y + 4, w.w - 8, 15, 5);
+      ctx.fillStyle = isOn ? col : "#1E293B";
+      ctx.fill();
+      ctx.fillStyle = isOn ? "#FFFFFF" : "#CBD5E1";
+      ctx.font = `900 ${Math.max(8.5, Math.min(11, w.w * 0.095))}px Inter, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(title, cx, w.y + 11.5);
+      ctx.restore();
+
+      const bodyY = w.y + 23;
+      const bodyH = w.h - 42;
+      const guardW = Math.min(46, w.w * 0.44);
+
+      if (isOn) {
+        // Guard flipped OPEN (parked upright glow at top) + glowing ARMED toggle exposed!
+        this.roundRect(ctx, cx - guardW / 2, bodyY, guardW, Math.max(10, bodyH * 0.34), 4);
+        ctx.fillStyle = "rgba(239, 68, 68, 0.85)";
+        ctx.strokeStyle = "#FCA5A5";
+        ctx.lineWidth = 1.5;
+        ctx.fill();
+        ctx.stroke();
+        // Exposed glowing toggle bat
+        ctx.beginPath();
+        ctx.arc(cx, bodyY + bodyH * 0.68, 8, 0, Math.PI * 2);
+        ctx.fillStyle = "#F8FAFC";
+        ctx.shadowColor = col;
+        ctx.shadowBlur = 14 * pulse;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.beginPath();
+        ctx.arc(cx, bodyY + bodyH * 0.68, 4, 0, Math.PI * 2);
+        ctx.fillStyle = col;
+        ctx.fill();
+      } else {
+        // Red safety flip cover CLOSED over switch
+        this.roundRect(ctx, cx - guardW / 2, bodyY + 2, guardW, Math.max(18, bodyH - 4), 6);
+        const cg = ctx.createLinearGradient(cx - guardW / 2, bodyY, cx + guardW / 2, bodyY + bodyH);
+        cg.addColorStop(0, "#B91C1C");
+        cg.addColorStop(0.5, "#DC2626");
+        cg.addColorStop(1, "#7F1D1D");
+        ctx.fillStyle = cg;
+        ctx.fill();
+        ctx.strokeStyle = "#F87171";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.fillStyle = "rgba(255,255,255,0.85)";
+        ctx.font = "900 8px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("SAFE", cx, bodyY + bodyH * 0.5);
+      }
+
+      // Bottom ARMED/ON vs OFF pill
+      const pw = Math.min(72, w.w - 16);
+      this.roundRect(ctx, cx - pw / 2, w.y + w.h - 17, pw, 13, 4);
+      ctx.fillStyle = isOn ? col : "#1E293B";
+      ctx.fill();
+      ctx.fillStyle = isOn ? "#FFFFFF" : "#94A3B8";
+      ctx.font = "900 8.5px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(isOn ? (isLog ? "● REC ON" : "● ARMED ON") : "○ SAFE OFF", cx, w.y + w.h - 10.5);
+      return;
+    }
+
+    // 3) 3D ILLUMINATED CAR ROCKER SWITCH
+    if (style === "rocker") {
+      this.roundRect(ctx, w.x, w.y, w.w, w.h, 10);
+      ctx.fillStyle = "#0A0E17";
+      ctx.fill();
+      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = isOn ? col : "#334155";
+      if (isOn) { ctx.shadowColor = col; ctx.shadowBlur = 12; }
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Left Title + Status, Right 3D Illuminated Rocker Paddle
+      const padW = Math.min(34, w.w * 0.30);
+      const padH = Math.max(28, w.h - 16);
+      const padX = w.x + w.w - padW - 9;
+      const padY = w.y + (w.h - padH) / 2;
+
+      // Recessed socket
+      this.roundRect(ctx, padX - 2, padY - 2, padW + 4, padH + 4, 6);
+      ctx.fillStyle = "#020617";
+      ctx.fill();
+
+      // Rocker paddle gradient tilts visibly UP (ON) vs DOWN (OFF)
+      this.roundRect(ctx, padX, padY, padW, padH, 5);
+      const rg = ctx.createLinearGradient(padX, padY, padX, padY + padH);
+      if (isOn) {
+        rg.addColorStop(0, col);
+        rg.addColorStop(0.52, "#1E293B");
+        rg.addColorStop(1, "#090D16");
+      } else {
+        rg.addColorStop(0, "#0F172A");
+        rg.addColorStop(0.48, "#1E293B");
+        rg.addColorStop(1, "#334155");
+      }
+      ctx.fillStyle = rg;
+      ctx.fill();
+      ctx.strokeStyle = isOn ? "#FFFFFF" : "#475569";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      // Illuminated I / O symbols on rocker
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = "900 10px Inter, sans-serif";
+      ctx.fillStyle = isOn ? "#FFFFFF" : "#475569";
+      ctx.fillText("I", padX + padW / 2, padY + padH * 0.25);
+      ctx.fillStyle = isOn ? "#64748B" : "#CBD5E1";
+      ctx.fillText("O", padX + padW / 2, padY + padH * 0.76);
+
+      // Left side label & bold ON/OFF pill
+      const leftCx = w.x + (padX - w.x) / 2;
+      ctx.fillStyle = isOn ? "#FFFFFF" : "#CBD5E1";
+      ctx.font = `900 ${Math.max(9.5, Math.min(13, w.w * 0.105))}px Inter, sans-serif`;
+      ctx.fillText(title, leftCx, w.y + w.h * 0.34);
+
+      const pillW = Math.min(58, (padX - w.x) - 14);
+      this.roundRect(ctx, leftCx - pillW / 2, w.y + w.h * 0.56, pillW, 16, 8);
+      ctx.fillStyle = isOn ? col : "#1E293B";
+      ctx.fill();
+      ctx.fillStyle = isOn ? "#FFFFFF" : "#94A3B8";
+      ctx.font = "900 9px Inter, sans-serif";
+      ctx.fillText(isOn ? onWord : offWord, leftCx, w.y + w.h * 0.56 + 8);
+      return;
+    }
+
+    // 4) BILLET ROUND / HALO MOTORSPORT PUSH-BUTTON (GREAT FOR HOLLEY LOG!)
+    if (style === "race_push") {
+      this.roundRect(ctx, w.x, w.y, w.w, w.h, 12);
+      const bg = ctx.createLinearGradient(w.x, w.y, w.x, w.y + w.h);
+      bg.addColorStop(0, isOn ? "#261015" : "#151C29");
+      bg.addColorStop(1, "#070A10");
+      ctx.fillStyle = bg;
+      ctx.fill();
+      ctx.lineWidth = isOn ? 2.2 : 1.4;
+      ctx.strokeStyle = isOn ? col : "#334155";
+      if (isOn) { ctx.shadowColor = col; ctx.shadowBlur = 16 * pulse; }
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Billet LED Halo Ring Button on left
+      const r = Math.min(18, w.h * 0.34);
+      const bx = w.x + r + 12;
+      const by = w.y + w.h / 2;
+
+      // Outer chrome ring
+      ctx.beginPath();
+      ctx.arc(bx, by, r + 3, 0, Math.PI * 2);
+      ctx.fillStyle = "#475569";
+      ctx.fill();
+
+      // Glowing LED Halo Ring
+      ctx.beginPath();
+      ctx.arc(bx, by, r, 0, Math.PI * 2);
+      ctx.fillStyle = isOn ? col : "#1E293B";
+      if (isOn) { ctx.shadowColor = col; ctx.shadowBlur = 16 * pulse; }
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Inner brushed push face
+      ctx.beginPath();
+      ctx.arc(bx, by, r * 0.72, 0, Math.PI * 2);
+      const fg = ctx.createRadialGradient(bx - 3, by - 3, 1, bx, by, r * 0.72);
+      fg.addColorStop(0, isOn ? "#FFFFFF" : "#64748B");
+      fg.addColorStop(0.5, isOn ? col : "#1E293B");
+      fg.addColorStop(1, "#090D16");
+      ctx.fillStyle = fg;
+      ctx.fill();
+
+      // Right-side Title + Clear ON / OFF status badge
+      const textX = bx + r + 10;
+      const availW = w.x + w.w - textX - 8;
+      const textCx = textX + availW / 2;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = isOn ? "#FFFFFF" : "#E2E8F0";
+      ctx.font = `900 ${Math.max(9.5, Math.min(13, availW * 0.14))}px Inter, sans-serif`;
+      ctx.fillText(title, textCx, w.y + w.h * 0.34);
+
+      const bw = Math.min(64, availW);
+      this.roundRect(ctx, textCx - bw / 2, w.y + w.h * 0.56, bw, 16, 8);
+      ctx.fillStyle = isOn ? col : "#1E293B";
+      ctx.fill();
+      ctx.fillStyle = isOn ? "#FFFFFF" : "#94A3B8";
+      ctx.font = "900 9px Inter, sans-serif";
+      ctx.fillText(isOn ? onWord : offWord, textCx, w.y + w.h * 0.56 + 8);
+      return;
+    }
+
+    // 5) DEFAULT: MOTEC / PRO-DASH BACKLIT LED TACTILE KEYPAD BUTTON
     this.roundRect(ctx, w.x, w.y, w.w, w.h, 10);
     const bgG = ctx.createLinearGradient(w.x, w.y, w.x, w.y + w.h);
     if (isOn) {
@@ -4385,24 +4686,30 @@ class DashCanvasRenderer {
     ctx.strokeStyle = isOn ? "#FFFFFF" : (w.bezel_color || "#475569");
     ctx.stroke();
 
-    // Status LED pill at top of button
-    const ledW = Math.min(36, w.w * 0.36);
-    this.roundRect(ctx, w.x + w.w / 2 - ledW / 2, w.y + 6, ledW, 4, 2);
+    // Glowing Top Status LED bar
+    const ledW = Math.min(44, w.w * 0.42);
+    this.roundRect(ctx, cx - ledW / 2, w.y + 6, ledW, 4.5, 2.5);
     ctx.fillStyle = isOn ? "#FFFFFF" : "#334155";
     ctx.fill();
 
     // Button Title
     ctx.fillStyle = isOn ? "#FFFFFF" : "#E2E8F0";
-    ctx.font = `900 ${Math.max(10, Math.min(14, w.h * 0.28))}px Inter, sans-serif`;
+    ctx.font = `900 ${Math.max(10, Math.min(13.5, w.h * 0.25))}px Inter, sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText((w.label || "SWITCH").toUpperCase(), w.x + w.w / 2, w.y + w.h * 0.50);
+    ctx.fillText(title, cx, w.y + w.h * 0.46);
 
-    // State / GPIO sub-label
-    const subTxt = isOn ? "ACTIVE ●" : (w.btn_gpio ? `GPIO ${w.btn_gpio}` : "TAP TO TOGGLE");
-    ctx.fillStyle = isOn ? "#FEF08A" : "#64748B";
-    ctx.font = "800 9px Inter, sans-serif";
-    ctx.fillText(subTxt, w.x + w.w / 2, w.y + w.h - 9);
+    // Clear High-Contrast ON / OFF Badge Pill
+    const pw = Math.min(62, w.w - 18);
+    this.roundRect(ctx, cx - pw / 2, w.y + w.h - 19, pw, 14, 7);
+    ctx.fillStyle = isOn ? "rgba(0,0,0,0.45)" : "#0F172A";
+    ctx.fill();
+    ctx.strokeStyle = isOn ? "#FEF08A" : "#334155";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = isOn ? "#FEF08A" : "#94A3B8";
+    ctx.font = "900 8.8px Inter, sans-serif";
+    ctx.fillText(isOn ? onWord : offWord, cx, w.y + w.h - 12);
   }
 
   /* ==================== 2. ICONIC HOLLEY / F1 SWEPT HOCKEY-STICK TACH ==================== */

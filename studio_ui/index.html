@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Russo+One&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=10" />
+  <link rel="stylesheet" href="/static/styles.css?v=11" />
 </head>
 <body>
   <!-- WELCOME USA · 1989 TURBO CAMARO STARTUP SPLASH -->
@@ -92,6 +92,15 @@
       </div>
 
       <div class="panel-section">
+        <div class="section-header"><span>TOUCH SWITCHES &amp; HOLLEY LOG (ON / OFF)</span></div>
+        <div class="palette-grid" style="margin-bottom:10px">
+          <button class="palette-btn palette-switch" data-add="touch_btn" data-preset="holley_log"><b>🔴</b><span>Holley ECU Log</span></button>
+          <button class="palette-btn palette-switch" data-add="touch_btn" data-preset="billet_toggle"><b>🎛</b><span>Billet Toggle</span></button>
+          <button class="palette-btn palette-switch" data-add="touch_btn" data-preset="missile_guard"><b>🚀</b><span>Missile Guard</span></button>
+          <button class="palette-btn palette-switch" data-add="touch_btn" data-preset="rocker"><b>💡</b><span>Rocker Switch</span></button>
+          <button class="palette-btn palette-switch" data-add="touch_btn" data-preset="race_push"><b>🔘</b><span>Race Push-Btn</span></button>
+          <button class="palette-btn palette-switch" data-add="touch_btn" data-preset="tactile_pad"><b>⚡</b><span>LED Key Pad</span></button>
+        </div>
         <div class="section-header"><span>REALDASH / OEM GLASS COCKPIT</span></div>
         <div class="palette-grid" style="margin-bottom:10px">
           <button class="palette-btn palette-realdash" data-add="rd_glass_dial"><b>💠</b><span>OEM Glass Dial</span></button>
@@ -117,7 +126,6 @@
           <button class="palette-btn palette-3d" data-add="gauge_3d_bar"><b>🧊</b><span>3D LED Bar</span></button>
           <button class="palette-btn palette-3d" data-add="gauge_3d_pod"><b>📦</b><span>3D Metal Pod</span></button>
           <button class="palette-btn palette-hi" data-add="logo_badge"><b>🛡</b><span>Logo / Badge</span></button>
-          <button class="palette-btn palette-hi" data-add="touch_btn"><b>🔘</b><span>Touch Switch</span></button>
           <button class="palette-btn palette-3d" data-add="g_meter"><b>🎯</b><span>G-Force Radar</span></button>
         </div>
         <div class="section-header"><span>FORD MUSTANG ERAS</span></div>
@@ -343,6 +351,14 @@
           </select>
         </div>
         <div class="field hidden" id="wTouchBtnWrap">
+          <label>Switch Visual Style</label>
+          <select id="wBtnStyle" class="select-dark" style="margin-bottom:6px">
+            <option value="race_push">Machined Billet Round Race Push-Button</option>
+            <option value="billet_toggle">3D Chrome Billet Bat-Handle Toggle</option>
+            <option value="missile_guard">Fighter-Jet Red Missile Safety Cover</option>
+            <option value="rocker">3D Illuminated Car Rocker Switch</option>
+            <option value="tactile_pad">MoTeC / Pro-Dash Backlit LED Pad</option>
+          </select>
           <label>Touch Button Function</label>
           <select id="wBtnAction" class="select-dark">
             <option value="holley_log">Trigger Holley ECU Log (+ Dash SD Log)</option>
@@ -355,6 +371,7 @@
             <label>Output Pin (0=Virtual · 1–48=GPIO · 100–107=PCF8574 P0–P7)</label>
             <input id="wBtnGpio" type="number" min="0" max="107" value="104" class="input-dark" />
           </div>
+          <button id="btnTestTouchToggle" type="button" class="btn btn-secondary btn-sm full-w" style="margin-top:8px">⚡ Test Toggle ON / OFF</button>
         </div>
         <div class="field" id="wSecondaryWrap">
           <label>Target / Compare Channel</label>
@@ -2143,7 +2160,7 @@
 
   <script src="/static/holley_sim.js?v=5"></script>
   <script src="/static/engine_audio.js?v=5"></script>
-  <script src="/static/dash_renderer.js?v=5"></script>
-  <script src="/static/app.js?v=14"></script>
+  <script src="/static/dash_renderer.js?v=6"></script>
+  <script src="/static/app.js?v=15"></script>
 </body>
 </html>

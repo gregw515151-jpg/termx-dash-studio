@@ -346,6 +346,12 @@ html, body {
 }
 .palette-realdash b { color: #38bdf8; }
 .palette-realdash:hover { border-color: #38bdf8; background: linear-gradient(145deg, #0b2640, #061524); }
+.palette-switch {
+  background: linear-gradient(145deg, #241016, #12090c);
+  border-color: #991b1b;
+}
+.palette-switch b { color: #f87171; }
+.palette-switch:hover { border-color: #ef4444; background: linear-gradient(145deg, #33141d, #1c0c11); }
 
 /* CENTER STAGE */
 .center-stage {

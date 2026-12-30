@@ -367,8 +367,12 @@ function syncInspector() {
   if (showMediaPicker) $("wMediaSelect").value = w.media_id || "";
   if (w.type === "logo_badge") $("wBadgePreset").value = w.badge_preset || "wagon_crest";
   if (w.type === "touch_btn") {
+    if ($("wBtnStyle")) $("wBtnStyle").value = w.btn_style || "tactile_pad";
     $("wBtnAction").value = w.btn_action || "relay";
-    $("wBtnGpio").value = w.btn_gpio ?? 38;
+    $("wBtnGpio").value = w.btn_gpio ?? 104;
+    if ($("btnTestTouchToggle")) {
+      $("btnTestTouchToggle").textContent = w.btn_active ? "🟢 Currently ON — Tap to Turn OFF" : "⚪ Currently OFF — Tap to Test ON";
+    }
   }
   $("wX").value = Math.round(w.x);
   $("wY").value = Math.round(w.y);
@@ -390,7 +394,7 @@ function syncInspector() {
   $("wPopupOnly").checked = !!w.popup_only;
 }
 
-function addWidgetOfType(type) {
+function addWidgetOfType(type, preset = null) {
   const page = state.project.pages[state.pageIdx];
   const W = state.project.width;
   const H = state.project.height;
@@ -408,7 +412,7 @@ function addWidgetOfType(type) {
     anim_blower:      { w: 240, h: 136, channel: "boost_psi",  label: "BLOWER PSI",  color: "#38BDF8", min: -15, max: 28, redline: 22 },
     anim_liquid_tank: { w: 132, h: 120, channel: "fuel_level", label: "FUEL TANK",   color: "#22C55E", min: 0, max: 100 },
     logo_badge:       { w: 210, h: 52,  channel: "rpm",        label: "WAGON",       color: "#EF4444", badge_preset: "wagon_crest" },
-    touch_btn:        { w: 128, h: 60,  channel: "rpm",        label: "EXH CUTOUT",  color: "#EF4444", btn_action: "relay", btn_gpio: 38, btn_active: false },
+    touch_btn:        { w: 136, h: 64,  channel: "rpm",        label: "EXH CUTOUT",  color: "#EF4444", btn_style: "tactile_pad", btn_action: "relay", btn_gpio: 38, btn_active: false },
     gauge_3d_chrono:  { w: 236, h: 236, channel: "rpm",        label: "RPM x1000",   color: "#EF4444", min: 0, max: 8000, redline: 6500 },
     gauge_3d_turbine: { w: 216, h: 216, channel: "boost_psi",  label: "TURBO PSI",   color: "#38BDF8", min: -15, max: 28, redline: 22 },
     gauge_3d_bar:     { w: Math.min(280, W - 32), h: 68, channel: "fuel_level", label: "FUEL TANK", color: "#22C55E", min: 0, max: 100, redline: 105 },
@@ -447,17 +451,30 @@ function addWidgetOfType(type) {
     },
   }[type];
 
+  const touchPresets = {
+    holley_log:    { w: 152, h: 62, label: "HOLLEY LOG",  color: "#EF4444", btn_style: "race_push",     btn_action: "holley_log", btn_gpio: 104, btn_active: false },
+    billet_toggle: { w: 112, h: 92, label: "EXH CUTOUT",  color: "#22C55E", btn_style: "billet_toggle", btn_action: "relay",      btn_gpio: 105, btn_active: false },
+    missile_guard: { w: 108, h: 96, label: "NITROUS",     color: "#EF4444", btn_style: "missile_guard", btn_action: "relay",      btn_gpio: 106, btn_active: false },
+    rocker:        { w: 142, h: 64, label: "RAD FAN",     color: "#38BDF8", btn_style: "rocker",        btn_action: "relay",      btn_gpio: 107, btn_active: false },
+    race_push:     { w: 146, h: 62, label: "LINE LOCK",   color: "#F59E0B", btn_style: "race_push",     btn_action: "relay",      btn_gpio: 38,  btn_active: false },
+    tactile_pad:   { w: 136, h: 62, label: "TRANS BRK",   color: "#A855F7", btn_style: "tactile_pad",   btn_action: "relay",      btn_gpio: 39,  btn_active: false },
+  };
+  const cfg = (type === "touch_btn" && preset && touchPresets[preset])
+    ? { ...defaults, ...touchPresets[preset] }
+    : defaults;
+  const off = (page.widgets.length % 5) * 18;
+
   const nw = {
     id: "w_" + Math.random().toString(36).slice(2, 8),
     type,
-    x: 24,
-    y: Math.max(16, Math.min(H - defaults.h - 44, 48)),
-    ...defaults,
+    x: Math.min(W - cfg.w - 8, 24 + off),
+    y: Math.max(16, Math.min(H - cfg.h - 44, 48 + off)),
+    ...cfg,
   };
   page.widgets.push(nw);
   state.selectedWidgetId = nw.id;
   syncInspector();
-  showToast(`Added ${defaults.label} — drag any corner or edge to resize!`);
+  showToast(`Added ${cfg.label} — tap it on the dash to toggle ON/OFF, or drag to resize!`);
 }
 
 function autoScaleToBoard(oldW, oldH, newW, newH) {
@@ -1021,10 +1038,12 @@ function bindCanvasPointer() {
           showToast(b.btn_active ? "SD Card Datalogging STARTED" : "SD Card Datalogging STOPPED");
         } else if (b.btn_action === "holley_log") {
           b.btn_active = !b.btn_active;
+          syncInspector();
           showToast(b.btn_active ? "HOLLEY ECU LOG: RECORDING (Ground Trigger ON + SD Log!)" : "HOLLEY ECU LOG: STOPPED");
         } else {
           b.btn_active = !b.btn_active;
-          showToast(`${b.label}: ${b.btn_active ? "ON" : "OFF"} (ESP32 GPIO ${b.btn_gpio || 38})`);
+          syncInspector();
+          showToast(`${b.label}: ${b.btn_active ? "ON" : "OFF"} (ESP32 Pin ${b.btn_gpio || 38})`);
         }
       }
       state.dragOp = null;
@@ -1209,7 +1228,7 @@ function bindEvents() {
   });
 
   document.querySelectorAll(".palette-btn").forEach((btn) => {
-    btn.addEventListener("click", () => addWidgetOfType(btn.dataset.add));
+    btn.addEventListener("click", () => addWidgetOfType(btn.dataset.add, btn.dataset.preset || null));
   });
 
   const bindW = (elId, prop, isNum = false, isChk = false) => {
@@ -1236,8 +1255,18 @@ function bindEvents() {
   bindW("wMediaSelect", "media_id");
   bindW("wBadgePreset", "badge_preset");
   $("wBadgePreset").addEventListener("change", () => syncInspector());
+  if ($("wBtnStyle")) bindW("wBtnStyle", "btn_style");
   bindW("wBtnAction", "btn_action");
   bindW("wBtnGpio", "btn_gpio", true);
+  if ($("btnTestTouchToggle")) {
+    $("btnTestTouchToggle").addEventListener("click", () => {
+      const w = getSelectedWidget();
+      if (!w || w.type !== "touch_btn") return;
+      w.btn_active = !w.btn_active;
+      syncInspector();
+      showToast(`${w.label}: ${w.btn_active ? "ON" : "OFF"}`);
+    });
+  }
   bindW("wX", "x", true);
   bindW("wY", "y", true);
   bindW("wW", "w", true);
