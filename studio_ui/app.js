@@ -243,6 +243,14 @@ function switchSigBoardPhoto(key) {
   if ($("sigSvgWrap-ws7")) $("sigSvgWrap-ws7").classList.toggle("hidden", key !== "ws7");
 }
 
+function switchLogBoardPhoto(key) {
+  document.querySelectorAll("[data-logphoto]").forEach((b) => {
+    b.classList.toggle("active", b.dataset.logphoto === key);
+  });
+  if ($("logSvgWrap-ws5")) $("logSvgWrap-ws5").classList.toggle("hidden", key !== "ws5");
+  if ($("logSvgWrap-ws7")) $("logSvgWrap-ws7").classList.toggle("hidden", key !== "ws7");
+}
+
 function updateBoardBadges() {
   const board = state.boardsById[state.project.board_id] || state.boards[0];
   if (!board) return;
@@ -278,10 +286,12 @@ function syncGuideDynamicInfo() {
       switchCanBoardPhoto("ws7");
       switchFuelBoardPhoto("ws7");
       switchSigBoardPhoto("ws7");
+      switchLogBoardPhoto("ws7");
     } else {
       switchCanBoardPhoto("ws5");
       switchFuelBoardPhoto("ws5");
       switchSigBoardPhoto("ws5");
+      switchLogBoardPhoto("ws5");
     }
   }
   const src = st.fuel_source || "esp32_adc";
@@ -1009,6 +1019,9 @@ function bindCanvasPointer() {
         } else if (b.btn_action === "sd_log") {
           b.btn_active = !b.btn_active;
           showToast(b.btn_active ? "SD Card Datalogging STARTED" : "SD Card Datalogging STOPPED");
+        } else if (b.btn_action === "holley_log") {
+          b.btn_active = !b.btn_active;
+          showToast(b.btn_active ? "HOLLEY ECU LOG: RECORDING (Ground Trigger ON + SD Log!)" : "HOLLEY ECU LOG: STOPPED");
         } else {
           b.btn_active = !b.btn_active;
           showToast(`${b.label}: ${b.btn_active ? "ON" : "OFF"} (ESP32 GPIO ${b.btn_gpio || 38})`);
@@ -1069,6 +1082,10 @@ function bindEvents() {
 
   document.querySelectorAll("[data-sigphoto]").forEach((btn) => {
     btn.addEventListener("click", () => switchSigBoardPhoto(btn.dataset.sigphoto));
+  });
+
+  document.querySelectorAll("[data-logphoto]").forEach((btn) => {
+    btn.addEventListener("click", () => switchLogBoardPhoto(btn.dataset.logphoto));
   });
 
   if ($("btnJumpFullGuide")) {

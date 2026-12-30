@@ -335,6 +335,8 @@ def _gen_dash_config_h(project: dict, board: dict) -> str:
             show_peak = "true" if w.get("show_peak") else "false"
             popup_only = "true" if w.get("popup_only") else "false"
             btn_gpio = int(w.get("btn_gpio") or 0)
+            _act_map = {"relay": 0, "night_mode": 1, "sd_log": 2, "reset_peaks": 3, "holley_log": 4}
+            btn_action = _act_map.get(w.get("btn_action", "relay"), 0)
             w_bg = _hex_to_u32(w.get("bg_color") or settings.get("theme_card", "#111622"))
             w_bezel = _hex_to_u32(w.get("bezel_color") or settings.get("theme_border", "#243044"))
             w_text = _hex_to_u32(w.get("text_color") or settings.get("theme_text", "#F8FAFC"))
@@ -344,11 +346,11 @@ def _gen_dash_config_h(project: dict, board: dict) -> str:
                 f"{int(w.get('x', 0))}, {int(w.get('y', 0))}, {int(w.get('w', 120))}, {int(w.get('h', 80))}, "
                 f"{_hex_to_u32(w.get('color', ch_meta['default_color']))}, "
                 f"{w_bg}, {w_bezel}, {w_text}, {w_needle}, "
-                f"{wmin:.2f}f, {wmax:.2f}f, {redline:.2f}f, {show_peak}, {popup_only}, {btn_gpio} }},"
+                f"{wmin:.2f}f, {wmax:.2f}f, {redline:.2f}f, {show_peak}, {popup_only}, {btn_gpio}, {btn_action} }},"
             )
         widget_arrays.append(
             f"static const WidgetConfig PAGE_{p_idx}_WIDGETS[] = {{\n"
-            + ("\n".join(w_lines) if w_lines else "    { WTYPE_DIGITAL, CH_RPM, CH_COUNT, \"RPM\", 10, 10, 140, 80, 0xEF4444, 0x111622, 0x243044, 0xF8FAFC, 0xEF4444, 0, 8000, 6500, false, false, 0 },")
+            + ("\n".join(w_lines) if w_lines else "    { WTYPE_DIGITAL, CH_RPM, CH_COUNT, \"RPM\", 10, 10, 140, 80, 0xEF4444, 0x111622, 0x243044, 0xF8FAFC, 0xEF4444, 0, 8000, 6500, false, false, 0, 0 },")
             + "\n};\n"
         )
         w_count = max(1, len(w_lines))
@@ -493,6 +495,7 @@ struct WidgetConfig {{
     bool            show_peak;
     bool            popup_only;
     uint8_t         btn_gpio;
+    uint8_t         btn_action; // 0=relay, 1=night_mode, 2=sd_log, 3=reset_peaks, 4=holley_log
 }};
 
 struct PageConfig {{
@@ -1390,27 +1393,55 @@ extern DashUiEngine dashUi;
 
 def _gen_ui_engine_cpp() -> str:
     return """#include "ui_engine.h"
+#include <Wire.h>
 #include <stdio.h>
 
 DashUiEngine dashUi;
 
 static bool g_night_mode = false;
 static bool g_relay_state[49] = {false};
+static uint8_t g_pcf8574_out = 0xFF; // Active-high / open-drain PCF8574 @ 0x20 (btn_gpio 100..107 = P0..P7)
+
+static bool toggleOutputPin(uint8_t pin) {
+    if (pin >= 100 && pin <= 107) {
+        uint8_t bit = pin - 100;
+        g_pcf8574_out ^= (1u << bit);
+        Wire.beginTransmission(0x20);
+        Wire.write(g_pcf8574_out);
+        Wire.endTransmission();
+        return ((g_pcf8574_out & (1u << bit)) == 0);
+    } else if (pin > 0 && pin < 49) {
+        pinMode(pin, OUTPUT);
+        g_relay_state[pin] = !g_relay_state[pin];
+        digitalWrite(pin, g_relay_state[pin] ? HIGH : LOW);
+        return g_relay_state[pin];
+    }
+    return false;
+}
 
 static void on_touch_relay_btn(lv_event_t* e) {
     const WidgetConfig* cfg = (const WidgetConfig*)lv_event_get_user_data(e);
     if (!cfg) return;
     lv_obj_t* btn = (lv_obj_t*)lv_event_get_target(e);
-    if (cfg->btn_gpio == 0) {
+    if (cfg->btn_action == 1 || (cfg->btn_action == 0 && cfg->btn_gpio == 0)) {
         g_night_mode = !g_night_mode;
         extern void displayHalSetBrightness(uint8_t pct);
         displayHalSetBrightness(g_night_mode ? NIGHT_BRIGHTNESS : DEFAULT_BRIGHTNESS);
         lv_obj_set_style_bg_color(btn, lv_color_hex(g_night_mode ? cfg->color : 0x1E2636), 0);
-    } else if (cfg->btn_gpio < 49) {
-        pinMode(cfg->btn_gpio, OUTPUT);
-        g_relay_state[cfg->btn_gpio] = !g_relay_state[cfg->btn_gpio];
-        digitalWrite(cfg->btn_gpio, g_relay_state[cfg->btn_gpio] ? HIGH : LOW);
-        lv_obj_set_style_bg_color(btn, lv_color_hex(g_relay_state[cfg->btn_gpio] ? cfg->color : 0x1E2636), 0);
+    } else if (cfg->btn_action == 2) {
+        dragLogger.toggleLogging();
+        lv_obj_set_style_bg_color(btn, lv_color_hex(dragLogger.isLogging() ? 0xDC2626 : 0x1E2636), 0);
+    } else if (cfg->btn_action == 3) {
+        holleyCan.resetPeaks();
+        dragLogger.armDrag();
+    } else if (cfg->btn_action == 4) {
+        // Trigger REAL Holley Terminator X Max internal datalog (grounds spare Holley Input via relay/PCF8574) + Dash SD log!
+        bool on = (cfg->btn_gpio > 0) ? toggleOutputPin(cfg->btn_gpio) : !dragLogger.isLogging();
+        dragLogger.toggleLogging();
+        lv_obj_set_style_bg_color(btn, lv_color_hex(on ? 0xDC2626 : 0x1E2636), 0);
+    } else {
+        bool on = toggleOutputPin(cfg->btn_gpio);
+        lv_obj_set_style_bg_color(btn, lv_color_hex(on ? cfg->color : 0x1E2636), 0);
     }
 }
 

@@ -345,14 +345,15 @@
         <div class="field hidden" id="wTouchBtnWrap">
           <label>Touch Button Function</label>
           <select id="wBtnAction" class="select-dark">
-            <option value="relay">Toggle Hardware Relay Output (GPIO)</option>
+            <option value="holley_log">Trigger Holley ECU Log (+ Dash SD Log)</option>
+            <option value="relay">Toggle Hardware Relay Output (GPIO / PCF8574)</option>
             <option value="night_mode">Toggle Day / Night Auto-Dimmer</option>
-            <option value="sd_log">Start / Stop SD Card Datalog</option>
+            <option value="sd_log">Start / Stop Dash SD Card Log Only</option>
             <option value="reset_peaks">Reset Peaks &amp; 0-60 Timer</option>
           </select>
           <div class="field" style="margin-top:6px">
-            <label>ESP32 Relay GPIO Pin (0 = Virtual Action)</label>
-            <input id="wBtnGpio" type="number" min="0" max="48" value="38" class="input-dark" />
+            <label>Output Pin (0=Virtual · 1–48=GPIO · 100–107=PCF8574 P0–P7)</label>
+            <input id="wBtnGpio" type="number" min="0" max="107" value="104" class="input-dark" />
           </div>
         </div>
         <div class="field" id="wSecondaryWrap">
@@ -989,7 +990,8 @@
         <a class="guide-pill" href="#g-holley">⚡ 4. Holley CAN &amp; Power</a>
         <a class="guide-pill" href="#g-signals">🚦 5. Turn Signals &amp; High Beam</a>
         <a class="guide-pill" href="#g-relays">⛽ 6. Fuel Sender &amp; Touch Relays</a>
-        <a class="guide-pill" href="#g-phone">📱 7. Phone Control &amp; OTA</a>
+        <a class="guide-pill" href="#g-holleylog">🔴 7. Touch-Button Holley Log</a>
+        <a class="guide-pill" href="#g-phone">📱 8. Phone Control &amp; OTA</a>
         <a class="guide-pill" id="pillJumpFlashGuide" href="#g-flash">💾 Flash &amp; Troubleshooting (Tab 5) →</a>
       </div>
     </div>
@@ -1869,9 +1871,222 @@
       </div>
     </div>
 
-    <!-- SECTION 6: PHONE WI-FI CONTROL & UPDATING LAYOUTS -->
+    <!-- SECTION 7: TRIGGER REAL HOLLEY TERMINATOR X DATALOGS FROM A TOUCH BUTTON -->
+    <div id="g-holleylog" class="card guide-section">
+      <div class="section-header" style="flex-wrap:wrap;gap:10px;margin-bottom:6px">
+        <h2 style="margin:0">7. How to Trigger Real Holley Terminator X Datalogs From a Touch Button (Real Board Photos)</h2>
+        <div class="board-photo-tabs">
+          <button type="button" class="bp-tab active" data-logphoto="ws7">Waveshare 7" S3 ($3 PCF8574 P4 + 3.3V Relay)</button>
+          <button type="button" class="bp-tab" data-logphoto="ws5">Waveshare 5" S3 (Built-In #17 DO0 — Zero Relay!)</button>
+        </div>
+      </div>
+      <p class="muted">Want to tap a <b>HOLLEY LOG</b> button right on your touchscreen to record a <b>100% genuine Holley <code>.dl</code> datalog</b> straight onto your Terminator X Max ECU's SD card? Because our CAN bus stays in 100% ECU-safe <code>LISTEN_ONLY</code> mode, your touchscreen button simply closes a dry switch to ground on a spare <b>Holley Terminator X Input wire</b> — identical to a physical Holley toggle switch!</p>
+
+      <div class="guide-callout callout-info" style="margin-bottom:14px">
+        <b>100% ECU-SAFE DRY SWITCH:</b> Zero voltage is ever pushed into the Holley ECU! The relay simply connects your spare Holley Input wire to <b>Chassis Ground</b> when you tap <b>HOLLEY LOG</b> on the screen — AND our firmware automatically starts the ESP32's 20Hz microSD log at the exact same time!
+      </div>
+
+      <!-- REAL BOARD PHOTO DIAGRAM 1: WAVESHARE 7" S3 + REAL PCF8574 + REAL 3.3V MINI RELAY -> HOLLEY INPUT -->
+      <div id="logSvgWrap-ws7" class="svg-diagram-wrap" style="margin-bottom:14px">
+        <svg viewBox="0 0 1140 486" xmlns="http://www.w3.org/2000/svg" class="wiring-svg" style="max-width:1140px">
+          <!-- TOP FULL-WIDTH BANNER -->
+          <rect x="12" y="10" width="1116" height="48" rx="10" fill="#1a0b12" stroke="#ef4444" stroke-width="1.8"/>
+          <text x="28" y="30" fill="#f87171" font-size="12.5" font-weight="900">WAVESHARE 7" S3 — TRIGGER REAL HOLLEY .DL DATALOG VIA SPARE PCF8574 P4 + 3.3V MINI RELAY</text>
+          <text x="28" y="47" fill="#cbd5e1" font-size="10.5">Already using a $3 PCF8574 on #10 I2C for Turn Signals (P0–P3)? Just use spare pin P4 on the EXACT SAME board! Set Touch Button Pin = 104 (PCF8574 P4).</text>
+
+          <!-- REAL WAVESHARE 7" S3 BACK PCB PHOTO (LEFT) -->
+          <rect x="12" y="70" width="392" height="254" rx="12" fill="#ffffff" stroke="#38bdf8" stroke-width="2.2"/>
+          <image href="/static/board_photos/waveshare_7_pinout.jpg" x="18" y="76" width="380" height="240.6" />
+
+          <!-- HIGHLIGHT BOX AROUND #10 I2C PLUG ON REAL 7" PHOTO -->
+          <rect x="312" y="162" width="22" height="28" rx="4" fill="none" stroke="#38bdf8" stroke-width="2.2"/>
+          <rect x="254" y="82" width="136" height="20" rx="5" fill="#082f49" stroke="#38bdf8" stroke-width="1.4"/>
+          <text x="322" y="96" text-anchor="middle" fill="#7dd3fc" font-size="9.5" font-weight="900">#10 I2C Plug (3.3V)</text>
+          <line x1="322" y1="102" x2="322" y2="162" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="3,2"/>
+
+          <!-- REAL $3 PCF8574 I2C EXPANDER BOARD PHOTO (CENTER-LEFT) -->
+          <rect x="452" y="74" width="188" height="20" rx="5" fill="#082f49" stroke="#38bdf8" stroke-width="1.2"/>
+          <text x="546" y="88" text-anchor="middle" fill="#bae6fd" font-size="9.5" font-weight="900">Real $3 PCF8574 (Pin P4 = 104)</text>
+          <rect x="452" y="176" width="188" height="136" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="2.2"/>
+          <image href="/static/board_photos/pcf8574_board.jpg" x="458" y="182" width="176" height="124.4" />
+
+          <!-- REAL 3.3V MINI RELAY MODULE PHOTO (CENTER-RIGHT) -->
+          <rect x="682" y="142" width="212" height="20" rx="5" fill="#2a1b0e" stroke="#f59e0b" stroke-width="1.2"/>
+          <text x="788" y="156" text-anchor="middle" fill="#fde047" font-size="9.5" font-weight="900">Real 3.3V Mini Relay (Dry Switch)</text>
+          <rect x="682" y="168" width="212" height="142" rx="10" fill="#0f172a" stroke="#f59e0b" stroke-width="2.2"/>
+          <image href="/static/board_photos/relay_board.jpg" x="688" y="174" width="200" height="129.4" />
+
+          <!-- 4 I2C WIRES: WAVESHARE 7" #10 I2C (322 @ y=169,174,179,184) -> REAL PCF8574 BOTTOM PADS (505,521,538,554 @ y=285) -->
+          <!-- VCC (RED, 3.3V) -> PCF8574 VIN (505,285) + RELAY VIN (705,235) -->
+          <path d="M 322 184 L 362 184 L 362 356 L 668 356 L 668 235 L 705 235" stroke="#ef4444" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="505" y1="356" x2="505" y2="285" stroke="#ef4444" stroke-width="2.8"/>
+          <circle cx="322" cy="184" r="3.4" fill="#ef4444" stroke="#ffffff" stroke-width="1.1"/>
+          <circle cx="505" cy="356" r="4" fill="#ef4444"/>
+          <circle cx="505" cy="285" r="4" fill="#ef4444" stroke="#ffffff" stroke-width="1.3"/>
+          <circle cx="705" cy="235" r="4" fill="#ef4444" stroke="#ffffff" stroke-width="1.3"/>
+
+          <!-- GND (GRAY) -> PCF8574 GND (521,285) + RELAY GND (705,246) -->
+          <path d="M 322 179 L 370 179 L 370 374 L 675 374 L 675 246 L 705 246" stroke="#94a3b8" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="521" y1="374" x2="521" y2="285" stroke="#94a3b8" stroke-width="2.8"/>
+          <circle cx="322" cy="179" r="3.4" fill="#94a3b8" stroke="#ffffff" stroke-width="1.1"/>
+          <circle cx="521" cy="374" r="4" fill="#94a3b8"/>
+          <circle cx="521" cy="285" r="4" fill="#94a3b8" stroke="#ffffff" stroke-width="1.3"/>
+          <circle cx="705" cy="246" r="4" fill="#94a3b8" stroke="#ffffff" stroke-width="1.3"/>
+
+          <!-- SDA (CYAN, GPIO 8) -> PCF8574 SDA (554,285) -->
+          <path d="M 322 174 L 378 174 L 378 392 L 554 392 L 554 285" stroke="#38bdf8" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="322" cy="174" r="3.4" fill="#38bdf8" stroke="#ffffff" stroke-width="1.1"/>
+          <circle cx="554" cy="285" r="4" fill="#38bdf8" stroke="#ffffff" stroke-width="1.3"/>
+
+          <!-- SCL (PURPLE, GPIO 9) -> PCF8574 SCL (538,285) -->
+          <path d="M 322 169 L 386 169 L 386 410 L 538 410 L 538 285" stroke="#a78bfa" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="322" cy="169" r="3.4" fill="#a78bfa" stroke="#ffffff" stroke-width="1.1"/>
+          <circle cx="538" cy="285" r="4" fill="#a78bfa" stroke="#ffffff" stroke-width="1.3"/>
+
+          <!-- PCF8574 P4 TRIGGER WIRE (538, 202) -> RELAY SIG PIN (705, 223) -->
+          <path d="M 538 202 L 538 124 L 661 124 L 661 223 L 705 223" stroke="#22c55e" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="538" cy="202" r="4.5" fill="#22c55e" stroke="#ffffff" stroke-width="1.4"/>
+          <circle cx="705" cy="223" r="4.2" fill="#22c55e" stroke="#ffffff" stroke-width="1.4"/>
+          <rect x="548" y="102" width="136" height="17" rx="4" fill="#052e16" stroke="#22c55e" stroke-width="1"/>
+          <text x="616" y="114" text-anchor="middle" fill="#86efac" font-size="9.2" font-weight="800">P4 Trigger → Relay Sig</text>
+
+          <!-- WIRE LABELS ON BOTTOM I2C BUS -->
+          <rect x="200" y="348" width="152" height="16" rx="4" fill="#2a0a0a" stroke="#ef4444" stroke-width="1"/>
+          <text x="276" y="359" text-anchor="middle" fill="#fecaca" font-size="9" font-weight="800">#10 VCC (3.3V) → VIN + Relay</text>
+
+          <rect x="200" y="366" width="152" height="16" rx="4" fill="#1e293b" stroke="#94a3b8" stroke-width="1"/>
+          <text x="276" y="377" text-anchor="middle" fill="#f1f5f9" font-size="9" font-weight="800">#10 GND → GND + Relay</text>
+
+          <rect x="200" y="384" width="152" height="16" rx="4" fill="#082f49" stroke="#38bdf8" stroke-width="1"/>
+          <text x="276" y="395" text-anchor="middle" fill="#bae6fd" font-size="9" font-weight="800">#10 SDA (GPIO 8) → SDA</text>
+
+          <rect x="200" y="402" width="152" height="16" rx="4" fill="#1e1035" stroke="#a78bfa" stroke-width="1"/>
+          <text x="276" y="413" text-anchor="middle" fill="#ddd6fe" font-size="9" font-weight="800">#10 SCL (GPIO 9) → SCL</text>
+
+          <!-- REAL RELAY DRY CONTACTS (COM=870,237 & NO=870,256) -> HOLLEY TERMINATOR X MAX I/O BOX -->
+          <line x1="870" y1="237" x2="932" y2="237" stroke="#94a3b8" stroke-width="3.6"/>
+          <circle cx="870" cy="237" r="4.5" fill="#94a3b8" stroke="#ffffff" stroke-width="1.4"/>
+
+          <line x1="870" y1="256" x2="932" y2="256" stroke="#f97316" stroke-width="3.8"/>
+          <circle cx="870" cy="256" r="4.5" fill="#f97316" stroke="#ffffff" stroke-width="1.4"/>
+
+          <!-- HOLLEY TERMINATOR X MAX 8-PIN I/O PLUG BOX (FAR RIGHT) -->
+          <rect x="932" y="138" width="196" height="184" rx="11" fill="#180d10" stroke="#ef4444" stroke-width="2.2"/>
+          <text x="1030" y="162" text-anchor="middle" fill="#f87171" font-size="11.5" font-weight="900">HOLLEY TERMINATOR X</text>
+          <text x="1030" y="177" text-anchor="middle" fill="#94a3b8" font-size="9.2">8-Pin I/O Harness Plug</text>
+
+          <rect x="944" y="192" width="172" height="26" rx="5" fill="#0a1220" stroke="#475569" stroke-width="1"/>
+          <text x="1030" y="209" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-weight="800">Relay Closes Dry Switch:</text>
+
+          <circle cx="944" cy="237" r="4.5" fill="#94a3b8"/>
+          <text x="955" y="241" fill="#e2e8f0" font-size="10" font-weight="800">COM → Chassis Ground</text>
+
+          <circle cx="944" cy="256" r="4.5" fill="#f97316"/>
+          <text x="955" y="260" fill="#fdba74" font-size="10" font-weight="900">NO → Spare Input #3/#4</text>
+          <text x="955" y="274" fill="#94a3b8" font-size="8.8">(e.g. Holley Pin B10 / A13)</text>
+
+          <text x="1030" y="302" text-anchor="middle" fill="#4ade80" font-size="9.4" font-weight="900">✓ ZERO voltage sent to ECU!</text>
+
+          <!-- BOTTOM SUMMARY BAR -->
+          <rect x="12" y="444" width="1116" height="30" rx="8" fill="#0a1220" stroke="#334155" stroke-width="1.5"/>
+          <text x="570" y="463" text-anchor="middle" fill="#fde68a" font-size="10.6" font-weight="800">✓ Tab 1 Touch Switch: Function = "Trigger Holley ECU Log (+ Dash SD Log)" · Pin = 104 (PCF8574 P4)   ·   ✓ One tap records BOTH Holley .dl AND Dash SD CSV!</text>
+        </svg>
+      </div>
+
+      <!-- REAL BOARD PHOTO DIAGRAM 2: WAVESHARE 5" S3 BUILT-IN #17 DO0 OUTPUT (ZERO EXTRA RELAY!) -->
+      <div id="logSvgWrap-ws5" class="svg-diagram-wrap hidden" style="margin-bottom:14px">
+        <svg viewBox="0 0 1140 448" xmlns="http://www.w3.org/2000/svg" class="wiring-svg" style="max-width:1140px">
+          <!-- REAL WAVESHARE 5" BACK PCB PHOTO -->
+          <rect x="14" y="14" width="600" height="384" rx="12" fill="#ffffff" stroke="#22c55e" stroke-width="2.2"/>
+          <image href="/static/board_photos/waveshare_5_pinout.jpg" x="20" y="20" width="588" height="370.5" />
+
+          <!-- HIGHLIGHT BOX AROUND #17 DO0 & #18 GND SCREWS -->
+          <rect x="328" y="293" width="54" height="20" rx="4" fill="none" stroke="#f59e0b" stroke-width="2.5"/>
+          <rect x="272" y="256" width="166" height="22" rx="5" fill="#2a1b0e" stroke="#f59e0b" stroke-width="1.5"/>
+          <text x="355" y="271" text-anchor="middle" fill="#fde047" font-size="10.2" font-weight="900">#17 DO0 + #18 GND</text>
+          <line x1="355" y1="278" x2="355" y2="293" stroke="#f59e0b" stroke-width="2" stroke-dasharray="3,2"/>
+
+          <!-- TOP RIGHT TITLE BANNER -->
+          <rect x="634" y="14" width="492" height="50" rx="10" fill="#071a12" stroke="#22c55e" stroke-width="1.8"/>
+          <text x="650" y="34" fill="#4ade80" font-size="12.5" font-weight="900">WAVESHARE 5" S3 — BUILT-IN #17 DO0 OUTPUT (ZERO EXTRA RELAY!)</text>
+          <text x="650" y="52" fill="#94a3b8" font-size="10.5">5" board already has isolated open-drain output #17 DO0 built right onto the green screw block!</text>
+
+          <!-- 2 SIMPLE WIRES: #18 GND (373,303) & #17 DO0 (336,303) -> HOLLEY TERMINATOR X BOX -->
+          <circle cx="373" cy="303" r="4.2" fill="#94a3b8" stroke="#ffffff" stroke-width="1.4"/>
+          <path d="M 373 303 L 373 412 L 656 412 L 656 168 L 696 168" stroke="#94a3b8" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <circle cx="336" cy="303" r="4.2" fill="#f97316" stroke="#ffffff" stroke-width="1.4"/>
+          <path d="M 336 303 L 336 432 L 674 432 L 674 222 L 696 222" stroke="#f97316" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <!-- WIRE LABELS -->
+          <rect x="424" y="403" width="184" height="17" rx="4" fill="#1e293b" stroke="#94a3b8" stroke-width="1"/>
+          <text x="516" y="415" text-anchor="middle" fill="#f1f5f9" font-size="9.5" font-weight="800">#18 GND → Shared Chassis GND</text>
+
+          <rect x="424" y="423" width="184" height="17" rx="4" fill="#2a1408" stroke="#f97316" stroke-width="1"/>
+          <text x="516" y="435" text-anchor="middle" fill="#fed7aa" font-size="9.5" font-weight="800">#17 DO0 → Holley Input #3/#4</text>
+
+          <!-- HOLLEY TERMINATOR X MAX BOX -->
+          <rect x="696" y="88" width="430" height="184" rx="11" fill="#180d10" stroke="#ef4444" stroke-width="2.2"/>
+          <text x="716" y="114" fill="#f87171" font-size="13" font-weight="900">HOLLEY TERMINATOR X MAX 8-PIN I/O PLUG</text>
+          <text x="716" y="132" fill="#94a3b8" font-size="10">Just 2 wires — zero extra relay board needed on the 5" screen!</text>
+
+          <circle cx="716" cy="168" r="5.5" fill="#94a3b8"/>
+          <text x="732" y="172" fill="#e2e8f0" font-size="11.5" font-weight="900">SHARED CHASSIS GROUND</text>
+          <text x="732" y="187" fill="#94a3b8" font-size="9.8">Tie #18 GND to chassis / Holley ground so DO0 can pull Input LOW</text>
+
+          <circle cx="716" cy="222" r="5.5" fill="#f97316"/>
+          <text x="732" y="226" fill="#fdba74" font-size="11.5" font-weight="900">SPARE HOLLEY INPUT #3 OR #4 (Ground Trigger)</text>
+          <text x="732" y="241" fill="#94a3b8" font-size="9.8">Screw straight into #17 DO0 — sinks to ground when HOLLEY LOG is ON!</text>
+
+          <!-- SUMMARY CARD -->
+          <rect x="696" y="290" width="430" height="142" rx="10" fill="#0a1220" stroke="#334155" stroke-width="1.5"/>
+          <text x="714" y="314" fill="#4ade80" font-size="11.5" font-weight="900">✓ Why This Is 100% Safe for Your Holley ECU:</text>
+          <text x="714" y="336" fill="#cbd5e1" font-size="10.2">• DO0 is an opto-isolated open-drain ground switch — zero 12V/5V backfeed!</text>
+          <text x="714" y="356" fill="#cbd5e1" font-size="10.2">• Same exact behavior as flipping a physical toggle switch wired to Holley.</text>
+          <text x="714" y="378" fill="#fde68a" font-size="10.2" font-weight="800">✓ Tab 1 Touch Switch: Function = "Trigger Holley ECU Log (+ Dash SD Log)"</text>
+          <text x="714" y="398" fill="#94a3b8" font-size="9.8">• One tap lights the button bright RED and triggers Holley .dl + Dash SD!</text>
+        </svg>
+      </div>
+
+      <!-- 30-SECOND HOLLEY TERMINATOR X SOFTWARE SETUP -->
+      <div class="two-col-grid">
+        <div class="choose-card choose-7in">
+          <div class="choose-head">
+            <span class="choose-badge badge-cyan">STEP 1 · HOLLEY SOFTWARE (30 SECONDS)</span>
+            <h3>Enable the Datalog Trigger in Holley Terminator X</h3>
+          </div>
+          <ol class="guide-steps">
+            <li>Open your tune in <b>Holley Terminator X Software</b> → click the <b>Inputs / Outputs ICF</b> icon.</li>
+            <li>On the <b>Inputs</b> tab, check an unused Input (e.g. <b>Input #3</b> or <b>Input #4</b>), name it <code>Dash Log</code>, and set Type to <b>Ground</b>.</li>
+            <li>Click <b>Pin Map</b> at the top → drag <code>Dash Log</code> onto your unused physical I/O pin on the 8-pin Holley I/O plug (e.g. <code>Pin B10</code> or <code>A13</code>).</li>
+            <li>Open the <b>System ICF</b> → click <b>Data Logging</b> → set <b>Start/Stop Trigger</b> to <code>Dash Log</code> (Active = Ground).</li>
+            <li>Click <b>Send to ECU</b> — your Holley Terminator X Max is now ready to log on command!</li>
+          </ol>
+        </div>
+
+        <div class="choose-card choose-5in">
+          <div class="choose-head">
+            <span class="choose-badge badge-green">STEP 2 · TERMX DASH STUDIO (10 SECONDS)</span>
+            <h3>Drop Your "HOLLEY LOG" Touch Button on Any Dash Page</h3>
+          </div>
+          <ol class="guide-steps">
+            <li>Go to <b>Tab 1 (Visual Dash Designer)</b> → click <b>Touch Switch</b> in the palette and drag it wherever you want on your dash.</li>
+            <li>Set <b>Label</b> = <code>HOLLEY LOG</code> and <b>Touch Button Function</b> = <b>Trigger Holley ECU Log (+ Dash SD Log)</b>.</li>
+            <li>Set <b>Output Pin</b>:
+              <ul>
+                <li><b>Waveshare 7" S3 (via PCF8574 P4):</b> Set Pin = <code>104</code> <i>(100–107 map directly to PCF8574 <code>P0–P7</code>!)</i>.</li>
+                <li><b>Waveshare 5" S3 (built-in <code>#17 DO0</code>):</b> Uses the onboard IO expander output (or set <code>0</code> if you only want the ESP32's own SD CSV log!).</li>
+              </ul>
+            </li>
+            <li><b>Test It!</b> Tap <b>HOLLEY LOG</b> on your screen — the relay LED lights up, the button turns bright <b>RED</b>, and your Terminator X Max starts saving a real <code>.dl</code> datalog straight to Holley's SD card!</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 8: PHONE WI-FI CONTROL & UPDATING LAYOUTS -->
     <div id="g-phone" class="card guide-section">
-      <h2>7. How to Control, Change Layouts &amp; Update Your Dash From Your Phone (Zero Cables!)</h2>
+      <h2>8. How to Control, Change Layouts &amp; Update Your Dash From Your Phone (Zero Cables!)</h2>
       <p class="muted">Every time you turn the key ON, your ESP32 dash creates its own private Wi-Fi hotspot right inside the car — no cell service or internet needed!</p>
 
       <div class="three-col-grid">
@@ -1929,6 +2144,6 @@
   <script src="/static/holley_sim.js?v=5"></script>
   <script src="/static/engine_audio.js?v=5"></script>
   <script src="/static/dash_renderer.js?v=5"></script>
-  <script src="/static/app.js?v=13"></script>
+  <script src="/static/app.js?v=14"></script>
 </body>
 </html>
