@@ -1034,7 +1034,16 @@ function bindEvents() {
   document.querySelectorAll(".guide-pill").forEach((a) => {
     a.addEventListener("click", (e) => {
       e.preventDefault();
-      const target = document.querySelector(a.getAttribute("href"));
+      const href = a.getAttribute("href");
+      if (href === "#g-flash") {
+        document.querySelector('[data-tab="flash"]').click();
+        setTimeout(() => {
+          const target = document.querySelector(href);
+          if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 40);
+        return;
+      }
+      const target = document.querySelector(href);
       if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
     });
   });
