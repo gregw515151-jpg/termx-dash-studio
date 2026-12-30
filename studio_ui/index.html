@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TermX Dash Studio — Holley Terminator X Max ESP32 Builder</title>
-  <link rel="stylesheet" href="/static/styles.css?v=4" />
+  <link rel="stylesheet" href="/static/styles.css?v=5" />
 </head>
 <body>
   <!-- TOP COMMAND HEADER -->
@@ -553,33 +553,108 @@
 
   <!-- ==================== TAB 4: HOLLEY CAN BUS & WIRING ==================== -->
   <main id="tab-canmap" class="tab-panel scroll-panel">
-    <div class="two-col-grid">
-      <div class="card">
-        <h2>Board Wiring Guide — <span id="wiringBoardName"></span></h2>
-        <p id="wiringBoardNotes" class="muted"></p>
-        <ul id="wiringList" class="wiring-list"></ul>
-        <div class="holley-plug-box">
-          <h4>Holley Terminator X Max 4-Pin CAN Harness Colors</h4>
-          <div class="wire-row"><span class="wire-dot" style="background:#f97316;border:2px solid #000"></span><b>Orange / Black</b> — CAN High (1 Mbps)</div>
-          <div class="wire-row"><span class="wire-dot" style="background:#f97316"></span><b>Solid Orange</b> — CAN Low (1 Mbps)</div>
-          <div class="wire-row"><span class="wire-dot" style="background:#ef4444"></span><b>Red / White</b> — 12V Switched Ignition (use 12V→5V 3A Buck!)</div>
-          <div class="wire-row"><span class="wire-dot" style="background:#475569"></span><b>Black / White</b> — Ground</div>
+    <div class="guide-hero card">
+      <div class="guide-hero-top">
+        <div>
+          <span class="guide-kicker">HOLLEY TERMINATOR X MAX · 1 Mbps 29-BIT EXTENDED CAN BUS WORKBENCH</span>
+          <h1 style="margin:4px 0 6px;font-size:21px">Live CAN Wiring, Active Pinout &amp; 44-Channel Hex Analyzer</h1>
+          <p class="muted" style="margin:0">
+            Automatically synced to your selected board (<b id="wiringBoardName">Waveshare ESP32-S3 5" Touch</b>) and your current Tab 2/3 Fuel, Headlight &amp; Wi-Fi settings.
+          </p>
         </div>
+        <button id="btnJumpFullGuide" class="btn btn-primary" style="white-space:nowrap">📖 Full Parts, Photos &amp; Install Guide →</button>
+      </div>
+      <div class="can-stat-pills" id="canBoardPills">
+        <span class="can-pill">⚡ Bus: <b>1,000,000 bps (1 Mbps)</b></span>
+        <span class="can-pill">🛡️ Mode: <b>TWAI LISTEN_ONLY</b> (100% ECU Safe)</span>
+        <span class="can-pill">🔢 Mask: <code>0xFFFFF800</code> · Big-Endian Float</span>
+        <span class="can-pill" id="canPillPins">🔌 CAN Pins: <b>TX GPIO 15 / RX GPIO 16</b></span>
+        <span class="can-pill" id="canPillFuel">⛽ Fuel: <b>Direct ESP32 ADC (GPIO 6)</b></span>
+        <span class="can-pill" id="canPillDim">🌙 Night-Dim: <b>GPIO 11</b></span>
+      </div>
+    </div>
+
+    <div class="two-col-grid" style="margin-top:16px">
+      <!-- LEFT CARD: ACTIVE BOARD QUICK-CONNECT + REAL PCB PREVIEW -->
+      <div class="card">
+        <div class="section-header" style="margin-bottom:6px">
+          <h2 style="margin:0">Active Board Quick-Connect</h2>
+          <span id="canBoardTag" class="choose-badge badge-green">ONBOARD CAN</span>
+        </div>
+        <p id="wiringBoardNotes" class="muted"></p>
+
+        <div id="canRealBoardPreview" class="can-pcb-preview">
+          <img id="canBoardImg" src="/static/board_photos/waveshare_5_pinout.jpg" alt="Active ESP32 Board Pinout" />
+        </div>
+
+        <ul id="wiringList" class="wiring-list" style="margin-top:10px"></ul>
       </div>
 
+      <!-- RIGHT CARD: HOLLEY 4-PIN PLUG SVG + STREET WAGON SIGNALS -->
       <div class="card">
-        <h2>Holley CAN + Street Wagon Signals</h2>
+        <h2>Holley Terminator X Max 4-Pin CAN Plug &amp; Rules</h2>
+        <p class="muted">Use a <b>Holley 558-465 Y-Splitter</b> + <b>570-229 Plug</b> so your 3.5" handheld stays plugged in alongside your new dash!</p>
+
+        <div class="svg-diagram-wrap" style="margin-bottom:12px">
+          <svg viewBox="0 0 540 185" xmlns="http://www.w3.org/2000/svg" class="wiring-svg">
+            <rect x="8" y="12" width="170" height="160" rx="10" fill="#101827" stroke="#ef4444" stroke-width="2"/>
+            <text x="93" y="34" text-anchor="middle" fill="#ef4444" font-size="11.5" font-weight="900">HOLLEY 4-PIN CAN PLUG</text>
+            <text x="93" y="49" text-anchor="middle" fill="#94a3b8" font-size="9.5">Mizu-P25 / 558-465 Splitter</text>
+            <circle cx="30" cy="74" r="6" fill="#f97316" stroke="#000" stroke-width="2.5"/>
+            <text x="44" y="78" fill="#fdba74" font-size="10.5" font-weight="800">Orange / Black</text>
+            <circle cx="30" cy="102" r="6" fill="#f97316"/>
+            <text x="44" y="106" fill="#fb923c" font-size="10.5" font-weight="800">Solid Orange</text>
+            <circle cx="30" cy="130" r="6" fill="#ef4444"/>
+            <text x="44" y="134" fill="#fca5a5" font-size="10.5" font-weight="800">Red/Wht (+12V)</text>
+            <circle cx="30" cy="158" r="6" fill="#64748b"/>
+            <text x="44" y="162" fill="#cbd5e1" font-size="10.5" font-weight="800">Black / White</text>
+
+            <line x1="178" y1="74" x2="318" y2="74" stroke="#fb923c" stroke-width="3"/>
+            <line x1="178" y1="102" x2="318" y2="102" stroke="#f97316" stroke-width="3"/>
+            <line x1="178" y1="130" x2="215" y2="130" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="4,3"/>
+            <rect x="215" y="117" width="84" height="26" rx="5" fill="#2a1b0e" stroke="#f59e0b" stroke-width="1.6"/>
+            <text x="257" y="133" text-anchor="middle" fill="#fde047" font-size="9.5" font-weight="900">12V→5V Buck</text>
+            <line x1="299" y1="130" x2="318" y2="130" stroke="#4ade80" stroke-width="2.5"/>
+            <line x1="178" y1="158" x2="318" y2="158" stroke="#94a3b8" stroke-width="2.5"/>
+
+            <rect x="318" y="24" width="212" height="148" rx="10" fill="#0d1729" stroke="#38bdf8" stroke-width="2"/>
+            <text x="424" y="46" text-anchor="middle" fill="#38bdf8" font-size="11.5" font-weight="900">YOUR ESP32 DASH BOARD</text>
+            <text x="332" y="78" fill="#fdba74" font-size="10.5" font-weight="800">● CAN_H  (5": #15 · 7": #9)</text>
+            <text x="332" y="106" fill="#fb923c" font-size="10.5" font-weight="800">● CAN_L  (Twisted Pair!)</text>
+            <text x="332" y="134" fill="#4ade80" font-size="10.5" font-weight="800">● 5V USB-C (5": #3 · 7": #6)</text>
+            <text x="332" y="162" fill="#cbd5e1" font-size="10.5" font-weight="800">● Shared Chassis GND</text>
+          </svg>
+        </div>
+
         <ul class="spec-list">
-          <li><b>Bus Speed:</b> 1,000,000 bps (1 Mbps) — ESP32 TWAI <code>LISTEN_ONLY</code> mode (100% safe passive monitor)</li>
-          <li><b>Frame Format:</b> 29-bit Extended ID masked with <code>0xFFFFF800</code>, Big-Endian 32-bit IEEE-754 float in Bytes 0..3</li>
-          <li><b>Wagon Fuel Level Sender:</b> Wire your GM 0–90Ω tank sender to Holley IO Input #1 (<code>0x1E501000</code>) for Fuel %, Range, and Low Fuel Warning!</li>
-          <li><b>Turn Signals &amp; High Beam:</b> Wire 12V→3.3V dividers to Holley I/O inputs (or spare ESP32 GPIOs) so your dash replaces the factory wagon cluster completely.</li>
+          <li><b>120R Switch / Yellow Cap:</b> Keeping your 3.5" Holley handheld plugged in? Leave <code>120R</code> <b>OFF / NC</b>. Removing the handheld? Turn <code>120R</code> <b>ON</b>.</li>
+          <li><b>Fuel Tank Sender:</b> Wire straight to the ESP32 with a 10¢ <code>100Ω</code> resistor (7" <code>#8 Sensor AD</code> or 5" <code>#14 I2C + $4 ADS1115</code>), OR into Holley IO #1 (<code>0x1E501000</code>).</li>
+          <li><b>Turn Signals, High Beam &amp; Night-Dim:</b> On 5", Left/Right Turn screw straight into <code>#18–19 DI0/DI1</code> (5–36V safe!). On 7" (or for all 4 signals), use the <b>$7 PC817 Optocoupler</b> or spare Holley 12V Inputs — <b>never put 12V straight on a 3.3V GPIO pin!</b></li>
         </ul>
+        <div class="guide-callout callout-warn">
+          <b>Holley ECU Update Reminder:</b> Unplug your CAN Y-splitter and plug your tuning laptop straight into the main harness whenever updating Holley Terminator X ECU firmware.
+        </div>
       </div>
     </div>
 
     <div class="card" style="margin-top:16px">
-      <h2>Live Verified Holley Terminator X Max + Street Wagon Channel Map</h2>
+      <div class="section-header" style="flex-wrap:wrap;gap:10px;margin-bottom:10px">
+        <div>
+          <h2 style="margin:0">Live Verified Holley Terminator X Max + Street Wagon Channel Map</h2>
+          <div class="muted-sm" style="margin-top:2px">Real-time simulated IEEE-754 Big-Endian CAN frames matching exact Holley Terminator X Max 29-bit broadcast IDs</div>
+        </div>
+        <div class="can-filter-bar">
+          <input id="canSearchInput" type="text" class="input-dark" placeholder="Search channel or hex ID…" style="width:190px" />
+          <div id="canCatPills" class="board-photo-tabs">
+            <button type="button" class="bp-tab active" data-cancat="ALL">All (44)</button>
+            <button type="button" class="bp-tab" data-cancat="Engine">Engine</button>
+            <button type="button" class="bp-tab" data-cancat="Fuel / AFR">Fuel / AFR</button>
+            <button type="button" class="bp-tab" data-cancat="Trans / Speed">Trans / Speed</button>
+            <button type="button" class="bp-tab" data-cancat="Street Wagon">Street Wagon</button>
+            <button type="button" class="bp-tab" data-cancat="Flags">Flags</button>
+          </div>
+        </div>
+      </div>
       <div class="table-wrap">
         <table class="data-table">
           <thead>
@@ -1391,9 +1466,9 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="/static/holley_sim.js"></script>
-  <script src="/static/engine_audio.js"></script>
-  <script src="/static/dash_renderer.js"></script>
-  <script src="/static/app.js"></script>
+  <script src="/static/holley_sim.js?v=5"></script>
+  <script src="/static/engine_audio.js?v=5"></script>
+  <script src="/static/dash_renderer.js?v=5"></script>
+  <script src="/static/app.js?v=5"></script>
 </body>
 </html>

@@ -237,6 +237,34 @@ function syncGuideDynamicInfo() {
   if ($("guideWifiSsid")) $("guideWifiSsid").textContent = st.wifi_ssid || "TermX-Wagon";
   if ($("guideWifiPass")) $("guideWifiPass").textContent = st.wifi_pass || "holley1234";
   if ($("guideHeadlightGpio")) $("guideHeadlightGpio").textContent = `GPIO ${st.headlight_gpio ?? 11}`;
+
+  // Sync Tab 4 live pills & active board real PCB preview
+  if (board) {
+    if ($("canPillPins")) $("canPillPins").innerHTML = `🔌 CAN Pins: <b>TX GPIO ${board.can_tx_pin} / RX GPIO ${board.can_rx_pin}</b>`;
+    if ($("canBoardTag")) {
+      $("canBoardTag").textContent = board.has_builtin_can ? "ONBOARD CAN BUILT-IN" : "EXTERNAL SN65HVD230 CAN";
+      $("canBoardTag").className = board.has_builtin_can ? "choose-badge badge-green" : "choose-badge badge-cyan";
+    }
+    const prevWrap = $("canRealBoardPreview");
+    const img = $("canBoardImg");
+    if (prevWrap && img) {
+      if (board.id === "waveshare_s3_7") {
+        img.src = "/static/board_photos/waveshare_7_pinout.jpg";
+        prevWrap.classList.remove("hidden");
+      } else if (board.id === "waveshare_s3_5" || board.id === "waveshare_s3_43") {
+        img.src = "/static/board_photos/waveshare_5_pinout.jpg";
+        prevWrap.classList.remove("hidden");
+      } else {
+        prevWrap.classList.add("hidden");
+      }
+    }
+  }
+  const src = st.fuel_source || "esp32_adc";
+  if ($("canPillFuel")) {
+    const label = src === "ads1115_i2c" ? "ADS1115 I2C A0" : src === "holley_can" ? "Holley CAN IO #1" : `Direct ESP32 GPIO ${st.fuel_adc_pin ?? 6}`;
+    $("canPillFuel").innerHTML = `⛽ Fuel: <b>${label}</b>`;
+  }
+  if ($("canPillDim")) $("canPillDim").innerHTML = `🌙 Night-Dim: <b>GPIO ${st.headlight_gpio ?? 11}</b>`;
 }
 
 function renderPageList() {
@@ -663,9 +691,26 @@ function renderAlertsTable() {
 }
 
 /* ==================== CAN MAP TABLE ==================== */
+let activeCanCategory = "ALL";
 function buildCanMapTable() {
   const tbody = $("canMapBody");
-  tbody.innerHTML = state.channels
+  const q = ($("canSearchInput")?.value || "").trim().toLowerCase();
+  const filtered = state.channels.filter((c) => {
+    const cat = (c.category || "").toLowerCase();
+    if (activeCanCategory !== "ALL") {
+      if (activeCanCategory === "Engine" && !cat.includes("engine") && !cat.includes("air") && !cat.includes("ign")) return false;
+      if (activeCanCategory === "Fuel / AFR" && !cat.includes("fuel") && !cat.includes("afr") && !cat.includes("boost")) return false;
+      if (activeCanCategory === "Trans / Speed" && !cat.includes("trans") && !cat.includes("speed") && !cat.includes("chassis")) return false;
+      if (activeCanCategory === "Street Wagon" && !cat.includes("street") && !cat.includes("wagon")) return false;
+      if (activeCanCategory === "Flags" && !c.is_flag && !cat.includes("flag") && !cat.includes("status") && !cat.includes("drag")) return false;
+    }
+    if (q) {
+      const hex = `0x${c.can_id.toString(16).toUpperCase().padStart(8, "0")}`.toLowerCase();
+      if (!c.name.toLowerCase().includes(q) && !c.id.toLowerCase().includes(q) && !cat.includes(q) && !hex.includes(q)) return false;
+    }
+    return true;
+  });
+  tbody.innerHTML = filtered
     .map(
       (c) => `<tr>
       <td><b>${c.name}</b> ${c.derived ? '<span class="btn-mini">DERIVED</span>' : ""}</td>
@@ -962,7 +1007,24 @@ function bindEvents() {
       btn.classList.add("active");
       $(`tab-${btn.dataset.tab}`).classList.add("active");
       if (btn.dataset.tab === "flash") refreshPortsAndToolchain();
-      if (btn.dataset.tab === "guide") syncGuideDynamicInfo();
+      if (btn.dataset.tab === "guide" || btn.dataset.tab === "canmap") syncGuideDynamicInfo();
+    });
+  });
+
+  if ($("btnJumpFullGuide")) {
+    $("btnJumpFullGuide").addEventListener("click", () => {
+      document.querySelector('[data-tab="guide"]').click();
+    });
+  }
+  if ($("canSearchInput")) {
+    $("canSearchInput").addEventListener("input", buildCanMapTable);
+  }
+  document.querySelectorAll("#canCatPills [data-cancat]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#canCatPills [data-cancat]").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeCanCategory = btn.dataset.cancat;
+      buildCanMapTable();
     });
   });
 
