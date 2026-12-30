@@ -4,9 +4,31 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TermX Dash Studio — Holley Terminator X Max ESP32 Builder</title>
-  <link rel="stylesheet" href="/static/styles.css?v=6" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css?v=7" />
 </head>
 <body>
+  <!-- MOBILE PORTRAIT "TURN YOUR PHONE SIDEWAYS" INTRO POPUP -->
+  <div id="rotateOverlay" class="rotate-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="rotateTitle">
+    <div class="rotate-card">
+      <div class="rotate-kicker">TERMX DASH STUDIO · HOLLEY TERMINATOR X MAX</div>
+      <div class="rotate-phone-stage" aria-hidden="true">
+        <div class="rotate-phone-icon">
+          <div class="rotate-phone-screen">
+            <span class="rp-gauge rp-g1"></span>
+            <span class="rp-gauge rp-g2"></span>
+          </div>
+          <div class="rotate-phone-bar"></div>
+        </div>
+        <div class="rotate-arrow-arc">↻</div>
+      </div>
+      <h2 id="rotateTitle" class="rotate-title">TURN YOUR PHONE<br/><span>SIDEWAYS</span></h2>
+      <p class="rotate-sub">Flip your phone to landscape mode for the best 800×480 dash designer &amp; real-board wiring view!</p>
+      <button id="btnRotateOk" type="button" class="rotate-ok-btn">OK — LET'S GO</button>
+    </div>
+  </div>
   <!-- TOP COMMAND HEADER -->
   <header class="topbar">
     <div class="brand">
@@ -1901,6 +1923,6 @@
   <script src="/static/holley_sim.js?v=5"></script>
   <script src="/static/engine_audio.js?v=5"></script>
   <script src="/static/dash_renderer.js?v=5"></script>
-  <script src="/static/app.js?v=10"></script>
+  <script src="/static/app.js?v=11"></script>
 </body>
 </html>

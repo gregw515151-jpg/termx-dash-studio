@@ -1536,4 +1536,28 @@ function animationLoop(now) {
   requestAnimationFrame(animationLoop);
 }
 
+function initRotateNotice() {
+  const overlay = $("rotateOverlay");
+  const okBtn = $("btnRotateOk");
+  if (!overlay || !okBtn) return;
+
+  const isPortraitPhone = window.innerWidth <= 820 && window.innerHeight > window.innerWidth;
+  let dismissed = false;
+  try {
+    dismissed = sessionStorage.getItem("termx_rotate_ok") === "1";
+  } catch (e) {}
+
+  if (isPortraitPhone && !dismissed) {
+    overlay.classList.remove("hidden");
+  }
+
+  okBtn.addEventListener("click", () => {
+    overlay.classList.add("hidden");
+    try {
+      sessionStorage.setItem("termx_rotate_ok", "1");
+    } catch (e) {}
+  });
+}
+
+initRotateNotice();
 init();
