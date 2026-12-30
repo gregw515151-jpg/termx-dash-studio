@@ -574,65 +574,210 @@
       </div>
     </div>
 
-    <div class="two-col-grid" style="margin-top:16px">
-      <!-- LEFT CARD: ACTIVE BOARD QUICK-CONNECT + REAL PCB PREVIEW -->
-      <div class="card">
-        <div class="section-header" style="margin-bottom:6px">
-          <h2 style="margin:0">Active Board Quick-Connect</h2>
-          <span id="canBoardTag" class="choose-badge badge-green">ONBOARD CAN</span>
+    <!-- FULL-WIDTH INTERACTIVE REAL-BOARD WIRING DIAGRAM (5" & 7" REAL PCB PHOTOS!) -->
+    <div class="card" style="margin-top:16px">
+      <div class="section-header" style="flex-wrap:wrap;gap:10px;margin-bottom:8px">
+        <div>
+          <h2 style="margin:0">Real-Board Interactive Wiring Map — <span id="canActiveBoardTitle">Waveshare 5" S3</span></h2>
+          <div class="muted-sm" style="margin-top:2px">Actual colored wires traced directly onto the <b>real back-side PCB photo</b> — flip your board over and match every screw &amp; plug!</div>
         </div>
-        <p id="wiringBoardNotes" class="muted"></p>
-
-        <div id="canRealBoardPreview" class="can-pcb-preview">
-          <img id="canBoardImg" src="/static/board_photos/waveshare_5_pinout.jpg" alt="Active ESP32 Board Pinout" />
+        <div class="board-photo-tabs">
+          <button type="button" class="bp-tab active" data-canphoto="ws5">Waveshare 5" S3 (Green Screws)</button>
+          <button type="button" class="bp-tab" data-canphoto="ws7">Waveshare 7" S3 (Plugs + Sensor AD)</button>
         </div>
-
-        <ul id="wiringList" class="wiring-list" style="margin-top:10px"></ul>
       </div>
 
-      <!-- RIGHT CARD: HOLLEY 4-PIN PLUG SVG + STREET WAGON SIGNALS -->
-      <div class="card">
-        <h2>Holley Terminator X Max 4-Pin CAN Plug &amp; Rules</h2>
-        <p class="muted">Use a <b>Holley 558-465 Y-Splitter</b> + <b>570-229 Plug</b> so your 3.5" handheld stays plugged in alongside your new dash!</p>
+      <!-- REAL 5" BOARD WITH COLOR-CODED WIRES LANDING ON EXACT SCREWS -->
+      <div id="canSvgWrap-ws5" class="svg-diagram-wrap">
+        <svg viewBox="0 0 1140 532" xmlns="http://www.w3.org/2000/svg" class="wiring-svg" style="max-width:1140px">
+          <!-- REAL WAVESHARE 5" PCB PHOTO IN CENTER -->
+          <rect x="274" y="12" width="612" height="390" rx="12" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+          <image href="/static/board_photos/waveshare_5_pinout.jpg" x="280" y="18" width="600" height="378" />
 
-        <div class="svg-diagram-wrap" style="margin-bottom:12px">
-          <svg viewBox="0 0 540 185" xmlns="http://www.w3.org/2000/svg" class="wiring-svg">
-            <rect x="8" y="12" width="170" height="160" rx="10" fill="#101827" stroke="#ef4444" stroke-width="2"/>
-            <text x="93" y="34" text-anchor="middle" fill="#ef4444" font-size="11.5" font-weight="900">HOLLEY 4-PIN CAN PLUG</text>
-            <text x="93" y="49" text-anchor="middle" fill="#94a3b8" font-size="9.5">Mizu-P25 / 558-465 Splitter</text>
-            <circle cx="30" cy="74" r="6" fill="#f97316" stroke="#000" stroke-width="2.5"/>
-            <text x="44" y="78" fill="#fdba74" font-size="10.5" font-weight="800">Orange / Black</text>
-            <circle cx="30" cy="102" r="6" fill="#f97316"/>
-            <text x="44" y="106" fill="#fb923c" font-size="10.5" font-weight="800">Solid Orange</text>
-            <circle cx="30" cy="130" r="6" fill="#ef4444"/>
-            <text x="44" y="134" fill="#fca5a5" font-size="10.5" font-weight="800">Red/Wht (+12V)</text>
-            <circle cx="30" cy="158" r="6" fill="#64748b"/>
-            <text x="44" y="162" fill="#cbd5e1" font-size="10.5" font-weight="800">Black / White</text>
+          <!-- LEFT TOP: 12V IGNITION -> 5V 3A BUCK -> USB-C #3 -->
+          <rect x="12" y="24" width="238" height="122" rx="10" fill="#101827" stroke="#f59e0b" stroke-width="2"/>
+          <text x="26" y="47" fill="#f59e0b" font-size="12" font-weight="900">1. CAR POWER (5V USB-C)</text>
+          <text x="26" y="65" fill="#e2e8f0" font-size="10.5">Key-On 12V + 5A Fuse Tap</text>
+          <rect x="26" y="75" width="166" height="24" rx="5" fill="#2a1b0e" stroke="#f59e0b" stroke-width="1.5"/>
+          <text x="109" y="91" text-anchor="middle" fill="#fde047" font-size="10.5" font-weight="900">12V → 5V 3A Buck</text>
+          <text x="26" y="118" fill="#4ade80" font-size="10.5" font-weight="800">5V USB-C Out → Port #3</text>
+          <text x="26" y="134" fill="#94a3b8" font-size="9.5">(Or 7–36V on #13 VIN/GND)</text>
+          <path d="M 250 112 L 266 112 L 266 214 L 389 214" stroke="#4ade80" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="389" cy="214" r="8" fill="none" stroke="#4ade80" stroke-width="3"/>
 
-            <line x1="178" y1="74" x2="318" y2="74" stroke="#fb923c" stroke-width="3"/>
-            <line x1="178" y1="102" x2="318" y2="102" stroke="#f97316" stroke-width="3"/>
-            <line x1="178" y1="130" x2="215" y2="130" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="4,3"/>
-            <rect x="215" y="117" width="84" height="26" rx="5" fill="#2a1b0e" stroke="#f59e0b" stroke-width="1.6"/>
-            <text x="257" y="133" text-anchor="middle" fill="#fde047" font-size="9.5" font-weight="900">12V→5V Buck</text>
-            <line x1="299" y1="130" x2="318" y2="130" stroke="#4ade80" stroke-width="2.5"/>
-            <line x1="178" y1="158" x2="318" y2="158" stroke="#94a3b8" stroke-width="2.5"/>
+          <!-- LEFT BOTTOM: HOLLEY 4-PIN CAN PLUG -->
+          <rect x="12" y="168" width="238" height="162" rx="10" fill="#101827" stroke="#ef4444" stroke-width="2"/>
+          <text x="26" y="191" fill="#ef4444" font-size="12" font-weight="900">2. HOLLEY 4-PIN CAN PLUG</text>
+          <text x="26" y="207" fill="#94a3b8" font-size="9.5">Plug into 558-465 Y-Splitter</text>
+          <circle cx="30" cy="232" r="5.5" fill="#f97316" stroke="#000" stroke-width="2.2"/>
+          <text x="44" y="236" fill="#fdba74" font-size="11" font-weight="800">Orange/Black → CAN_H (#15)</text>
+          <circle cx="30" cy="260" r="5.5" fill="#f97316"/>
+          <text x="44" y="264" fill="#fb923c" font-size="11" font-weight="800">Solid Orange → CAN_L (#15)</text>
+          <circle cx="30" cy="288" r="5.5" fill="#64748b"/>
+          <text x="44" y="292" fill="#cbd5e1" font-size="11" font-weight="800">Black/White → GND (#13)</text>
+          <text x="26" y="316" fill="#fde68a" font-size="9.5">Twist CAN_H + CAN_L (~1 twist/in)</text>
 
-            <rect x="318" y="24" width="212" height="148" rx="10" fill="#0d1729" stroke="#38bdf8" stroke-width="2"/>
-            <text x="424" y="46" text-anchor="middle" fill="#38bdf8" font-size="11.5" font-weight="900">YOUR ESP32 DASH BOARD</text>
-            <text x="332" y="78" fill="#fdba74" font-size="10.5" font-weight="800">● CAN_H  (5": #15 · 7": #9)</text>
-            <text x="332" y="106" fill="#fb923c" font-size="10.5" font-weight="800">● CAN_L  (Twisted Pair!)</text>
-            <text x="332" y="134" fill="#4ade80" font-size="10.5" font-weight="800">● 5V USB-C (5": #3 · 7": #6)</text>
-            <text x="332" y="162" fill="#cbd5e1" font-size="10.5" font-weight="800">● Shared Chassis GND</text>
-          </svg>
+          <!-- HOLLEY WIRES ROUTED TO EXACT GREEN SCREWS ON PHOTO -->
+          <!-- GND -> #13 right screw (505, 307) -->
+          <path d="M 250 288 L 260 288 L 260 416 L 505 416 L 505 307" stroke="#94a3b8" stroke-width="3.2" fill="none" stroke-linejoin="round"/>
+          <circle cx="505" cy="307" r="6" fill="none" stroke="#94a3b8" stroke-width="2.8"/>
+          <!-- CAN_L (Solid Orange) -> #15 left screw (561, 307) -->
+          <path d="M 250 260 L 254 260 L 254 432 L 561 432 L 561 307" stroke="#f97316" stroke-width="3.5" fill="none" stroke-linejoin="round"/>
+          <circle cx="561" cy="307" r="6" fill="none" stroke="#f97316" stroke-width="3"/>
+          <!-- CAN_H (Orange/Black) -> #15 right screw (573, 307) -->
+          <path d="M 250 232 L 248 232 L 248 446 L 573 446 L 573 307" stroke="#fbbf24" stroke-width="3.5" fill="none" stroke-linejoin="round"/>
+          <path d="M 250 232 L 248 232 L 248 446 L 573 446 L 573 307" stroke="#111827" stroke-width="3.5" stroke-dasharray="6,6" fill="none" stroke-linejoin="round"/>
+          <circle cx="573" cy="307" r="6" fill="none" stroke="#fbbf24" stroke-width="3"/>
+
+          <!-- BOTTOM CENTER: DIRECT FUEL SENDER ($4 ADS1115 -> #14 I2C) -->
+          <rect x="274" y="458" width="388" height="62" rx="9" fill="#0d1a14" stroke="#22c55e" stroke-width="2"/>
+          <text x="290" y="479" fill="#4ade80" font-size="11.5" font-weight="900">3. DIRECT GAS TANK FUEL (#14 I2C SCREWS)</text>
+          <text x="290" y="497" fill="#e2e8f0" font-size="10">Wire $4 ADS1115 (VDD/GND/SDA/SCL) → #14 Screws · Tank + 100Ω → A0</text>
+          <text x="290" y="512" fill="#94a3b8" font-size="9.5">Set jumper #20 to 3.3V · Tab 3 → Fuel Source = ADS1115 I2C A0</text>
+          <path d="M 533 458 L 533 307" stroke="#22c55e" stroke-width="3.5" fill="none"/>
+          <circle cx="533" cy="307" r="6.5" fill="none" stroke="#22c55e" stroke-width="3"/>
+
+          <!-- RIGHT TOP: 120R SWITCH CALLOUT (#9) -->
+          <rect x="902" y="24" width="226" height="122" rx="10" fill="#101827" stroke="#38bdf8" stroke-width="2"/>
+          <text x="916" y="47" fill="#38bdf8" font-size="12" font-weight="900">4. CAN 120R SWITCH (#9)</text>
+          <text x="916" y="67" fill="#e2e8f0" font-size="10.5">• Keep 3.5" Handheld? → <tspan font-weight="900" fill="#fde047">OFF</tspan></text>
+          <text x="916" y="86" fill="#e2e8f0" font-size="10.5">• Remove Handheld? → <tspan font-weight="900" fill="#4ade80">ON</tspan></text>
+          <text x="916" y="106" fill="#94a3b8" font-size="9.5">Top DIP switch = CAN 120R</text>
+          <text x="916" y="124" fill="#7dd3fc" font-size="9.5">Can't fry anything if backwards!</text>
+          <path d="M 902 108 L 892 108 L 892 271 L 716 271" stroke="#38bdf8" stroke-width="3" stroke-dasharray="6,4" fill="none"/>
+          <circle cx="716" cy="271" r="8" fill="none" stroke="#38bdf8" stroke-width="3"/>
+
+          <!-- RIGHT BOTTOM: BUILT-IN 12V TURN SIGNALS (#18-#19!) -->
+          <rect x="902" y="168" width="226" height="184" rx="10" fill="#140f24" stroke="#a855f7" stroke-width="2"/>
+          <text x="916" y="191" fill="#c084fc" font-size="11.5" font-weight="900">5. BUILT-IN 12V TURN SIGNALS!</text>
+          <text x="916" y="207" fill="#86efac" font-size="9.5" font-weight="700">NO EXTRA BOARD NEEDED (5–36V Safe!)</text>
+          <text x="916" y="232" fill="#cbd5e1" font-size="10.5" font-weight="800">● DI_COM (#18L) → Chassis GND</text>
+          <text x="916" y="258" fill="#4ade80" font-size="10.5" font-weight="800">● DI0 (#19L) → Left Turn +12V</text>
+          <text x="916" y="284" fill="#22d3ee" font-size="10.5" font-weight="800">● DI1 (#19R) → Right Turn +12V</text>
+          <text x="916" y="312" fill="#94a3b8" font-size="9.5">Protected by onboard opto chips (#6)!</text>
+          <text x="916" y="328" fill="#94a3b8" font-size="9.5">Want Hi-Beam + Night-Dim too?</text>
+          <text x="916" y="342" fill="#fde68a" font-size="9.5">Add $7 PC817 or spare Holley IO.</text>
+
+          <!-- TURN SIGNAL WIRES ROUTED TO EXACT #18/#19 GREEN SCREWS -->
+          <!-- DI_COM (628, 307) -->
+          <path d="M 902 232 L 892 232 L 892 414 L 628 414 L 628 307" stroke="#94a3b8" stroke-width="2.6" fill="none" stroke-linejoin="round"/>
+          <circle cx="628" cy="307" r="5.5" fill="none" stroke="#94a3b8" stroke-width="2.5"/>
+          <!-- DI0 Left Turn (651, 307) -->
+          <path d="M 902 258 L 896 258 L 896 428 L 651 428 L 651 307" stroke="#4ade80" stroke-width="3" fill="none" stroke-linejoin="round"/>
+          <circle cx="651" cy="307" r="5.5" fill="none" stroke="#4ade80" stroke-width="2.8"/>
+          <!-- DI1 Right Turn (663, 307) -->
+          <path d="M 902 284 L 900 284 L 900 442 L 663 442 L 663 307" stroke="#22d3ee" stroke-width="3" fill="none" stroke-linejoin="round"/>
+          <circle cx="663" cy="307" r="5.5" fill="none" stroke="#22d3ee" stroke-width="2.8"/>
+
+          <!-- MICROSD REMINDER BOTTOM RIGHT -->
+          <rect x="678" y="458" width="450" height="62" rx="9" fill="#0d1626" stroke="#38bdf8" stroke-width="1.6"/>
+          <text x="694" y="479" fill="#38bdf8" font-size="11.5" font-weight="900">6. MICROSD (#2) &amp; BUILT-IN RELAY OUTPUTS (#17 DO0/DO1)</text>
+          <text x="694" y="497" fill="#e2e8f0" font-size="10">Slot #2 TF CARD = 32GB FAT32 (/boot.mjpeg + Logs) · #17 DO0/DO1 = Exhaust/Fan Relays</text>
+          <text x="694" y="512" fill="#94a3b8" font-size="9.5">Check Tab 6 → Section 2 for full numbered callout legend of all 21 parts!</text>
+        </svg>
+      </div>
+
+      <!-- REAL 7" BOARD WITH COLOR-CODED WIRES LANDING ON EXACT PLUG HEADERS -->
+      <div id="canSvgWrap-ws7" class="svg-diagram-wrap hidden">
+        <svg viewBox="0 0 1140 532" xmlns="http://www.w3.org/2000/svg" class="wiring-svg" style="max-width:1140px">
+          <!-- REAL WAVESHARE 7" PCB PHOTO IN CENTER -->
+          <rect x="254" y="12" width="612" height="392" rx="12" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+          <image href="/static/board_photos/waveshare_7_pinout.jpg" x="260" y="18" width="600" height="380" />
+
+          <!-- LEFT TOP: 12V -> 5V BUCK -> #6 UART1 USB-C -->
+          <rect x="12" y="24" width="228" height="148" rx="10" fill="#101827" stroke="#f59e0b" stroke-width="2"/>
+          <text x="26" y="47" fill="#f59e0b" font-size="12" font-weight="900">1. CAR POWER &amp; PC FLASH</text>
+          <text x="26" y="65" fill="#e2e8f0" font-size="10.5">Key-On 12V + 5A Fuse Tap</text>
+          <rect x="26" y="75" width="166" height="24" rx="5" fill="#2a1b0e" stroke="#f59e0b" stroke-width="1.5"/>
+          <text x="109" y="91" text-anchor="middle" fill="#fde047" font-size="10.5" font-weight="900">12V → 5V 3A USB-C Buck</text>
+          <text x="26" y="118" fill="#4ade80" font-size="10.5" font-weight="800">Plug into #6 UART1 USB-C!</text>
+          <text x="26" y="136" fill="#94a3b8" font-size="9.5">Also plug PC here for first flash.</text>
+          <text x="26" y="152" fill="#fde68a" font-size="9.5">Required: 7" is 5V USB-C only!</text>
+          <path d="M 240 152 L 359 152" stroke="#4ade80" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <circle cx="359" cy="152" r="8" fill="none" stroke="#4ade80" stroke-width="3"/>
+
+          <!-- LEFT BOTTOM: SLIDE SWITCH #15 + TF CARD #4 -->
+          <rect x="12" y="200" width="228" height="148" rx="10" fill="#101827" stroke="#38bdf8" stroke-width="2"/>
+          <text x="26" y="223" fill="#38bdf8" font-size="12" font-weight="900">2. SLIDE SWITCH #15</text>
+          <text x="26" y="244" fill="#fde047" font-size="11" font-weight="800">Slide #15 LEFT → UART1</text>
+          <text x="26" y="264" fill="#e2e8f0" font-size="10">Turns on #6 USB-C so your PC can</text>
+          <text x="26" y="279" fill="#e2e8f0" font-size="10">flash firmware cleanly!</text>
+          <text x="26" y="306" fill="#38bdf8" font-size="11" font-weight="800">Slot #4: TF MicroSD Card</text>
+          <text x="26" y="324" fill="#94a3b8" font-size="9.5">32GB FAT32 (/boot.mjpeg + Logs)</text>
+          <path d="M 240 318 L 248 318 L 248 424 L 613 424 L 613 334" stroke="#38bdf8" stroke-width="3" stroke-dasharray="6,4" fill="none" stroke-linejoin="round"/>
+          <circle cx="613" cy="334" r="8" fill="none" stroke="#38bdf8" stroke-width="3"/>
+
+          <!-- RIGHT TOP: BUILT-IN DIRECT GAS TANK FUEL (#8 Sensor AD!) -->
+          <rect x="880" y="18" width="248" height="114" rx="10" fill="#0d1a14" stroke="#22c55e" stroke-width="2"/>
+          <text x="894" y="40" fill="#4ade80" font-size="11.5" font-weight="900">3. BUILT-IN DIRECT FUEL (#8 AD!)</text>
+          <text x="894" y="57" fill="#fde68a" font-size="9.5" font-weight="700">NO ADS1115 NEEDED — JUST ONE 10¢ 100Ω!</text>
+          <text x="894" y="76" fill="#4ade80" font-size="10" font-weight="800">● AD (top) → Gas Tank Wire + 100Ω</text>
+          <text x="894" y="94" fill="#cbd5e1" font-size="10" font-weight="800">● GND (mid) → Chassis Ground</text>
+          <text x="894" y="112" fill="#f87171" font-size="10" font-weight="800">● 3V3 (bot) → Other side of 100Ω</text>
+          <path d="M 880 72 L 868 72 L 868 104 L 739 104" stroke="#4ade80" stroke-width="3" fill="none" stroke-linejoin="round"/>
+          <path d="M 880 90 L 872 90 L 872 115 L 739 115" stroke="#94a3b8" stroke-width="2.6" fill="none" stroke-linejoin="round"/>
+          <path d="M 880 108 L 876 108 L 876 126 L 739 126" stroke="#ef4444" stroke-width="2.8" fill="none" stroke-linejoin="round"/>
+          <circle cx="739" cy="115" r="14" fill="none" stroke="#4ade80" stroke-width="2.5"/>
+
+          <!-- RIGHT MIDDLE: HOLLEY 4-PIN CAN PLUG (#9 CAN H / L!) -->
+          <rect x="880" y="146" width="248" height="106" rx="10" fill="#101827" stroke="#ef4444" stroke-width="2"/>
+          <text x="894" y="168" fill="#ef4444" font-size="12" font-weight="900">4. HOLLEY CAN PLUG (#9 H / L)</text>
+          <text x="894" y="185" fill="#94a3b8" font-size="9.5">From Holley 558-465 Y-Splitter:</text>
+          <text x="894" y="206" fill="#fdba74" font-size="10.5" font-weight="800">● Orange/Black → H (top pin)</text>
+          <text x="894" y="226" fill="#fb923c" font-size="10.5" font-weight="800">● Solid Orange → L (bot pin)</text>
+          <text x="894" y="244" fill="#cbd5e1" font-size="9.5">Tie Holley Black/White to Chassis GND</text>
+          <path d="M 880 202 L 866 202 L 866 142 L 739 142" stroke="#fbbf24" stroke-width="3.5" fill="none" stroke-linejoin="round"/>
+          <path d="M 880 202 L 866 202 L 866 142 L 739 142" stroke="#111827" stroke-width="3.5" stroke-dasharray="6,6" fill="none" stroke-linejoin="round"/>
+          <path d="M 880 222 L 870 222 L 870 152 L 739 152" stroke="#f97316" stroke-width="3.5" fill="none" stroke-linejoin="round"/>
+          <circle cx="739" cy="147" r="10" fill="none" stroke="#f97316" stroke-width="2.6"/>
+
+          <!-- RIGHT LOWER: TURN SIGNALS / HIGH BEAM (#10 I2C OR HOLLEY I/O) -->
+          <rect x="880" y="266" width="248" height="114" rx="10" fill="#140f24" stroke="#a855f7" stroke-width="2"/>
+          <text x="894" y="288" fill="#c084fc" font-size="11.5" font-weight="900">5. TURN SIGNALS &amp; HI BEAM</text>
+          <text x="894" y="306" fill="#e2e8f0" font-size="10"><tspan font-weight="900" fill="#fff">Option A:</tspan> Wire to spare Holley 12V</text>
+          <text x="894" y="320" fill="#e2e8f0" font-size="10">Inputs (sent over #9 CAN wires!)</text>
+          <text x="894" y="340" fill="#e2e8f0" font-size="10"><tspan font-weight="900" fill="#fff">Option B:</tspan> $7 PC817 + $3 PCF8574</text>
+          <text x="894" y="354" fill="#c084fc" font-size="10" font-weight="800">plugs straight into #10 I2C header!</text>
+          <text x="894" y="370" fill="#fca5a5" font-size="9.5">NEVER put 12V straight on 3.3V pins!</text>
+          <path d="M 880 330 L 862 330 L 862 177 L 739 177" stroke="#a855f7" stroke-width="3" fill="none" stroke-linejoin="round"/>
+          <circle cx="739" cy="177" r="8" fill="none" stroke="#a855f7" stroke-width="2.8"/>
+
+          <!-- BOTTOM RIGHT: CAN 120R YELLOW CAP (#13) -->
+          <rect x="652" y="446" width="476" height="72" rx="9" fill="#101827" stroke="#f59e0b" stroke-width="2"/>
+          <text x="668" y="468" fill="#fde047" font-size="12" font-weight="900">6. CAN 120R LITTLE YELLOW CAP (#13)</text>
+          <text x="668" y="487" fill="#e2e8f0" font-size="10.5">• <tspan font-weight="900" fill="#fff">Keeping your 3.5" Holley Handheld?</tspan> Slide yellow cap to <tspan font-weight="900" fill="#fde047">NC (OFF)</tspan></text>
+          <text x="668" y="505" fill="#e2e8f0" font-size="10.5">• <tspan font-weight="900" fill="#fff">Removing Handheld?</tspan> Slide yellow cap to <tspan font-weight="900" fill="#4ade80">120R (ON)</tspan> · Can't hurt if backwards!</text>
+          <path d="M 723 446 L 723 318" stroke="#f59e0b" stroke-width="3.2" stroke-dasharray="6,4" fill="none"/>
+          <circle cx="723" cy="318" r="9" fill="none" stroke="#f59e0b" stroke-width="3"/>
+
+          <!-- BOTTOM LEFT: QUICK NOTES -->
+          <rect x="12" y="446" width="624" height="72" rx="9" fill="#0d1626" stroke="#334155" stroke-width="1.6"/>
+          <text x="28" y="468" fill="#38bdf8" font-size="11.5" font-weight="900">QUICK 7" BENCH NOTES (BEFORE BOLTING IN WAGON)</text>
+          <text x="28" y="487" fill="#e2e8f0" font-size="10">• Unplug Holley 558-465 Y-Splitter whenever updating Holley Terminator X ECU firmware via laptop.</text>
+          <text x="28" y="505" fill="#94a3b8" font-size="10">• Hold #16 BOOT + tap #17 RESET if PC flashing ever stalls at Connecting…… (see Tab 5 guide!)</text>
+        </svg>
+      </div>
+
+      <!-- BOARD NOTES + COMPACT WIRING CHECKLIST BELOW REAL PHOTO MAP -->
+      <div class="two-col-grid" style="margin-top:12px">
+        <div class="choose-card choose-5in">
+          <div class="section-header" style="margin-bottom:4px">
+            <h3 style="margin:0;font-size:14px;color:#fff">Selected Board Hardware Notes</h3>
+            <span id="canBoardTag" class="choose-badge badge-green">ONBOARD CAN BUILT-IN</span>
+          </div>
+          <p id="wiringBoardNotes" class="muted" style="margin:0 0 6px;font-size:12px"></p>
+          <ul id="wiringList" class="wiring-list" style="margin:0;font-size:12px"></ul>
         </div>
-
-        <ul class="spec-list">
-          <li><b>120R Switch / Yellow Cap:</b> Keeping your 3.5" Holley handheld plugged in? Leave <code>120R</code> <b>OFF / NC</b>. Removing the handheld? Turn <code>120R</code> <b>ON</b>.</li>
-          <li><b>Fuel Tank Sender:</b> Wire straight to the ESP32 with a 10¢ <code>100Ω</code> resistor (7" <code>#8 Sensor AD</code> or 5" <code>#14 I2C + $4 ADS1115</code>), OR into Holley IO #1 (<code>0x1E501000</code>).</li>
-          <li><b>Turn Signals, High Beam &amp; Night-Dim:</b> On 5", Left/Right Turn screw straight into <code>#18–19 DI0/DI1</code> (5–36V safe!). On 7" (or for all 4 signals), use the <b>$7 PC817 Optocoupler</b> or spare Holley 12V Inputs — <b>never put 12V straight on a 3.3V GPIO pin!</b></li>
-        </ul>
-        <div class="guide-callout callout-warn">
-          <b>Holley ECU Update Reminder:</b> Unplug your CAN Y-splitter and plug your tuning laptop straight into the main harness whenever updating Holley Terminator X ECU firmware.
+        <div class="choose-card choose-7in">
+          <h3 style="margin:0 0 6px;font-size:14px;color:#fff">Holley Bus &amp; Safety Rules</h3>
+          <ul class="spec-list" style="margin:0;font-size:12px">
+            <li><b>120R Switch / Yellow Cap:</b> Keeping your 3.5" Holley handheld plugged in? Leave <code>120R</code> <b>OFF / NC</b>. Removing the handheld? Turn <code>120R</code> <b>ON</b>.</li>
+            <li><b>Fuel Tank Sender:</b> Always unplug the old factory dash fuel gauge first! Then wire straight to 7" <code>#8 Sensor AD</code> (<code>100Ω</code>) or 5" <code>#14 I2C + $4 ADS1115</code>, OR Holley IO #1.</li>
+            <li><b>Turn Signals &amp; High Beam:</b> 5" handles Left/Right Turn natively on <code>#18–19</code> (5–36V safe!). 7" uses Holley Inputs or <code>$7 PC817 + $3 PCF8574</code> on <code>#10 I2C</code>.</li>
+          </ul>
+          <div class="guide-callout callout-warn" style="margin-top:8px">
+            <b>Holley ECU Update Reminder:</b> Unplug your CAN Y-splitter and plug your laptop straight into the main harness whenever updating Holley ECU firmware.
+          </div>
         </div>
       </div>
     </div>
@@ -1470,6 +1615,6 @@
   <script src="/static/holley_sim.js?v=5"></script>
   <script src="/static/engine_audio.js?v=5"></script>
   <script src="/static/dash_renderer.js?v=5"></script>
-  <script src="/static/app.js?v=6"></script>
+  <script src="/static/app.js?v=7"></script>
 </body>
 </html>

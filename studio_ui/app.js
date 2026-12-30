@@ -214,6 +214,19 @@ function syncThemesAndMediaUI() {
   renderThemeSwatches();
 }
 
+function switchCanBoardPhoto(key) {
+  document.querySelectorAll("[data-canphoto]").forEach((b) => {
+    b.classList.toggle("active", b.dataset.canphoto === key);
+  });
+  if ($("canSvgWrap-ws5")) $("canSvgWrap-ws5").classList.toggle("hidden", key !== "ws5");
+  if ($("canSvgWrap-ws7")) $("canSvgWrap-ws7").classList.toggle("hidden", key !== "ws7");
+  if ($("canActiveBoardTitle")) {
+    $("canActiveBoardTitle").textContent = key === "ws7"
+      ? 'Waveshare 7" S3 (Plugs + Built-In Fuel Sensor AD)'
+      : 'Waveshare 5" S3 (Green Screw Terminals + Built-In 12V Turn Signals)';
+  }
+}
+
 function updateBoardBadges() {
   const board = state.boardsById[state.project.board_id] || state.boards[0];
   if (!board) return;
@@ -245,18 +258,10 @@ function syncGuideDynamicInfo() {
       $("canBoardTag").textContent = board.has_builtin_can ? "ONBOARD CAN BUILT-IN" : "EXTERNAL SN65HVD230 CAN";
       $("canBoardTag").className = board.has_builtin_can ? "choose-badge badge-green" : "choose-badge badge-cyan";
     }
-    const prevWrap = $("canRealBoardPreview");
-    const img = $("canBoardImg");
-    if (prevWrap && img) {
-      if (board.id === "waveshare_s3_7") {
-        img.src = "/static/board_photos/waveshare_7_pinout.jpg";
-        prevWrap.classList.remove("hidden");
-      } else if (board.id === "waveshare_s3_5" || board.id === "waveshare_s3_43") {
-        img.src = "/static/board_photos/waveshare_5_pinout.jpg";
-        prevWrap.classList.remove("hidden");
-      } else {
-        prevWrap.classList.add("hidden");
-      }
+    if (board.id === "waveshare_s3_7") {
+      switchCanBoardPhoto("ws7");
+    } else {
+      switchCanBoardPhoto("ws5");
     }
   }
   const src = st.fuel_source || "esp32_adc";
@@ -1009,6 +1014,10 @@ function bindEvents() {
       if (btn.dataset.tab === "flash") refreshPortsAndToolchain();
       if (btn.dataset.tab === "guide" || btn.dataset.tab === "canmap") syncGuideDynamicInfo();
     });
+  });
+
+  document.querySelectorAll("[data-canphoto]").forEach((btn) => {
+    btn.addEventListener("click", () => switchCanBoardPhoto(btn.dataset.canphoto));
   });
 
   if ($("btnJumpFullGuide")) {
