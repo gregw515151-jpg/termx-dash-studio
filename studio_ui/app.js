@@ -875,7 +875,7 @@ function hitTestResizeHandle(w, pt) {
 function bindCanvasPointer() {
   const cvs = $("dashCanvas");
 
-  cvs.addEventListener("mousedown", (e) => {
+  const startDrag = (e) => {
     const pt = canvasPoint(e);
     const page = state.project.pages[state.pageIdx];
     const widgets = page.widgets;
@@ -927,9 +927,17 @@ function bindCanvasPointer() {
       startX: pt.x, startY: pt.y, origX: hit.x, origY: hit.y, origW: hit.w, origH: hit.h,
     };
     cvs.style.cursor = hnd ? hnd.cursor : "grabbing";
-  });
+  };
 
-  window.addEventListener("mousemove", (e) => {
+  cvs.addEventListener("mousedown", startDrag);
+  cvs.addEventListener("touchstart", (e) => {
+    if (e.touches.length !== 1) return;
+    const t = e.touches[0];
+    startDrag({ clientX: t.clientX, clientY: t.clientY, target: cvs });
+    if (state.dragOp) e.preventDefault();
+  }, { passive: false });
+
+  const moveDrag = (e) => {
     const pt = canvasPoint(e);
     const W = state.project?.width || 800;
     const maxY = (state.project?.height || 480) - 36;
@@ -975,9 +983,17 @@ function bindCanvasPointer() {
       op.widget.x = nx; op.widget.y = ny; op.widget.w = nw; op.widget.h = nh;
     }
     syncInspector();
-  });
+  };
 
-  window.addEventListener("mouseup", (e) => {
+  window.addEventListener("mousemove", moveDrag);
+  window.addEventListener("touchmove", (e) => {
+    if (!state.dragOp || e.touches.length !== 1) return;
+    e.preventDefault();
+    const t = e.touches[0];
+    moveDrag({ clientX: t.clientX, clientY: t.clientY, target: cvs });
+  }, { passive: false });
+
+  const endDrag = (e) => {
     if (state.dragOp) {
       const op = state.dragOp;
       const pt = canvasPoint(e);
@@ -1001,6 +1017,13 @@ function bindCanvasPointer() {
       state.dragOp = null;
       cvs.style.cursor = "default";
     }
+  };
+
+  window.addEventListener("mouseup", endDrag);
+  window.addEventListener("touchend", (e) => {
+    if (!state.dragOp) return;
+    const t = e.changedTouches[0];
+    endDrag({ clientX: t.clientX, clientY: t.clientY, target: cvs });
   });
 
   window.addEventListener("keydown", (e) => {
