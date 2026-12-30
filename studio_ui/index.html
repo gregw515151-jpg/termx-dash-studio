@@ -509,7 +509,7 @@
           <div class="field"><label>Full Resistance (Ω)</label><input id="setFuelFullOhm" type="number" min="0" max="500" step="1" value="90" class="input-dark" /></div>
         </div>
         <div id="fuelVoltPreview" class="guide-callout callout-info" style="margin-top:8px">
-          <b>Multimeter Check (3.3V + 100Ω):</b> Empty = <b>0.00V</b> · Half = <b>1.02V</b> · Full = <b>1.56V</b> (See Tab 6 → Section 5 for full wiring diagram!)
+          <b>Multimeter Check (3.3V + 100Ω):</b> Empty = <b>0.00V</b> · Half = <b>1.02V</b> · Full = <b>1.56V</b> (See Tab 6 → Section 6 for real-board wiring photos!)
         </div>
 
         <h2 style="margin-top:18px">Sequential Shift Light Ladder</h2>
@@ -1401,121 +1401,211 @@
 
     <!-- SECTION 5: DIRECT ESP32 FUEL SENDER + HOLLEY OPTION + TOUCH RELAYS -->
     <div id="g-relays" class="card guide-section">
-      <h2>6. How to Hook Up Your Fuel Tank Sender (Direct to ESP32 OR via Holley)</h2>
-      <p class="muted">A classic car fuel tank sender is just a passive variable resistor to chassis ground (no power of its own!). You can hook it <b>directly to your ESP32</b> using a single 10¢ resistor, or plug in a $4 ADS1115 I2C board so you never touch a display pin.</p>
+      <div class="section-header" style="flex-wrap:wrap;gap:10px;margin-bottom:6px">
+        <h2 style="margin:0">6. How to Hook Up Your Fuel Tank Sender (Real Board Photos — 7" Direct OR 5" + ADS1115)</h2>
+        <div class="board-photo-tabs">
+          <button type="button" class="bp-tab active" data-fuelphoto="ws7">Waveshare 7" S3 (Direct #8 Sensor AD)</button>
+          <button type="button" class="bp-tab" data-fuelphoto="ws5">Waveshare 5" S3 + $4 ADS1115 (#14 I2C)</button>
+        </div>
+      </div>
+      <p class="muted">A classic car fuel tank sender is just a passive variable resistor to chassis ground (no power of its own!). Flip your actual board over and match the color-coded wires directly to the real connectors below:</p>
 
       <div class="guide-callout callout-danger" style="margin-bottom:14px">
         <b>RULE #1 BEFORE WIRING YOUR FUEL SENDER:</b> Always <b>unplug the fuel sender wire from your old factory dash gauge first!</b> Old stock gauges push 12V (or 5V–10V) onto that wire, which will fry the 3.3V ESP32. Once disconnected from the factory cluster, the tank wire has <b>0V</b> on it and is 100% safe.
       </div>
 
-      <!-- COLOR-CODED SVG FUEL SENDER WIRING DIAGRAM -->
-      <div class="svg-diagram-wrap" style="margin-bottom:14px">
-        <svg viewBox="0 0 980 315" xmlns="http://www.w3.org/2000/svg" class="wiring-svg">
-          <defs>
-            <linearGradient id="fBox" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#131c2e"/><stop offset="100%" stop-color="#0a101d"/></linearGradient>
-          </defs>
+      <!-- REAL BOARD PHOTO DIAGRAM 1: WAVESHARE 7" S3 DIRECT #8 SENSOR AD -->
+      <div id="fuelSvgWrap-ws7" class="svg-diagram-wrap" style="margin-bottom:14px">
+        <svg viewBox="0 0 1140 436" xmlns="http://www.w3.org/2000/svg" class="wiring-svg" style="max-width:1140px">
+          <!-- REAL WAVESHARE 7" PCB PHOTO -->
+          <rect x="14" y="14" width="612" height="392" rx="12" fill="#ffffff" stroke="#22c55e" stroke-width="2.2"/>
+          <image href="/static/board_photos/waveshare_7_pinout.jpg" x="20" y="20" width="600" height="380" />
 
-          <!-- LEFT PANEL: DIRECT ESP32 ADC1 PIN -->
-          <rect x="10" y="10" width="470" height="295" rx="12" fill="#080e1a" stroke="#22c55e" stroke-width="1.8"/>
-          <text x="26" y="34" fill="#4ade80" font-size="13" font-weight="900">OPTION A1: DIRECT TO ESP32 ADC1 PIN (10¢ RESISTOR)</text>
-          <text x="26" y="50" fill="#94a3b8" font-size="10.5">Best for regular ESP32 / CYD (GPIO 34/35) or Waveshare free GPIO 6</text>
+          <!-- HIGHLIGHT BOX AROUND #8 SENSOR AD CONNECTOR ON REAL PHOTO -->
+          <rect x="484" y="96" width="28" height="38" rx="5" fill="none" stroke="#22c55e" stroke-width="2.5"/>
+          <rect x="424" y="54" width="154" height="22" rx="5" fill="#052e16" stroke="#22c55e" stroke-width="1.5"/>
+          <text x="501" y="69" text-anchor="middle" fill="#4ade80" font-size="10.5" font-weight="900">#8 Sensor AD (GPIO 6)</text>
+          <line x1="501" y1="76" x2="501" y2="96" stroke="#22c55e" stroke-width="2" stroke-dasharray="3,2"/>
 
-          <!-- ESP32 Box Left -->
-          <rect x="26" y="68" width="142" height="172" rx="9" fill="url(#fBox)" stroke="#38bdf8" stroke-width="2"/>
-          <text x="97" y="92" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="900">ESP32 BOARD</text>
-          <text x="40" y="120" fill="#f87171" font-size="11.5" font-weight="800">● 3.3V Out</text>
-          <text x="40" y="166" fill="#4ade80" font-size="11.5" font-weight="800">● ADC1 Pin</text>
-          <text x="48" y="180" fill="#94a3b8" font-size="9.5">(GPIO 6 or 34)</text>
-          <text x="40" y="218" fill="#cbd5e1" font-size="11.5" font-weight="800">● GND</text>
+          <!-- TOP RIGHT TITLE BANNER -->
+          <rect x="644" y="14" width="482" height="48" rx="10" fill="#071a12" stroke="#22c55e" stroke-width="1.8"/>
+          <text x="660" y="34" fill="#4ade80" font-size="12.5" font-weight="900">OPTION A1: WAVESHARE 7" S3 — DIRECT #8 SENSOR AD (10¢ RESISTOR)</text>
+          <text x="660" y="51" fill="#94a3b8" font-size="10.5">Built-in 3-pin Sensor AD plug has 3V3, GND &amp; free GPIO 6 — NO ADS1115 needed!</text>
 
-          <!-- 100 Ohm Pull-Up Resistor -->
-          <line x1="168" y1="115" x2="205" y2="115" stroke="#ef4444" stroke-width="3"/>
-          <rect x="205" y="101" width="84" height="28" rx="5" fill="#2a1b0e" stroke="#f59e0b" stroke-width="2"/>
-          <text x="247" y="119" text-anchor="middle" fill="#fde047" font-size="11" font-weight="900">100 Ω R1</text>
-          <line x1="289" y1="115" x2="312" y2="115" stroke="#facc15" stroke-width="3"/>
-          <line x1="312" y1="115" x2="312" y2="162" stroke="#facc15" stroke-width="3"/>
-          <circle cx="312" cy="162" r="5" fill="#4ade80"/>
+          <!-- 3 COLOR-CODED WIRES FROM EXACT #8 SENSOR AD PINS (AD=106, GND=116, 3V3=126) -->
+          <!-- 3V3 (BOTTOM PIN y=126) -> RED WIRE -> 100 OHM PULL-UP RESISTOR -->
+          <circle cx="499" cy="126" r="4" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/>
+          <path d="M 499 126 L 578 126 L 578 96 L 680 96" stroke="#ef4444" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="586" y="79" width="76" height="17" rx="4" fill="#1f0a0a" stroke="#ef4444" stroke-width="1"/>
+          <text x="624" y="91" text-anchor="middle" fill="#fca5a5" font-size="9.5" font-weight="800">3V3 Pin (Bot)</text>
 
-          <!-- Junction to ADC1 -->
-          <line x1="168" y1="162" x2="312" y2="162" stroke="#4ade80" stroke-width="3"/>
-          <text x="240" y="154" text-anchor="middle" fill="#86efac" font-size="10" font-weight="800">0.00V – 1.56V SAFE!</text>
+          <!-- 100 OHM RESISTOR BOX -->
+          <rect x="680" y="79" width="100" height="34" rx="6" fill="#2a1b0e" stroke="#f59e0b" stroke-width="2.2"/>
+          <text x="730" y="94" text-anchor="middle" fill="#fde047" font-size="11.5" font-weight="900">100 Ω R1</text>
+          <text x="730" y="107" text-anchor="middle" fill="#fbbf24" font-size="9">1/4W Resistor</text>
+          <!-- RESISTOR OUT -> YELLOW WIRE -> JUNCTION DOT -->
+          <path d="M 780 96 L 824 96 L 824 186" stroke="#facc15" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 
-          <!-- 10uF Anti-Slosh Capacitor -->
-          <line x1="248" y1="162" x2="248" y2="184" stroke="#38bdf8" stroke-width="2.2"/>
-          <line x1="234" y1="184" x2="262" y2="184" stroke="#38bdf8" stroke-width="3"/>
-          <line x1="234" y1="193" x2="262" y2="193" stroke="#38bdf8" stroke-width="3"/>
-          <line x1="248" y1="193" x2="248" y2="215" stroke="#94a3b8" stroke-width="2.2"/>
-          <text x="268" y="193" text-anchor="start" fill="#7dd3fc" font-size="9.5" font-weight="700">10µF Cap</text>
+          <!-- AD SIGNAL (TOP PIN y=106, GPIO 6) -> GREEN WIRE -> JUNCTION DOT -->
+          <circle cx="499" cy="106" r="4" fill="#22c55e" stroke="#ffffff" stroke-width="1.5"/>
+          <path d="M 499 106 L 520 106 L 520 93 L 564 93 L 564 186 L 824 186" stroke="#22c55e" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="646" y="160" width="154" height="19" rx="4" fill="#052e16" stroke="#22c55e" stroke-width="1"/>
+          <text x="723" y="173" text-anchor="middle" fill="#86efac" font-size="10" font-weight="800">AD (GPIO 6): 0.00–1.56V SAFE</text>
 
-          <!-- Fuel Tank Box Left -->
-          <line x1="312" y1="162" x2="348" y2="162" stroke="#fb923c" stroke-width="3"/>
-          <rect x="348" y="114" width="116" height="126" rx="9" fill="#18120c" stroke="#fb923c" stroke-width="2"/>
-          <text x="406" y="136" text-anchor="middle" fill="#fb923c" font-size="11.5" font-weight="900">GAS TANK</text>
-          <text x="406" y="152" text-anchor="middle" fill="#fde68a" font-size="10">Sender Wire</text>
-          <text x="406" y="166" text-anchor="middle" fill="#94a3b8" font-size="9.5">(Tan / Pink)</text>
-          <rect x="366" y="176" width="80" height="24" rx="4" fill="#0d1117" stroke="#fb923c" stroke-dasharray="3,2"/>
-          <text x="406" y="192" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="800">0 – 90 Ω</text>
-          <text x="406" y="224" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="700">Tank GND</text>
+          <!-- JUNCTION DOT & ORANGE WIRE TO GAS TANK -->
+          <line x1="824" y1="186" x2="906" y2="186" stroke="#fb923c" stroke-width="4"/>
+          <circle cx="824" cy="186" r="6" fill="#4ade80" stroke="#080e1a" stroke-width="2"/>
 
-          <!-- Shared Chassis Ground Bus Left -->
-          <line x1="168" y1="215" x2="348" y2="215" stroke="#94a3b8" stroke-width="3"/>
-          <text x="256" y="233" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="700">Shared Chassis Ground (REQUIRED!)</text>
-          <text x="26" y="272" fill="#86efac" font-size="10.5" font-weight="700">✓ Set Tab 3 → Fuel Source = "Direct ESP32 ADC Pin"</text>
-          <text x="26" y="290" fill="#94a3b8" font-size="10">✓ Only 0.03A max current — zero spark risk inside the tank!</text>
+          <!-- 10uF ANTI-SLOSH CAPACITOR BETWEEN JUNCTION & GND -->
+          <line x1="734" y1="186" x2="734" y2="228" stroke="#38bdf8" stroke-width="2.6"/>
+          <line x1="718" y1="228" x2="750" y2="228" stroke="#38bdf8" stroke-width="3.4"/>
+          <line x1="718" y1="238" x2="750" y2="238" stroke="#38bdf8" stroke-width="3.4"/>
+          <line x1="734" y1="238" x2="734" y2="288" stroke="#94a3b8" stroke-width="2.6"/>
+          <circle cx="734" cy="186" r="4" fill="#38bdf8"/>
+          <circle cx="734" cy="288" r="4" fill="#94a3b8"/>
+          <text x="758" y="230" fill="#7dd3fc" font-size="10.5" font-weight="800">10µF Cap</text>
+          <text x="758" y="244" fill="#94a3b8" font-size="9">(Anti-Slosh)</text>
 
-          <!-- RIGHT PANEL: ADS1115 I2C MODULE (WAVESHARE 5"/7") -->
-          <rect x="498" y="10" width="472" height="295" rx="12" fill="#080e1a" stroke="#38bdf8" stroke-width="1.8"/>
-          <text x="514" y="34" fill="#38bdf8" font-size="13" font-weight="900">OPTION A2: $4 ADS1115 I2C PLUG-IN (WAVESHARE 5" / 7")</text>
-          <text x="514" y="50" fill="#94a3b8" font-size="10.5">Plugs straight into Waveshare 4-pin I2C port — zero RGB LCD pin conflicts!</text>
+          <!-- GND (MIDDLE PIN y=116) -> GRAY WIRE -> SHARED CHASSIS GROUND BUS -->
+          <circle cx="499" cy="116" r="4" fill="#94a3b8" stroke="#ffffff" stroke-width="1.5"/>
+          <path d="M 499 116 L 516 116 L 516 136 L 555 136 L 555 288 L 1016 288 L 1016 266" stroke="#94a3b8" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="646" y="294" width="212" height="19" rx="4" fill="#1e293b" stroke="#64748b" stroke-width="1"/>
+          <text x="752" y="307" text-anchor="middle" fill="#e2e8f0" font-size="10" font-weight="800">Shared Chassis Ground (REQUIRED!)</text>
 
-          <!-- Waveshare I2C Box -->
-          <rect x="514" y="68" width="134" height="172" rx="9" fill="url(#fBox)" stroke="#38bdf8" stroke-width="2"/>
-          <text x="581" y="90" text-anchor="middle" fill="#38bdf8" font-size="11.5" font-weight="900">WAVESHARE</text>
-          <text x="581" y="104" text-anchor="middle" fill="#94a3b8" font-size="9.5">4-Pin I2C Header</text>
-          <text x="526" y="128" fill="#f87171" font-size="11" font-weight="800">● 3.3V</text>
-          <text x="526" y="152" fill="#cbd5e1" font-size="11" font-weight="800">● GND</text>
-          <text x="526" y="176" fill="#38bdf8" font-size="11" font-weight="800">● SDA (GPIO 8)</text>
-          <text x="526" y="200" fill="#a78bfa" font-size="11" font-weight="800">● SCL (GPIO 9)</text>
+          <!-- GAS TANK BOX -->
+          <rect x="906" y="108" width="220" height="158" rx="11" fill="#18120c" stroke="#fb923c" stroke-width="2.2"/>
+          <text x="1016" y="134" text-anchor="middle" fill="#fb923c" font-size="13.5" font-weight="900">WAGON GAS TANK</text>
+          <text x="1016" y="152" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">Factory Sender Wire</text>
+          <text x="1016" y="167" text-anchor="middle" fill="#94a3b8" font-size="10">(Unplugged from stock dash!)</text>
+          <rect x="946" y="179" width="140" height="28" rx="6" fill="#0d1117" stroke="#fb923c" stroke-dasharray="4,2" stroke-width="1.5"/>
+          <text x="1016" y="198" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="900">0 – 90 Ω Float</text>
+          <text x="1016" y="228" text-anchor="middle" fill="#cbd5e1" font-size="10.5" font-weight="800">Tank Body → Chassis GND</text>
+          <text x="1016" y="254" text-anchor="middle" fill="#86efac" font-size="9.5" font-weight="700">0.03A max · Zero spark risk!</text>
 
-          <!-- 4 I2C Wires to ADS1115 -->
-          <line x1="648" y1="124" x2="684" y2="124" stroke="#ef4444" stroke-width="2.5"/>
-          <line x1="648" y1="148" x2="684" y2="148" stroke="#94a3b8" stroke-width="2.5"/>
-          <line x1="648" y1="172" x2="684" y2="172" stroke="#38bdf8" stroke-width="2.5"/>
-          <line x1="648" y1="196" x2="684" y2="196" stroke="#a78bfa" stroke-width="2.5"/>
+          <!-- BOTTOM CHECKLIST CARD -->
+          <rect x="644" y="328" width="482" height="78" rx="10" fill="#0a1220" stroke="#334155" stroke-width="1.5"/>
+          <text x="660" y="350" fill="#86efac" font-size="11" font-weight="800">✓ Set Tab 3 → Fuel Source = "Direct ESP32 ADC Pin" (GPIO 6)</text>
+          <text x="660" y="370" fill="#cbd5e1" font-size="10.5">✓ Plug the included 3-pin JST wire into #8 Sensor AD on the real 7" back.</text>
+          <text x="660" y="390" fill="#94a3b8" font-size="10">✓ Want extra analog sensors too? Plug a $4 ADS1115 into #10 I2C (see 5" tab!).</text>
 
-          <!-- ADS1115 Board -->
-          <rect x="684" y="76" width="118" height="156" rx="9" fill="#0d1b2a" stroke="#60a5fa" stroke-width="2"/>
-          <text x="743" y="98" text-anchor="middle" fill="#60a5fa" font-size="11.5" font-weight="900">ADS1115</text>
-          <text x="743" y="112" text-anchor="middle" fill="#94a3b8" font-size="9.5">16-Bit I2C (0x48)</text>
-          <text x="694" y="132" fill="#f87171" font-size="10">VDD</text>
-          <text x="694" y="152" fill="#cbd5e1" font-size="10">GND</text>
-          <text x="694" y="174" fill="#38bdf8" font-size="10">SDA</text>
-          <text x="694" y="198" fill="#a78bfa" font-size="10">SCL</text>
-          <text x="743" y="220" text-anchor="middle" fill="#94a3b8" font-size="9">Tie ADDR → GND</text>
-          <text x="794" y="160" text-anchor="end" fill="#4ade80" font-size="11" font-weight="900">A0 ●</text>
+          <!-- PHOTO CAPTION -->
+          <text x="320" y="424" text-anchor="middle" fill="#94a3b8" font-size="10.5" font-weight="700">Real Waveshare ESP32-S3 7" Back PCB — Built-In #8 Sensor AD Plug (Top-Right Edge)</text>
+        </svg>
+      </div>
 
-          <!-- Resistor + Tank on ADS1115 A0 -->
-          <line x1="743" y1="76" x2="743" y2="62" stroke="#ef4444" stroke-width="2.5"/>
-          <line x1="743" y1="62" x2="824" y2="62" stroke="#ef4444" stroke-width="2.5"/>
-          <rect x="812" y="76" width="66" height="24" rx="4" fill="#2a1b0e" stroke="#f59e0b" stroke-width="2"/>
-          <text x="845" y="92" text-anchor="middle" fill="#fde047" font-size="10" font-weight="900">100 Ω R1</text>
-          <line x1="824" y1="62" x2="824" y2="76" stroke="#ef4444" stroke-width="2.5"/>
-          <line x1="845" y1="100" x2="845" y2="156" stroke="#facc15" stroke-width="2.5"/>
-          <line x1="802" y1="156" x2="868" y2="156" stroke="#4ade80" stroke-width="2.8"/>
-          <circle cx="845" cy="156" r="4.5" fill="#4ade80"/>
+      <!-- REAL BOARD PHOTO DIAGRAM 2: WAVESHARE 5" S3 + REAL ADS1115 16-BIT I2C MODULE -->
+      <div id="fuelSvgWrap-ws5" class="svg-diagram-wrap hidden" style="margin-bottom:14px">
+        <svg viewBox="0 0 1140 486" xmlns="http://www.w3.org/2000/svg" class="wiring-svg" style="max-width:1140px">
+          <!-- REAL WAVESHARE 5" PCB PHOTO (LEFT) -->
+          <rect x="12" y="14" width="548" height="352" rx="12" fill="#ffffff" stroke="#38bdf8" stroke-width="2.2"/>
+          <image href="/static/board_photos/waveshare_5_pinout.jpg" x="18" y="20" width="536" height="338" />
 
-          <!-- Gas Tank Right -->
-          <rect x="868" y="114" width="88" height="122" rx="8" fill="#18120c" stroke="#fb923c" stroke-width="2"/>
-          <text x="912" y="138" text-anchor="middle" fill="#fb923c" font-size="11" font-weight="900">GAS TANK</text>
-          <text x="912" y="160" text-anchor="middle" fill="#fde68a" font-size="9.5">Sender Wire</text>
-          <text x="912" y="182" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="800">0–90 Ω</text>
-          <text x="912" y="220" text-anchor="middle" fill="#cbd5e1" font-size="9.5">Chassis GND</text>
-          <line x1="743" y1="232" x2="743" y2="246" stroke="#94a3b8" stroke-width="2.5"/>
-          <line x1="743" y1="246" x2="912" y2="246" stroke="#94a3b8" stroke-width="2.5"/>
-          <line x1="912" y1="236" x2="912" y2="246" stroke="#94a3b8" stroke-width="2.5"/>
+          <!-- HIGHLIGHT BOX AROUND #14 I2C GREEN SCREWS ON REAL 5" PHOTO -->
+          <rect x="221" y="268" width="46" height="20" rx="4" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+          <rect x="166" y="232" width="156" height="22" rx="5" fill="#082f49" stroke="#38bdf8" stroke-width="1.5"/>
+          <text x="244" y="247" text-anchor="middle" fill="#7dd3fc" font-size="10.5" font-weight="900">#14 I2C Green Screws</text>
+          <line x1="244" y1="254" x2="244" y2="268" stroke="#38bdf8" stroke-width="2" stroke-dasharray="3,2"/>
 
-          <text x="514" y="272" fill="#7dd3fc" font-size="10.5" font-weight="700">✓ Set Tab 3 → Fuel Source = "ADS1115 16-Bit I2C Module (A0)"</text>
-          <text x="514" y="290" fill="#94a3b8" font-size="10">✓ Built-in zero-library I2C driver + 5s anti-slosh filter included in firmware!</text>
+          <!-- TOP RIGHT TITLE BANNER -->
+          <rect x="576" y="14" width="552" height="48" rx="10" fill="#071526" stroke="#38bdf8" stroke-width="1.8"/>
+          <text x="592" y="34" fill="#38bdf8" font-size="12.5" font-weight="900">OPTION A2: WAVESHARE 5" S3 + $4 ADS1115 I2C MODULE (#14 SCREWS)</text>
+          <text x="592" y="51" fill="#94a3b8" font-size="10.5">4 wires from #14 I2C screws → real ADS1115 board · Zero LCD pin conflicts! (Also works on 7" #10 I2C)</text>
+
+          <!-- REAL ADS1115 16-BIT I2C BREAKOUT BOARD PHOTO (CENTER) -->
+          <rect x="602" y="117" width="136" height="20" rx="5" fill="#0d1b2a" stroke="#60a5fa" stroke-width="1.2"/>
+          <text x="670" y="131" text-anchor="middle" fill="#93c5fd" font-size="9.8" font-weight="900">Real $4 ADS1115 (0x48)</text>
+          <rect x="602" y="142" width="232" height="172" rx="12" fill="#0f172a" stroke="#60a5fa" stroke-width="2.5"/>
+          <image href="/static/board_photos/ads1115_board.jpg" x="608" y="148" width="220" height="158.5" />
+
+          <!-- 4 COLOR-CODED I2C WIRES: WAVESHARE #14 SCREWS (229,239,249,259 @ y=278) -> REAL ADS1115 BOTTOM PINS (665,685,706,727 @ y=279) -->
+          <!-- SCL (PURPLE, GPIO 9): Screw #4 (259,278) -> ADS1115 SCL (706,279) -->
+          <circle cx="259" cy="278" r="3.8" fill="#a78bfa" stroke="#ffffff" stroke-width="1.3"/>
+          <path d="M 259 278 L 259 376 L 706 376 L 706 279" stroke="#a78bfa" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="706" cy="279" r="4.5" fill="#a78bfa" stroke="#ffffff" stroke-width="1.5"/>
+
+          <!-- SDA (CYAN, GPIO 8): Screw #3 (249,278) -> ADS1115 SDA (727,279) -->
+          <circle cx="249" cy="278" r="3.8" fill="#38bdf8" stroke="#ffffff" stroke-width="1.3"/>
+          <path d="M 249 278 L 249 394 L 727 394 L 727 279" stroke="#38bdf8" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="727" cy="279" r="4.5" fill="#38bdf8" stroke="#ffffff" stroke-width="1.5"/>
+
+          <!-- GND (GRAY): Screw #2 (239,278) -> ADS1115 GND (685,279) + SHARED CHASSIS GND TO GAS TANK -->
+          <circle cx="239" cy="278" r="3.8" fill="#94a3b8" stroke="#ffffff" stroke-width="1.3"/>
+          <path d="M 239 278 L 239 412 L 1038 412 L 1038 264" stroke="#94a3b8" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="685" y1="412" x2="685" y2="279" stroke="#94a3b8" stroke-width="3.2"/>
+          <circle cx="685" cy="412" r="4.5" fill="#94a3b8"/>
+          <circle cx="685" cy="279" r="4.5" fill="#94a3b8" stroke="#ffffff" stroke-width="1.5"/>
+
+          <!-- TIE ADDR (748,279) -> GND (685) FOR I2C ADDRESS 0x48 -->
+          <path d="M 748 279 L 748 348 L 685 348" stroke="#cbd5e1" stroke-width="2.6" stroke-dasharray="4,2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="748" cy="279" r="4.5" fill="#cbd5e1" stroke="#ffffff" stroke-width="1.5"/>
+          <circle cx="685" cy="348" r="3.8" fill="#cbd5e1"/>
+          <rect x="754" y="338" width="122" height="18" rx="4" fill="#1e293b" stroke="#64748b" stroke-width="1"/>
+          <text x="815" y="350" text-anchor="middle" fill="#e2e8f0" font-size="9.5" font-weight="800">Tie ADDR → GND (0x48)</text>
+
+          <!-- VOUT (RED, 3.3V): Screw #1 (229,278) -> ADS1115 VIN (665,279) + UP TO 100 OHM PULL-UP -->
+          <circle cx="229" cy="278" r="3.8" fill="#ef4444" stroke="#ffffff" stroke-width="1.3"/>
+          <path d="M 229 278 L 229 430 L 665 430 L 665 279" stroke="#ef4444" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="665" cy="279" r="4.5" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/>
+          <!-- RED 3.3V TAP GOING UP AROUND LEFT OF ADS1115 TO 100 OHM RESISTOR -->
+          <path d="M 584 430 L 584 92 L 648 92" stroke="#ef4444" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="584" cy="430" r="4.5" fill="#ef4444"/>
+
+          <!-- WIRE LABELS ON THE 4 HORIZONTAL I2C BUS LANES -->
+          <rect x="336" y="367" width="124" height="17" rx="4" fill="#1e1035" stroke="#a78bfa" stroke-width="1"/>
+          <text x="398" y="379" text-anchor="middle" fill="#ddd6fe" font-size="9.5" font-weight="800">SCL (GPIO 9) → SCL</text>
+
+          <rect x="336" y="385" width="124" height="17" rx="4" fill="#082f49" stroke="#38bdf8" stroke-width="1"/>
+          <text x="398" y="397" text-anchor="middle" fill="#bae6fd" font-size="9.5" font-weight="800">SDA (GPIO 8) → SDA</text>
+
+          <rect x="336" y="403" width="124" height="17" rx="4" fill="#1e293b" stroke="#94a3b8" stroke-width="1"/>
+          <text x="398" y="415" text-anchor="middle" fill="#f1f5f9" font-size="9.5" font-weight="800">GND → GND + Tank</text>
+
+          <rect x="336" y="421" width="124" height="17" rx="4" fill="#2a0a0a" stroke="#ef4444" stroke-width="1"/>
+          <text x="398" y="433" text-anchor="middle" fill="#fecaca" font-size="9.5" font-weight="800">VOUT (3.3V) → VIN</text>
+
+          <!-- 100 OHM RESISTOR BOX ABOVE ADS1115 -->
+          <rect x="648" y="75" width="102" height="34" rx="6" fill="#2a1b0e" stroke="#f59e0b" stroke-width="2.2"/>
+          <text x="699" y="90" text-anchor="middle" fill="#fde047" font-size="11.5" font-weight="900">100 Ω R1</text>
+          <text x="699" y="103" text-anchor="middle" fill="#fbbf24" font-size="9">1/4W Pull-Up</text>
+          <!-- RESISTOR OUT -> YELLOW WIRE -> JUNCTION DOT -->
+          <path d="M 750 92 L 882 92 L 882 174" stroke="#facc15" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <!-- REAL ADS1115 A0 PIN (748, 174) -> GREEN SIGNAL WIRE -> JUNCTION DOT (882, 174) -->
+          <path d="M 748 174 L 748 124 L 882 124 L 882 174" stroke="#22c55e" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="748" cy="174" r="5" fill="#22c55e" stroke="#ffffff" stroke-width="1.6"/>
+          <rect x="760" y="108" width="108" height="17" rx="4" fill="#052e16" stroke="#22c55e" stroke-width="1"/>
+          <text x="814" y="120" text-anchor="middle" fill="#86efac" font-size="9.5" font-weight="800">A0: 0.00–1.56V</text>
+
+          <!-- JUNCTION DOT -> ORANGE SENDER WIRE -> GAS TANK -->
+          <line x1="882" y1="174" x2="948" y2="174" stroke="#fb923c" stroke-width="4"/>
+          <circle cx="882" cy="174" r="6" fill="#4ade80" stroke="#080e1a" stroke-width="2"/>
+
+          <!-- 10uF ANTI-SLOSH CAPACITOR BETWEEN JUNCTION & SHARED GND -->
+          <line x1="882" y1="174" x2="882" y2="224" stroke="#38bdf8" stroke-width="2.6"/>
+          <line x1="868" y1="224" x2="896" y2="224" stroke="#38bdf8" stroke-width="3.2"/>
+          <line x1="868" y1="234" x2="896" y2="234" stroke="#38bdf8" stroke-width="3.2"/>
+          <line x1="882" y1="234" x2="882" y2="412" stroke="#94a3b8" stroke-width="2.6"/>
+          <circle cx="882" cy="412" r="4.5" fill="#94a3b8"/>
+          <text x="902" y="228" fill="#7dd3fc" font-size="10" font-weight="800">10µF</text>
+          <text x="902" y="241" fill="#94a3b8" font-size="9">Cap</text>
+
+          <!-- SHARED CHASSIS GROUND LABEL ON RIGHT -->
+          <rect x="898" y="388" width="132" height="18" rx="4" fill="#1e293b" stroke="#64748b" stroke-width="1"/>
+          <text x="964" y="400" text-anchor="middle" fill="#e2e8f0" font-size="9.5" font-weight="800">Shared Chassis GND</text>
+
+          <!-- GAS TANK BOX (RIGHT) -->
+          <rect x="948" y="106" width="180" height="158" rx="11" fill="#18120c" stroke="#fb923c" stroke-width="2.2"/>
+          <text x="1038" y="132" text-anchor="middle" fill="#fb923c" font-size="13" font-weight="900">WAGON GAS TANK</text>
+          <text x="1038" y="150" text-anchor="middle" fill="#fde68a" font-size="10.5" font-weight="700">Sender Wire</text>
+          <text x="1038" y="164" text-anchor="middle" fill="#94a3b8" font-size="9.5">(Unplugged from dash!)</text>
+          <rect x="974" y="176" width="128" height="28" rx="6" fill="#0d1117" stroke="#fb923c" stroke-dasharray="4,2" stroke-width="1.5"/>
+          <text x="1038" y="195" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="900">0 – 90 Ω Float</text>
+          <text x="1038" y="226" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="800">Tank → Chassis GND</text>
+          <text x="1038" y="252" text-anchor="middle" fill="#86efac" font-size="9.5" font-weight="700">16-Bit Ultra-Smooth!</text>
+
+          <!-- BOTTOM SUMMARY BAR -->
+          <rect x="12" y="448" width="1116" height="30" rx="8" fill="#0a1220" stroke="#334155" stroke-width="1.5"/>
+          <text x="570" y="467" text-anchor="middle" fill="#bae6fd" font-size="10.8" font-weight="800">✓ Set Tab 3 → Fuel Source = "ADS1115 16-Bit I2C Module (A0)"   ·   ✓ Keep 5" jumper #20 on 3.3V   ·   ✓ Built-in zero-library I2C driver + 5s anti-slosh filter included!</text>
         </svg>
       </div>
 
@@ -1615,6 +1705,6 @@
   <script src="/static/holley_sim.js?v=5"></script>
   <script src="/static/engine_audio.js?v=5"></script>
   <script src="/static/dash_renderer.js?v=5"></script>
-  <script src="/static/app.js?v=7"></script>
+  <script src="/static/app.js?v=8"></script>
 </body>
 </html>

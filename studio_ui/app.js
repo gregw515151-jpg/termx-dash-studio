@@ -227,6 +227,14 @@ function switchCanBoardPhoto(key) {
   }
 }
 
+function switchFuelBoardPhoto(key) {
+  document.querySelectorAll("[data-fuelphoto]").forEach((b) => {
+    b.classList.toggle("active", b.dataset.fuelphoto === key);
+  });
+  if ($("fuelSvgWrap-ws5")) $("fuelSvgWrap-ws5").classList.toggle("hidden", key !== "ws5");
+  if ($("fuelSvgWrap-ws7")) $("fuelSvgWrap-ws7").classList.toggle("hidden", key !== "ws7");
+}
+
 function updateBoardBadges() {
   const board = state.boardsById[state.project.board_id] || state.boards[0];
   if (!board) return;
@@ -260,8 +268,10 @@ function syncGuideDynamicInfo() {
     }
     if (board.id === "waveshare_s3_7") {
       switchCanBoardPhoto("ws7");
+      switchFuelBoardPhoto("ws7");
     } else {
       switchCanBoardPhoto("ws5");
+      switchFuelBoardPhoto("ws5");
     }
   }
   const src = st.fuel_source || "esp32_adc";
@@ -1018,6 +1028,10 @@ function bindEvents() {
 
   document.querySelectorAll("[data-canphoto]").forEach((btn) => {
     btn.addEventListener("click", () => switchCanBoardPhoto(btn.dataset.canphoto));
+  });
+
+  document.querySelectorAll("[data-fuelphoto]").forEach((btn) => {
+    btn.addEventListener("click", () => switchFuelBoardPhoto(btn.dataset.fuelphoto));
   });
 
   if ($("btnJumpFullGuide")) {
