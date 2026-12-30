@@ -21,6 +21,17 @@ class DashCanvasRenderer {
     this.mediaElements = new Map();
     this.bgCacheKey = "";
     this.bgOffscreen = null;
+    this.staticBgs = {};
+    this._loadStaticBg("usa_bald_eagle_claw", "/static/board_photos/bg_eagle_claw.jpg");
+  }
+
+  _loadStaticBg(key, url) {
+    const img = new Image();
+    img.onload = () => {
+      this.staticBgs[key] = img;
+      this.bgCacheKey = ""; // Force clean redraw once art finishes loading
+    };
+    img.src = url;
   }
 
   fmtValue(chId, val) {
@@ -801,144 +812,38 @@ class DashCanvasRenderer {
       c.fillStyle = vig;
       c.fillRect(0, 0, W, H);
     } else if (bgStyle === "usa_bald_eagle_claw") {
-      // Tactical Dark Steel + 3 Massive Claw Marks Ripping Open a Blazing American Flag + Bald Eagle Crest
-      c.fillStyle = "#080B12";
+      // SAVAGE SCREAMING BALD EAGLE + SHREDDED CLAW-MARK AMERICAN FLAG ARTWORK
+      c.fillStyle = "#06080D";
       c.fillRect(0, 0, W, H);
-      // Brushed dark armor texture
-      for (let y = 0; y < H; y += 3) {
-        c.fillStyle = y % 6 === 0 ? "rgba(255,255,255,0.02)" : "rgba(0,0,0,0.18)";
-        c.fillRect(0, y, W, 1.5);
-      }
-      // Subtle patriotic red/blue edge lighting
-      const glowL = c.createRadialGradient(W * 0.18, H * 0.25, 10, W * 0.18, H * 0.25, W * 0.42);
-      glowL.addColorStop(0, "rgba(37, 99, 235, 0.32)");
-      glowL.addColorStop(1, "rgba(0,0,0,0)");
-      c.fillStyle = glowL;
-      c.fillRect(0, 0, W, H);
-      const glowR = c.createRadialGradient(W * 0.82, H * 0.75, 10, W * 0.82, H * 0.75, W * 0.45);
-      glowR.addColorStop(0, "rgba(220, 38, 38, 0.34)");
-      glowR.addColorStop(1, "rgba(0,0,0,0)");
-      c.fillStyle = glowR;
-      c.fillRect(0, 0, W, H);
-
-      // 3 SAVAGE DIAGONAL CLAW SLASHES REVEALING AMERICAN FLAG INSIDE!
-      const clawPaths = [
-        [[110, 420], [270, 260], [450, 120], [640, 24], [612, 68], [468, 178], [298, 318], [136, 442]],
-        [[210, 460], [375, 290], [545, 152], [735, 50], [705, 98], [562, 208], [400, 352], [238, 474]],
-        [[330, 474], [485, 326], [645, 198], [790, 108], [772, 150], [660, 246], [512, 378], [362, 478]],
-      ];
-      c.save();
-      c.beginPath();
-      clawPaths.forEach((pts) => {
-        c.moveTo(pts[0][0], pts[0][1]);
-        for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
-        c.closePath();
-      });
-      c.clip();
-      // Paint vivid American flag inside the ripped claw marks!
-      for (let i = 0; i < 13; i++) {
-        c.fillStyle = i % 2 === 0 ? "#DC2626" : "#F8FAFC";
-        c.fillRect(0, i * (H / 13), W, H / 13 + 1);
-      }
-      c.fillStyle = "#1D4ED8";
-      c.fillRect(0, 0, W * 0.45, H * 0.54);
-      c.fillStyle = "#FFFFFF";
-      for (let r = 0; r < 6; r++) {
-        for (let k = 0; k < 7; k++) {
-          const sx = 28 + k * 48 + (r % 2) * 22;
-          const sy = 24 + r * 38;
-          c.beginPath();
-          c.arc(sx, sy, 4.5, 0, Math.PI * 2);
-          c.fill();
+      const art = this.staticBgs && this.staticBgs.usa_bald_eagle_claw;
+      if (art && art.complete && art.naturalWidth > 0) {
+        // Cover-fit crisp edge-to-edge so the screaming Bald Eagle sits dead-center between left/right gauges!
+        const ir = art.naturalWidth / art.naturalHeight;
+        const cr = W / H;
+        let dw = W, dh = H, dx = 0, dy = 0;
+        if (ir > cr) {
+          dw = H * ir;
+          dx = (W - dw) / 2;
+        } else {
+          dh = W / ir;
+          dy = (H - dh) / 2 - 10;
         }
+        c.drawImage(art, dx, dy, dw, dh);
+        // Subtle dark lower/edge vignette so gauges pop cleanly while keeping the screaming eagle razor sharp!
+        const vig = c.createRadialGradient(W * 0.5, H * 0.36, W * 0.14, W * 0.5, H * 0.48, W * 0.68);
+        vig.addColorStop(0, "rgba(0, 0, 0, 0.04)");
+        vig.addColorStop(0.62, "rgba(4, 7, 14, 0.28)");
+        vig.addColorStop(1, "rgba(3, 5, 10, 0.65)");
+        c.fillStyle = vig;
+        c.fillRect(0, 0, W, H);
+      } else {
+        // Instant dark fallback during first ~30ms image load
+        const g = c.createRadialGradient(W * 0.5, H * 0.4, 20, W * 0.5, H * 0.5, W * 0.6);
+        g.addColorStop(0, "#1E293B");
+        g.addColorStop(1, "#06080D");
+        c.fillStyle = g;
+        c.fillRect(0, 0, W, H);
       }
-      c.restore();
-
-      // Glowing shredded metallic edges around every claw slash
-      clawPaths.forEach((pts) => {
-        c.beginPath();
-        c.moveTo(pts[0][0], pts[0][1]);
-        for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
-        c.closePath();
-        c.strokeStyle = "#CBD5E1";
-        c.lineWidth = 2.6;
-        c.shadowColor = "#EF4444";
-        c.shadowBlur = 12;
-        c.stroke();
-        c.shadowBlur = 0;
-      });
-
-      // BOLD STYLIZED BALD EAGLE WITH OUTSTRETCHED WINGS IN UPPER-CENTER
-      c.save();
-      const ex = W * 0.5;
-      const ey = H * 0.36;
-      c.globalAlpha = 0.88;
-      // Spread Wings (sweeping layered feathers)
-      [-1, 1].forEach((dir) => {
-        const wg = c.createLinearGradient(ex, ey - 60, ex + dir * 240, ey + 40);
-        wg.addColorStop(0, "#1E3A8A");
-        wg.addColorStop(0.5, "#334155");
-        wg.addColorStop(1, "#DC2626");
-        c.fillStyle = wg;
-        c.strokeStyle = "#E2E8F0";
-        c.lineWidth = 1.6;
-        c.beginPath();
-        c.moveTo(ex + dir * 18, ey - 10);
-        c.quadraticCurveTo(ex + dir * 115, ey - 115, ex + dir * 245, ey - 72);
-        c.lineTo(ex + dir * 212, ey - 46);
-        c.lineTo(ex + dir * 234, ey - 32);
-        c.lineTo(ex + dir * 194, ey - 14);
-        c.lineTo(ex + dir * 212, ey + 2);
-        c.lineTo(ex + dir * 165, ey + 14);
-        c.lineTo(ex + dir * 176, ey + 28);
-        c.quadraticCurveTo(ex + dir * 95, ey + 36, ex + dir * 22, ey + 34);
-        c.closePath();
-        c.fill();
-        c.stroke();
-      });
-      // Eagle White Feathered Head & Neck
-      c.fillStyle = "#F8FAFC";
-      c.strokeStyle = "#0F172A";
-      c.lineWidth = 2;
-      c.beginPath();
-      c.moveTo(ex - 26, ey + 34);
-      c.quadraticCurveTo(ex - 30, ey - 34, ex - 6, ey - 56);
-      c.quadraticCurveTo(ex + 22, ey - 64, ex + 34, ey - 34);
-      c.lineTo(ex + 22, ey + 34);
-      c.closePath();
-      c.fill();
-      c.stroke();
-      // Sharp Curved Golden Beak
-      c.fillStyle = "#FACC15";
-      c.strokeStyle = "#92400E";
-      c.lineWidth = 1.5;
-      c.beginPath();
-      c.moveTo(ex + 24, ey - 40);
-      c.quadraticCurveTo(ex + 54, ey - 38, ex + 48, ey - 16);
-      c.quadraticCurveTo(ex + 38, ey - 24, ex + 24, ey - 22);
-      c.closePath();
-      c.fill();
-      c.stroke();
-      // Fierce Eagle Eye + Brow
-      c.fillStyle = "#0F172A";
-      c.beginPath();
-      c.arc(ex + 14, ey - 36, 4.2, 0, Math.PI * 2);
-      c.fill();
-      c.fillStyle = "#FACC15";
-      c.beginPath();
-      c.arc(ex + 15, ey - 36, 1.8, 0, Math.PI * 2);
-      c.fill();
-      c.strokeStyle = "#0F172A";
-      c.lineWidth = 3;
-      c.beginPath();
-      c.moveTo(ex + 5, ey - 43);
-      c.lineTo(ex + 23, ey - 39);
-      c.stroke();
-      c.restore();
-
-      // Subtle dark overlay so foreground gauges pop crisply
-      c.fillStyle = "rgba(5, 8, 15, 0.34)";
-      c.fillRect(0, 0, W, H);
     } else if (bgStyle === "solo_jazz_90s") {
       // ICONIC 1990s SOLO "JAZZ" PAPER CUP — Crisp White Base + Sweeping Electric Teal & Hot Pink/Purple Brushstrokes!
       const cupG = c.createLinearGradient(0, 0, 0, H);
