@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TermX Dash Studio — Holley Terminator X Max ESP32 Builder</title>
-  <link rel="stylesheet" href="/static/styles.css?v=3" />
+  <link rel="stylesheet" href="/static/styles.css?v=4" />
 </head>
 <body>
   <!-- TOP COMMAND HEADER -->
@@ -1302,20 +1302,78 @@
       </div>
     </div>
 
-    <!-- SECTION 7: FIRST-TIME USB FLASH & MICROSD SETUP -->
+    <!-- SECTION 8: FOOLPROOF FIRST-TIME FLASH, MICROSD & TROUBLESHOOTING GUIDE -->
     <div id="g-flash" class="card guide-section">
-      <h2>8. First-Time Bench Setup (USB Flash + MicroSD Card)</h2>
-      <div class="two-col-grid">
-        <ol class="guide-steps">
-          <li><b>Pick Your Board &amp; Layout:</b> At the top bar of TermX Dash Studio, select your exact board (e.g. <code>Waveshare 5" S3</code>), pick a template or customize gauges, and verify your <b>WAGON Bomb Boot</b> (or custom upload) in Tab 2.</li>
-          <li><b>Plug In via USB-C Data Cable:</b> Plug the Waveshare ESP32-S3 into your PC with a USB-C <i>data</i> cable (not a charge-only cable).</li>
-          <li><b>Install Toolchain Once:</b> Open <b>Tab 5 (Build, Flash &amp; SD Export)</b> and click <b>Install ESP32 Toolchain (PlatformIO)</b> if not installed yet (~1–2 min one-time setup).</li>
-        </ol>
-        <ol class="guide-steps" start="4">
-          <li><b>Click "Build &amp; Flash Over USB":</b> Pick your ESP32 COM port and hit the red <b>Build &amp; Flash Over USB</b> button. Wait for <code>SUCCESS</code>!</li>
-          <li><b>Copy Files to MicroSD Card:</b> Format your 32GB microSD card as <b>FAT32</b>, then copy everything inside the generated <code>sd_card_files/</code> folder (including <code>boot.mjpeg</code>) onto the root of the microSD card and click it into the back of the Waveshare screen.</li>
-          <li><b>Key On &amp; Enjoy!</b> Watch the custom boot explosion → needle sweep ceremony → live Holley Terminator X Max gauges!</li>
-        </ol>
+      <div class="section-header" style="flex-wrap:wrap;gap:8px">
+        <h2 style="margin:0">8. Foolproof First-Time Flash, MicroSD &amp; Troubleshooting Guide</h2>
+        <span class="guide-cost-badge">Read Every Step — Prevents 99% of ESP32-S3 Flash Headaches!</span>
+      </div>
+      <p class="muted">Waveshare ESP32-S3 boards are awesome once flashed, but first-timers often trip on a charge-only cable, the <code>#15</code> slide switch, a missing Windows CH343 driver, or holding <code>BOOT</code>+<code>RESET</code>. Follow these exact 6 steps on your desk <b>before</b> bolting the screen into your wagon:</p>
+
+      <div class="two-col-grid" style="margin-bottom:14px">
+        <div class="choose-card choose-5in">
+          <div class="choose-head">
+            <span class="choose-badge badge-green">STEPS 1 – 3 · PREP &amp; PLUG IN</span>
+            <h3>Before You Click Flash</h3>
+          </div>
+          <ol class="guide-steps">
+            <li><b>Use a Real USB-C <i>DATA</i> Cable:</b> Half the USB-C cables lying around are charge-only! Plug straight into a USB port on your PC (avoid cheap unpowered USB hubs). You should hear Windows make the USB <i>"ba-ding"</i> chime.</li>
+            <li><b>Plug Into the Correct USB-C Port:</b>
+              <ul>
+                <li><b>Waveshare 5" S3:</b> Plug into the single USB-C port (<b><code>#3</code></b>).</li>
+                <li><b>Waveshare 7" S3:</b> Plug into <b><code>#6 UART1</code></b> AND slide bottom switch <b><code>#15</code> LEFT to <code>UART1</code></b>! <i>(Tip: Port <code>#5 USB</code> also works as a backup native USB port with no driver needed.)</i></li>
+              </ul>
+            </li>
+            <li><b>Install the Windows Driver (if no COM port appears):</b> If Tab 5 says <i>"No USB COM ports detected"</i> (or Device Manager shows a yellow <code>!</code>), install the official <b>WCH CH343 USB Driver</b> (<a target="_blank" rel="noopener" style="color:#38bdf8;font-weight:700" href="https://www.wch-ic.com/downloads/CH343SER_EXE.html">Download CH343SER.EXE ↗</a>), unplug &amp; replug USB-C, and click <b>Refresh COM Ports</b>.</li>
+          </ol>
+        </div>
+
+        <div class="choose-card choose-7in">
+          <div class="choose-head">
+            <span class="choose-badge badge-cyan">STEPS 4 – 6 · FLASH, SD &amp; BENCH TEST</span>
+            <h3>Flashing &amp; Testing on Your Desk</h3>
+          </div>
+          <ol class="guide-steps" start="4">
+            <li><b>Pick Your Board &amp; Flash Firmware:</b>
+              <ul>
+                <li><b>On Local PC Studio (Easiest):</b> Select your exact board at the top bar → open <b>Tab 5</b> → click <b>Install ESP32 Toolchain</b> <i>(one-time, ~2 min)</i> → pick your COM port → click red <b>Build &amp; Flash Over USB</b>!</li>
+                <li><b>From Public Website (Render):</b> Click <b>Download Firmware + SD ZIP</b> → unzip → open folder in free <a target="_blank" rel="noopener" style="color:#38bdf8;font-weight:700" href="https://code.visualstudio.com/">VS Code ↗</a> with the <b>PlatformIO IDE</b> extension → click the bottom-bar <b><code>→</code> Upload</b> arrow! <i>(All 16MB Flash + OPI PSRAM settings are already pre-configured in <code>platformio.ini</code>!)</i></li>
+              </ul>
+            </li>
+            <li><b>Prep the MicroSD Card (MUST Be FAT32!):</b> Use a <b>32GB or smaller</b> microSDHC card formatted <b>FAT32</b> <i>(64GB+ cards format as exFAT and will NOT work!)</i>. Copy <code>boot.mjpeg</code> from <code>sd_card_files/</code> straight onto the <b>root</b> of the SD card (not inside a folder) and click it into the <code>TF CARD</code> slot (<code>#2</code> on 5" · <code>#4</code> on 7").</li>
+            <li><b>Tap <code>RESET</code> &amp; Bench Test!</b> Tap <code>RESET</code> once (<code>#5</code> on 5" · <code>#17</code> on 7"). Watch your <b>WAGON Bomb Boot</b> → <b>Needle Sweep</b> → after 2.5s the <b>Demo Simulator</b> wakes up automatically! Join Wi-Fi <code>TermX-Wagon</code> on your phone and open <code>http://192.168.4.1</code> — once that works on your desk, you're 100% ready for the wagon!</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- SECRET BOOT + RESET BUTTON DANCE CALLOUT -->
+      <div class="boot-dance-box">
+        <div class="boot-dance-title">🔑 THE SECRET "BOOT + RESET" TRICK (Fixes 99% of "Failed to Connect" Flash Errors!)</div>
+        <p style="margin:6px 0 8px;font-size:12.5px;color:#fef3c7">If flashing stalls at <code>Connecting........_____</code> or says <code>Failed to connect to ESP32-S3 / Timed out waiting for packet header</code>, manually put the board into Download Mode in 4 seconds:</p>
+        <div class="boot-dance-steps">
+          <div class="bd-step"><b>1. HOLD <code>BOOT</code></b><br/>Press &amp; keep holding <code>BOOT</code> (<code>#4</code> on 5" · <code>#16</code> on 7")</div>
+          <div class="bd-step"><b>2. TAP <code>RESET</code></b><br/>While STILL holding <code>BOOT</code>, quickly tap &amp; release <code>RESET</code> (<code>#5</code> on 5" · <code>#17</code> on 7")</div>
+          <div class="bd-step"><b>3. RELEASE <code>BOOT</code></b><br/>Wait 1 sec, let go of <code>BOOT</code>. Screen stays black — that means it's READY!</div>
+          <div class="bd-step"><b>4. CLICK FLASH</b><br/>Click <b>Build &amp; Flash</b>! When it hits 100% <code>Hard resetting</code>, tap <code>RESET</code> once to boot!</div>
+        </div>
+      </div>
+
+      <!-- INSTANT TROUBLESHOOTING TABLE -->
+      <h3 class="guide-subhead" style="margin-top:16px">Stuck? Instant Troubleshooting Cheat Sheet</h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>Problem You See</th><th>Exact 10-Second Fix</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><b>No COM port shows up in Tab 5</b></td><td>1) Swap to a verified <b>USB-C DATA cable</b>. 2) On 7", confirm you're in <code>#6 UART1</code> with switch <code>#15</code> slid <b>LEFT to <code>UART1</code></b> (or try <code>#5 USB</code>). 3) Install <a target="_blank" rel="noopener" style="color:#38bdf8;font-weight:700" href="https://www.wch-ic.com/downloads/CH343SER_EXE.html">CH343SER.EXE ↗</a> and replug.</td></tr>
+            <tr><td><b><code>Connecting......</code> then Failed / Timeout</b></td><td>Do the <b>4-second <code>BOOT</code> + <code>RESET</code> trick</b> in the gold box above, then click Flash immediately!</td></tr>
+            <tr><td><b>Flashed 100% but screen stays black</b></td><td>1) Tap <code>RESET</code> once after flashing finishes. 2) Confirm you picked the <b>exact board</b> (5" vs 7") in the top dropdown before building. 3) Try a stronger USB port or 5V 3A wall brick (some laptop ports droop on 7" backlights).</td></tr>
+            <tr><td><b>Boot video doesn't play (skips straight to gauges)</b></td><td>MicroSD card must be <b>≤ 32GB formatted FAT32</b> (not exFAT/NTFS!), and the file must be named exactly <code>boot.mjpeg</code> in the root folder of the card.</td></tr>
+            <tr><td><b>Gauges stay in Demo Mode inside the car</b></td><td>Check Holley <b>Orange/Black → <code>CAN_H</code></b> and <b>Solid Orange → <code>CAN_L</code></b> aren't swapped, verify Shared GND, and try flipping the <b><code>120R</code></b> switch/yellow cap to the other position.</td></tr>
+            <tr><td><b>Never want to unplug USB again after first flash?</b></td><td>Once flashed the first time, every future layout/theme/boot update is done <b>100% wirelessly from your phone</b> at <code>http://192.168.4.1</code> (Section 7)!</td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
   </main>
