@@ -1135,13 +1135,13 @@
               </td>
             </tr>
             <tr>
-              <td><b>ADS1115 16-Bit I2C ADC + 100Ω Resistor &amp; 10µF Cap</b><br/><span class="muted-sm">Direct Fuel Tank Sender Kit (Plug into I2C!)</span></td>
+              <td><b>ADS1115 16-Bit I2C ADC + 100Ω Resistor</b><br/><span class="muted-sm">Direct Fuel Tank Sender Kit (Plug into I2C!)</span></td>
               <td><span class="tag-opt">DIRECT FUEL</span></td>
               <td><b>~$8</b></td>
               <td>Lets you wire your wagon's gas tank sender <b>straight to the ESP32</b> without using a Holley input! Plugs cleanly into the Waveshare 4-pin I2C port with zero pin conflicts.</td>
               <td class="link-cell">
                 <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=ADS1115+16+bit+I2C+ADC+module">ADS1115 I2C ↗</a>
-                <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=100+ohm+1%2F2+watt+resistor+10uF+capacitor+kit">100Ω + 10µF ↗</a>
+                <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=100+ohm+1%2F4+watt+resistor">100Ω Resistor ↗</a>
               </td>
             </tr>
             <tr>
@@ -1456,16 +1456,6 @@
           <line x1="824" y1="186" x2="906" y2="186" stroke="#fb923c" stroke-width="4"/>
           <circle cx="824" cy="186" r="6" fill="#4ade80" stroke="#080e1a" stroke-width="2"/>
 
-          <!-- 10uF ANTI-SLOSH CAPACITOR BETWEEN JUNCTION & GND -->
-          <line x1="734" y1="186" x2="734" y2="228" stroke="#38bdf8" stroke-width="2.6"/>
-          <line x1="718" y1="228" x2="750" y2="228" stroke="#38bdf8" stroke-width="3.4"/>
-          <line x1="718" y1="238" x2="750" y2="238" stroke="#38bdf8" stroke-width="3.4"/>
-          <line x1="734" y1="238" x2="734" y2="288" stroke="#94a3b8" stroke-width="2.6"/>
-          <circle cx="734" cy="186" r="4" fill="#38bdf8"/>
-          <circle cx="734" cy="288" r="4" fill="#94a3b8"/>
-          <text x="758" y="230" fill="#7dd3fc" font-size="10.5" font-weight="800">10µF Cap</text>
-          <text x="758" y="244" fill="#94a3b8" font-size="9">(Anti-Slosh)</text>
-
           <!-- GND (MIDDLE PIN y=116) -> GRAY WIRE -> SHARED CHASSIS GROUND BUS -->
           <circle cx="499" cy="116" r="4" fill="#94a3b8" stroke="#ffffff" stroke-width="1.5"/>
           <path d="M 499 116 L 516 116 L 516 136 L 555 136 L 555 288 L 1016 288 L 1016 266" stroke="#94a3b8" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1579,15 +1569,6 @@
           <!-- JUNCTION DOT -> ORANGE SENDER WIRE -> GAS TANK -->
           <line x1="882" y1="174" x2="948" y2="174" stroke="#fb923c" stroke-width="4"/>
           <circle cx="882" cy="174" r="6" fill="#4ade80" stroke="#080e1a" stroke-width="2"/>
-
-          <!-- 10uF ANTI-SLOSH CAPACITOR BETWEEN JUNCTION & SHARED GND -->
-          <line x1="882" y1="174" x2="882" y2="224" stroke="#38bdf8" stroke-width="2.6"/>
-          <line x1="868" y1="224" x2="896" y2="224" stroke="#38bdf8" stroke-width="3.2"/>
-          <line x1="868" y1="234" x2="896" y2="234" stroke="#38bdf8" stroke-width="3.2"/>
-          <line x1="882" y1="234" x2="882" y2="412" stroke="#94a3b8" stroke-width="2.6"/>
-          <circle cx="882" cy="412" r="4.5" fill="#94a3b8"/>
-          <text x="902" y="228" fill="#7dd3fc" font-size="10" font-weight="800">10µF</text>
-          <text x="902" y="241" fill="#94a3b8" font-size="9">Cap</text>
 
           <!-- SHARED CHASSIS GROUND LABEL ON RIGHT -->
           <rect x="898" y="388" width="132" height="18" rx="4" fill="#1e293b" stroke="#64748b" stroke-width="1"/>
