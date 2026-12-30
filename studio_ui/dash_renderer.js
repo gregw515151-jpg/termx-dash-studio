@@ -727,6 +727,463 @@ class DashCanvasRenderer {
       };
       drawVLine(204);
       drawVLine(W - 204);
+    } else if (bgStyle === "usa_patriotic_flag") {
+      // Waving Old Glory American Flag — Deep Patriotic Red, White & Blue with Cloth Folds
+      c.fillStyle = "#060B18";
+      c.fillRect(0, 0, W, H);
+      const stripes = 13;
+      const sh = H / stripes;
+      for (let i = 0; i < stripes; i++) {
+        c.beginPath();
+        const y0 = i * sh;
+        c.moveTo(0, y0);
+        for (let x = 0; x <= W; x += 24) {
+          const wave = Math.sin((x / W) * Math.PI * 2.6 + 0.5) * 9;
+          c.lineTo(x, y0 + wave);
+        }
+        for (let x = W; x >= 0; x -= 24) {
+          const wave = Math.sin((x / W) * Math.PI * 2.6 + 0.5) * 9;
+          c.lineTo(x, y0 + sh + 1 + wave);
+        }
+        c.closePath();
+        c.fillStyle = i % 2 === 0 ? "#B91C1C" : "#E2E8F0";
+        c.fill();
+      }
+      // Navy Canton (top-left) following cloth wave
+      const cw = W * 0.41;
+      const ch = sh * 7;
+      c.beginPath();
+      c.moveTo(0, 0);
+      for (let x = 0; x <= cw; x += 20) c.lineTo(x, Math.sin((x / W) * Math.PI * 2.6 + 0.5) * 9);
+      for (let x = cw; x >= 0; x -= 20) c.lineTo(x, ch + Math.sin((x / W) * Math.PI * 2.6 + 0.5) * 9);
+      c.closePath();
+      c.fillStyle = "#0F2459";
+      c.fill();
+
+      // Crisp 5-pointed stars inside the blue canton
+      const drawStar = (sx, sy, r) => {
+        c.beginPath();
+        for (let k = 0; k < 10; k++) {
+          const a = -Math.PI / 2 + (k * Math.PI) / 5;
+          const rr = k % 2 === 0 ? r : r * 0.42;
+          if (k === 0) c.moveTo(sx + Math.cos(a) * rr, sy + Math.sin(a) * rr);
+          else c.lineTo(sx + Math.cos(a) * rr, sy + Math.sin(a) * rr);
+        }
+        c.closePath();
+        c.fill();
+      };
+      c.fillStyle = "#FFFFFF";
+      for (let row = 0; row < 9; row++) {
+        const cols = row % 2 === 0 ? 6 : 5;
+        const yBase = 16 + row * ((ch - 28) / 8);
+        for (let col = 0; col < cols; col++) {
+          const xBase = (row % 2 === 0 ? 22 : 48) + col * 52;
+          if (xBase < cw - 12) {
+            const wy = Math.sin((xBase / W) * Math.PI * 2.6 + 0.5) * 9;
+            drawStar(xBase, yBase + wy, 7.2);
+          }
+        }
+      }
+      // Realistic cloth ripple shadow & highlight overlay + readability vignette
+      const foldG = c.createLinearGradient(0, 0, W, 0);
+      foldG.addColorStop(0.0, "rgba(0,0,0,0.28)");
+      foldG.addColorStop(0.18, "rgba(255,255,255,0.10)");
+      foldG.addColorStop(0.36, "rgba(0,0,0,0.42)");
+      foldG.addColorStop(0.56, "rgba(255,255,255,0.12)");
+      foldG.addColorStop(0.76, "rgba(0,0,0,0.40)");
+      foldG.addColorStop(0.92, "rgba(255,255,255,0.08)");
+      foldG.addColorStop(1.0, "rgba(0,0,0,0.45)");
+      c.fillStyle = foldG;
+      c.fillRect(0, 0, W, H);
+      const vig = c.createRadialGradient(W * 0.5, H * 0.5, W * 0.12, W * 0.5, H * 0.5, W * 0.65);
+      vig.addColorStop(0, "rgba(6, 10, 22, 0.34)");
+      vig.addColorStop(1, "rgba(4, 7, 15, 0.78)");
+      c.fillStyle = vig;
+      c.fillRect(0, 0, W, H);
+    } else if (bgStyle === "usa_bald_eagle_claw") {
+      // Tactical Dark Steel + 3 Massive Claw Marks Ripping Open a Blazing American Flag + Bald Eagle Crest
+      c.fillStyle = "#080B12";
+      c.fillRect(0, 0, W, H);
+      // Brushed dark armor texture
+      for (let y = 0; y < H; y += 3) {
+        c.fillStyle = y % 6 === 0 ? "rgba(255,255,255,0.02)" : "rgba(0,0,0,0.18)";
+        c.fillRect(0, y, W, 1.5);
+      }
+      // Subtle patriotic red/blue edge lighting
+      const glowL = c.createRadialGradient(W * 0.18, H * 0.25, 10, W * 0.18, H * 0.25, W * 0.42);
+      glowL.addColorStop(0, "rgba(37, 99, 235, 0.32)");
+      glowL.addColorStop(1, "rgba(0,0,0,0)");
+      c.fillStyle = glowL;
+      c.fillRect(0, 0, W, H);
+      const glowR = c.createRadialGradient(W * 0.82, H * 0.75, 10, W * 0.82, H * 0.75, W * 0.45);
+      glowR.addColorStop(0, "rgba(220, 38, 38, 0.34)");
+      glowR.addColorStop(1, "rgba(0,0,0,0)");
+      c.fillStyle = glowR;
+      c.fillRect(0, 0, W, H);
+
+      // 3 SAVAGE DIAGONAL CLAW SLASHES REVEALING AMERICAN FLAG INSIDE!
+      const clawPaths = [
+        [[110, 420], [270, 260], [450, 120], [640, 24], [612, 68], [468, 178], [298, 318], [136, 442]],
+        [[210, 460], [375, 290], [545, 152], [735, 50], [705, 98], [562, 208], [400, 352], [238, 474]],
+        [[330, 474], [485, 326], [645, 198], [790, 108], [772, 150], [660, 246], [512, 378], [362, 478]],
+      ];
+      c.save();
+      c.beginPath();
+      clawPaths.forEach((pts) => {
+        c.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
+        c.closePath();
+      });
+      c.clip();
+      // Paint vivid American flag inside the ripped claw marks!
+      for (let i = 0; i < 13; i++) {
+        c.fillStyle = i % 2 === 0 ? "#DC2626" : "#F8FAFC";
+        c.fillRect(0, i * (H / 13), W, H / 13 + 1);
+      }
+      c.fillStyle = "#1D4ED8";
+      c.fillRect(0, 0, W * 0.45, H * 0.54);
+      c.fillStyle = "#FFFFFF";
+      for (let r = 0; r < 6; r++) {
+        for (let k = 0; k < 7; k++) {
+          const sx = 28 + k * 48 + (r % 2) * 22;
+          const sy = 24 + r * 38;
+          c.beginPath();
+          c.arc(sx, sy, 4.5, 0, Math.PI * 2);
+          c.fill();
+        }
+      }
+      c.restore();
+
+      // Glowing shredded metallic edges around every claw slash
+      clawPaths.forEach((pts) => {
+        c.beginPath();
+        c.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
+        c.closePath();
+        c.strokeStyle = "#CBD5E1";
+        c.lineWidth = 2.6;
+        c.shadowColor = "#EF4444";
+        c.shadowBlur = 12;
+        c.stroke();
+        c.shadowBlur = 0;
+      });
+
+      // BOLD STYLIZED BALD EAGLE WITH OUTSTRETCHED WINGS IN UPPER-CENTER
+      c.save();
+      const ex = W * 0.5;
+      const ey = H * 0.36;
+      c.globalAlpha = 0.88;
+      // Spread Wings (sweeping layered feathers)
+      [-1, 1].forEach((dir) => {
+        const wg = c.createLinearGradient(ex, ey - 60, ex + dir * 240, ey + 40);
+        wg.addColorStop(0, "#1E3A8A");
+        wg.addColorStop(0.5, "#334155");
+        wg.addColorStop(1, "#DC2626");
+        c.fillStyle = wg;
+        c.strokeStyle = "#E2E8F0";
+        c.lineWidth = 1.6;
+        c.beginPath();
+        c.moveTo(ex + dir * 18, ey - 10);
+        c.quadraticCurveTo(ex + dir * 115, ey - 115, ex + dir * 245, ey - 72);
+        c.lineTo(ex + dir * 212, ey - 46);
+        c.lineTo(ex + dir * 234, ey - 32);
+        c.lineTo(ex + dir * 194, ey - 14);
+        c.lineTo(ex + dir * 212, ey + 2);
+        c.lineTo(ex + dir * 165, ey + 14);
+        c.lineTo(ex + dir * 176, ey + 28);
+        c.quadraticCurveTo(ex + dir * 95, ey + 36, ex + dir * 22, ey + 34);
+        c.closePath();
+        c.fill();
+        c.stroke();
+      });
+      // Eagle White Feathered Head & Neck
+      c.fillStyle = "#F8FAFC";
+      c.strokeStyle = "#0F172A";
+      c.lineWidth = 2;
+      c.beginPath();
+      c.moveTo(ex - 26, ey + 34);
+      c.quadraticCurveTo(ex - 30, ey - 34, ex - 6, ey - 56);
+      c.quadraticCurveTo(ex + 22, ey - 64, ex + 34, ey - 34);
+      c.lineTo(ex + 22, ey + 34);
+      c.closePath();
+      c.fill();
+      c.stroke();
+      // Sharp Curved Golden Beak
+      c.fillStyle = "#FACC15";
+      c.strokeStyle = "#92400E";
+      c.lineWidth = 1.5;
+      c.beginPath();
+      c.moveTo(ex + 24, ey - 40);
+      c.quadraticCurveTo(ex + 54, ey - 38, ex + 48, ey - 16);
+      c.quadraticCurveTo(ex + 38, ey - 24, ex + 24, ey - 22);
+      c.closePath();
+      c.fill();
+      c.stroke();
+      // Fierce Eagle Eye + Brow
+      c.fillStyle = "#0F172A";
+      c.beginPath();
+      c.arc(ex + 14, ey - 36, 4.2, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = "#FACC15";
+      c.beginPath();
+      c.arc(ex + 15, ey - 36, 1.8, 0, Math.PI * 2);
+      c.fill();
+      c.strokeStyle = "#0F172A";
+      c.lineWidth = 3;
+      c.beginPath();
+      c.moveTo(ex + 5, ey - 43);
+      c.lineTo(ex + 23, ey - 39);
+      c.stroke();
+      c.restore();
+
+      // Subtle dark overlay so foreground gauges pop crisply
+      c.fillStyle = "rgba(5, 8, 15, 0.34)";
+      c.fillRect(0, 0, W, H);
+    } else if (bgStyle === "solo_jazz_90s") {
+      // ICONIC 1990s SOLO "JAZZ" PAPER CUP — Crisp White Base + Sweeping Electric Teal & Hot Pink/Purple Brushstrokes!
+      const cupG = c.createLinearGradient(0, 0, 0, H);
+      cupG.addColorStop(0, "#FAFCFF");
+      cupG.addColorStop(0.55, "#F0F7FB");
+      cupG.addColorStop(1, "#DCEBF3");
+      c.fillStyle = cupG;
+      c.fillRect(0, 0, W, H);
+
+      // Sweeping Electric TEAL Dry-Brush Wave (Signature 90s Cup Swipe!)
+      c.save();
+      c.lineCap = "round";
+      c.lineJoin = "round";
+      for (let b = 0; b < 5; b++) {
+        c.beginPath();
+        const oy = b * 14 - 28;
+        c.moveTo(-20, H * 0.64 + oy);
+        c.bezierCurveTo(W * 0.22, H * 0.34 + oy, W * 0.36, H * 0.78 + oy, W * 0.56, H * 0.42 + oy);
+        c.bezierCurveTo(W * 0.72, H * 0.16 + oy, W * 0.86, H * 0.68 + oy, W + 20, H * 0.30 + oy);
+        c.strokeStyle = b % 2 === 0 ? "rgba(0, 206, 201, 0.82)" : "rgba(6, 182, 212, 0.52)";
+        c.lineWidth = 28 - b * 3;
+        c.stroke();
+      }
+      // Subtle turquoise dry-brush texture streaks
+      for (let s = 0; s < 14; s++) {
+        const sy = H * 0.26 + s * 18;
+        c.strokeStyle = "rgba(0, 180, 195, 0.22)";
+        c.lineWidth = 4;
+        c.beginPath();
+        c.moveTo(0, sy + Math.sin(s) * 20);
+        c.quadraticCurveTo(W * 0.5, sy - 35 + (s % 3) * 18, W, sy + 15);
+        c.stroke();
+      }
+
+      // Iconic Jagged HOT PINK & NEON PURPLE Zig-Zag Lightning Slash!
+      const drawZig = (ox, oy, col, lw) => {
+        c.beginPath();
+        c.moveTo(20 + ox, H * 0.68 + oy);
+        c.lineTo(135 + ox, H * 0.42 + oy);
+        c.lineTo(185 + ox, H * 0.56 + oy);
+        c.lineTo(310 + ox, H * 0.22 + oy);
+        c.lineTo(355 + ox, H * 0.44 + oy);
+        c.lineTo(485 + ox, H * 0.18 + oy);
+        c.lineTo(525 + ox, H * 0.48 + oy);
+        c.lineTo(665 + ox, H * 0.26 + oy);
+        c.lineTo(710 + ox, H * 0.42 + oy);
+        c.lineTo(815 + ox, H * 0.18 + oy);
+        c.strokeStyle = col;
+        c.lineWidth = lw;
+        c.stroke();
+      };
+      drawZig(8, 12, "rgba(124, 58, 237, 0.78)", 22);
+      drawZig(0, 0, "rgba(255, 42, 133, 0.92)", 16);
+      drawZig(-6, -8, "rgba(244, 114, 182, 0.55)", 7);
+      c.restore();
+
+      // Subtle glossy top-edge cup highlight & soft bottom fade
+      const gloss = c.createLinearGradient(0, 0, 0, 60);
+      gloss.addColorStop(0, "rgba(255,255,255,0.65)");
+      gloss.addColorStop(1, "rgba(255,255,255,0)");
+      c.fillStyle = gloss;
+      c.fillRect(0, 0, W, 60);
+    } else if (bgStyle === "brick_graffiti") {
+      // URBAN BRICK WALL & VIBRANT NEON SPRAY-PAINT GRAFFITI
+      c.fillStyle = "#181110";
+      c.fillRect(0, 0, W, H);
+      const bw = 62;
+      const bh = 26;
+      const mortar = 3.5;
+      for (let row = 0; row * bh < H + bh; row++) {
+        const offset = (row % 2) * (bw / 2);
+        for (let col = -1; col * bw < W + bw; col++) {
+          const bx = col * bw + offset;
+          const by = row * bh;
+          const shade = ((row * 37 + col * 19) % 5);
+          const tones = ["#3B1D1A", "#4A221D", "#2E1715", "#522822", "#351A18"];
+          c.fillStyle = tones[Math.abs(shade)];
+          c.fillRect(bx + mortar / 2, by + mortar / 2, bw - mortar, bh - mortar);
+          // Subtle brick top highlight
+          c.fillStyle = "rgba(255,255,255,0.04)";
+          c.fillRect(bx + mortar / 2, by + mortar / 2, bw - mortar, 2.5);
+        }
+      }
+
+      // Neon Spray-Paint Airbrush Bursts across the brick wall!
+      const sprays = [
+        [155, 165, 145, "rgba(34, 211, 238, 0.42)"],
+        [390, 210, 170, "rgba(236, 72, 153, 0.44)"],
+        [645, 160, 150, "rgba(250, 204, 21, 0.36)"],
+        [240, 355, 140, "rgba(163, 230, 53, 0.34)"],
+        [620, 345, 155, "rgba(249, 115, 22, 0.38)"],
+      ];
+      sprays.forEach(([sx, sy, sr, col]) => {
+        const sg = c.createRadialGradient(sx, sy, 8, sx, sy, sr);
+        sg.addColorStop(0, col);
+        sg.addColorStop(1, "rgba(0,0,0,0)");
+        c.fillStyle = sg;
+        c.fillRect(0, 0, W, H);
+      });
+
+      // Stylized Wildstyle Graffiti Tags & Spray Drips on the Bricks!
+      c.save();
+      c.globalAlpha = 0.42;
+      c.font = "900 italic 82px Impact, 'Arial Black', sans-serif";
+      c.lineWidth = 5;
+      c.strokeStyle = "#000000";
+      c.fillStyle = "#22D3EE";
+      c.save();
+      c.translate(58, 172);
+      c.rotate(-0.11);
+      c.strokeText("TURBO", 0, 0);
+      c.fillText("TURBO", 0, 0);
+      c.restore();
+
+      c.fillStyle = "#EC4899";
+      c.save();
+      c.translate(390, 268);
+      c.rotate(0.08);
+      c.strokeText("BOOST", 0, 0);
+      c.fillText("BOOST", 0, 0);
+      c.restore();
+
+      c.fillStyle = "#FACC15";
+      c.font = "900 italic 62px Impact, 'Arial Black', sans-serif";
+      c.save();
+      c.translate(150, 392);
+      c.rotate(-0.06);
+      c.strokeText("STREET V8", 0, 0);
+      c.fillText("STREET V8", 0, 0);
+      c.restore();
+
+      // Realistic spray-paint vertical drips & splatter dots
+      const dripCols = ["#22D3EE", "#EC4899", "#FACC15", "#A3E635", "#F97316"];
+      for (let d = 0; d < 28; d++) {
+        const dx = 28 + ((d * 97) % (W - 56));
+        const dy = 48 + ((d * 61) % (H - 130));
+        const len = 18 + (d % 5) * 14;
+        const dc = dripCols[d % dripCols.length];
+        c.strokeStyle = dc;
+        c.lineWidth = 2.5 + (d % 3);
+        c.lineCap = "round";
+        c.beginPath();
+        c.moveTo(dx, dy);
+        c.lineTo(dx, dy + len);
+        c.stroke();
+        c.fillStyle = dc;
+        c.beginPath();
+        c.arc(dx + 14, dy - 6, 2.5 + (d % 3), 0, Math.PI * 2);
+        c.fill();
+      }
+      c.restore();
+
+      // Subtle dark outer vignette so gauges remain super sharp
+      const vig = c.createRadialGradient(W * 0.5, H * 0.5, W * 0.16, W * 0.5, H * 0.5, W * 0.65);
+      vig.addColorStop(0, "rgba(10, 6, 12, 0.18)");
+      vig.addColorStop(1, "rgba(6, 4, 8, 0.72)");
+      c.fillStyle = vig;
+      c.fillRect(0, 0, W, H);
+    } else if (bgStyle === "claw_monster_slash") {
+      // SAVAGE CLAW MARKS & TORN DARK ARMOR METAL WITH GLOWING GREEN/EMBER RIPS
+      c.fillStyle = "#06080B";
+      c.fillRect(0, 0, W, H);
+      for (let y = 0; y < H; y += 2) {
+        c.fillStyle = y % 4 === 0 ? "rgba(255,255,255,0.022)" : "rgba(0,0,0,0.22)";
+        c.fillRect(0, y, W, 1);
+      }
+      const rips = [
+        { pts: [[135, 34], [250, 175], [355, 340], [420, 452], [392, 454], [326, 355], [222, 198], [118, 52]], col: "#22C55E" },
+        { pts: [[255, 18], [378, 170], [492, 338], [552, 460], [520, 462], [456, 352], [346, 192], [234, 38]], col: "#22C55E" },
+        { pts: [[385, 22], [508, 174], [615, 335], [678, 454], [648, 456], [585, 348], [478, 195], [364, 42]], col: "#FF4500" },
+        { pts: [[510, 48], [625, 192], [720, 340], [768, 440], [744, 442], [696, 352], [600, 212], [494, 66]], col: "#FF4500" },
+      ];
+      rips.forEach((r) => {
+        c.beginPath();
+        c.moveTo(r.pts[0][0], r.pts[0][1]);
+        for (let i = 1; i < r.pts.length; i++) c.lineTo(r.pts[i][0], r.pts[i][1]);
+        c.closePath();
+        const rg = c.createLinearGradient(r.pts[0][0], r.pts[0][1], r.pts[3][0], r.pts[3][1]);
+        rg.addColorStop(0, "#052E16");
+        rg.addColorStop(0.5, r.col);
+        rg.addColorStop(1, "#FEF08A");
+        c.fillStyle = rg;
+        c.shadowColor = r.col;
+        c.shadowBlur = 22;
+        c.fill();
+        c.shadowBlur = 0;
+        c.strokeStyle = "#E2E8F0";
+        c.lineWidth = 2;
+        c.stroke();
+      });
+      // Flying sparks along the tears
+      for (let k = 0; k < 42; k++) {
+        const sx = 120 + ((k * 73) % (W - 220));
+        const sy = 30 + ((k * 59) % (H - 60));
+        c.fillStyle = k % 2 === 0 ? "#86EFAC" : "#FDE047";
+        c.fillRect(sx, sy, 2.5, 2.5);
+      }
+      c.fillStyle = "rgba(4, 6, 10, 0.36)";
+      c.fillRect(0, 0, W, H);
+    } else if (bgStyle === "american_muscle_stars") {
+      // VINTAGE DISTRESSED USA BARN-WOOD / BRUSHED SLATS & CHROME STARS
+      c.fillStyle = "#080C15";
+      c.fillRect(0, 0, W, H);
+      const planks = 13;
+      const ph = H / planks;
+      for (let i = 0; i < planks; i++) {
+        c.fillStyle = i % 2 === 0 ? "#4C1016" : "#1C2434";
+        c.fillRect(0, i * ph, W, ph - 2);
+        // Wood / brushed grain streaks
+        c.fillStyle = "rgba(255,255,255,0.03)";
+        c.fillRect(0, i * ph + 4, W, 2);
+        c.fillStyle = "rgba(0,0,0,0.45)";
+        c.fillRect(0, (i + 1) * ph - 2, W, 2);
+      }
+      // Deep Vintage Navy Canton + Metallic Chrome Stars
+      c.fillStyle = "#0B1B3D";
+      c.fillRect(0, 0, W * 0.40, ph * 7);
+      const drawChromeStar = (sx, sy, r) => {
+        c.beginPath();
+        for (let k = 0; k < 10; k++) {
+          const a = -Math.PI / 2 + (k * Math.PI) / 5;
+          const rr = k % 2 === 0 ? r : r * 0.44;
+          if (k === 0) c.moveTo(sx + Math.cos(a) * rr, sy + Math.sin(a) * rr);
+          else c.lineTo(sx + Math.cos(a) * rr, sy + Math.sin(a) * rr);
+        }
+        c.closePath();
+        const sg = c.createLinearGradient(sx, sy - r, sx, sy + r);
+        sg.addColorStop(0, "#FFFFFF");
+        sg.addColorStop(0.5, "#CBD5E1");
+        sg.addColorStop(1, "#64748B");
+        c.fillStyle = sg;
+        c.fill();
+      };
+      for (let r = 0; r < 5; r++) {
+        for (let k = 0; k < 6; k++) {
+          drawChromeStar(30 + k * 52 + (r % 2) * 24, 24 + r * 48, 8.5);
+        }
+      }
+      // Vintage red & white pinstripe border
+      c.strokeStyle = "rgba(239, 68, 68, 0.55)";
+      c.lineWidth = 2;
+      c.strokeRect(8, 8, W - 16, H - 16);
+      c.strokeStyle = "rgba(226, 232, 240, 0.30)";
+      c.lineWidth = 1;
+      c.strokeRect(13, 13, W - 26, H - 26);
     }
 
     this.bgCacheKey = key;

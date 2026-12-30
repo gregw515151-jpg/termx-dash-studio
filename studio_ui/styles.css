@@ -88,6 +88,13 @@ html, body {
   color: var(--text);
 }
 .btn-secondary:hover { background: #1e2a42; border-color: #3b4f6e; }
+.btn-designs {
+  background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+  border-color: #38bdf8;
+  color: #ffffff;
+  box-shadow: 0 2px 14px rgba(56, 189, 248, 0.35);
+}
+.btn-designs:hover { filter: brightness(1.12); }
 .btn-sm { padding: 5px 10px; font-size: 12px; }
 .full-w { width: 100%; }
 .btn-mini {

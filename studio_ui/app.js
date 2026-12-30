@@ -58,7 +58,7 @@ async function init() {
     .map((b) => `<option value="${b.id}">${b.short_name} (${b.width}×${b.height})</option>`)
     .join("");
 
-  $("btnOpenTemplates").textContent = `Templates (${meta.templates.length})`;
+  $("btnOpenTemplates").textContent = `🎨 Dash Designs (${meta.templates.length})`;
   renderTemplateGallery(meta.templates);
 
   const themeOpts = state.themes.map((t) => `<option value="${t.id}">Theme: ${t.name}</option>`).join("");
