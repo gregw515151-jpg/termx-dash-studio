@@ -1,18 +1,18 @@
 [
   {
     "id": "camaro_89_burnout_boot",
-    "name": "1989 Turbo Camaro Hood-Exit Burnout USA (800x480)",
-    "kind": "image",
-    "stored_filename": "camaro_89_burnout_boot.jpg",
+    "name": "1989 Turbo Camaro Animated Burnout, Flame & USA Flag (800x480)",
+    "kind": "gif",
+    "stored_filename": "camaro_89_burnout_boot.gif",
     "thumb_filename": "camaro_89_burnout_boot_thumb.jpg",
     "mjpeg_filename": "camaro_89_burnout_boot.mjpeg",
-    "url": "/media/camaro_89_burnout_boot.jpg",
+    "url": "/media/camaro_89_burnout_boot.gif",
     "thumb_url": "/media/camaro_89_burnout_boot_thumb.jpg",
-    "size_kb": 116.8,
-    "mjpeg_kb": 87.6,
-    "frames": 1,
-    "fps": 15,
-    "duration_sec": 4.0,
+    "size_kb": 6965.0,
+    "mjpeg_kb": 2453.7,
+    "frames": 36,
+    "fps": 14,
+    "duration_sec": 2.6,
     "resolution": "800x480"
   },
   {
