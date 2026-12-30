@@ -6,27 +6,22 @@
   <title>TermX Dash Studio — Holley Terminator X Max ESP32 Builder</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=9" />
+  <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Russo+One&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css?v=10" />
 </head>
 <body>
-  <!-- MOBILE PORTRAIT "TURN YOUR PHONE SIDEWAYS" INTRO POPUP -->
-  <div id="rotateOverlay" class="rotate-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="rotateTitle">
-    <div class="rotate-card">
-      <div class="rotate-kicker">TERMX DASH STUDIO · HOLLEY TERMINATOR X MAX</div>
-      <div class="rotate-phone-stage" aria-hidden="true">
-        <div class="rotate-phone-icon">
-          <div class="rotate-phone-screen">
-            <span class="rp-gauge rp-g1"></span>
-            <span class="rp-gauge rp-g2"></span>
-          </div>
-          <div class="rotate-phone-bar"></div>
-        </div>
-        <div class="rotate-arrow-arc">↻</div>
+  <!-- WELCOME USA · 1989 TURBO CAMARO STARTUP SPLASH -->
+  <div id="welcomeOverlay" class="welcome-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+    <div class="welcome-card">
+      <div class="welcome-top-row">
+        <span class="welcome-usa-pill">★ ★ ★  U S A  ★ ★ ★</span>
       </div>
-      <h2 id="rotateTitle" class="rotate-title">TURN YOUR PHONE<br/><span>SIDEWAYS</span></h2>
-      <p class="rotate-sub">Flip your phone to landscape mode for the best 800×480 dash designer &amp; real-board wiring view!</p>
-      <button id="btnRotateOk" type="button" class="rotate-ok-btn">OK — LET'S GO</button>
+      <h1 id="welcomeTitle" class="welcome-title">WELCOME</h1>
+      <div class="welcome-sub">TERMX DASH STUDIO · HOLLEY TERMINATOR X MAX</div>
+      <div class="welcome-art-frame">
+        <img src="/static/board_photos/welcome_camaro.jpg" alt="1989 Turbo Camaro Hood-Exit Burnout USA" class="welcome-art-img" />
+      </div>
+      <button id="btnWelcomeOk" type="button" class="welcome-ok-btn">OK — ENTER STUDIO</button>
     </div>
   </div>
   <!-- TOP COMMAND HEADER -->
@@ -1934,6 +1929,6 @@
   <script src="/static/holley_sim.js?v=5"></script>
   <script src="/static/engine_audio.js?v=5"></script>
   <script src="/static/dash_renderer.js?v=5"></script>
-  <script src="/static/app.js?v=12"></script>
+  <script src="/static/app.js?v=13"></script>
 </body>
 </html>

@@ -1025,156 +1025,115 @@ html, body {
   .can-filter-bar .input-dark { width: 100%; }
 }
 
-/* ==================== MOBILE "TURN YOUR PHONE SIDEWAYS" POPUP ==================== */
-.rotate-overlay {
+/* ==================== WELCOME USA · 1989 TURBO CAMARO SPLASH ==================== */
+.welcome-overlay {
   position: fixed;
   inset: 0;
   z-index: 3000;
-  background: radial-gradient(circle at 50% 30%, rgba(28, 12, 18, 0.96) 0%, rgba(5, 8, 14, 0.98) 72%);
+  background: radial-gradient(circle at 50% 25%, rgba(28, 12, 20, 0.94) 0%, rgba(4, 7, 13, 0.98) 72%);
   backdrop-filter: blur(10px);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
-  animation: rotateFadeIn 0.25s ease-out;
+  padding: 16px;
+  animation: welcomeFadeIn 0.28s ease-out;
 }
-@keyframes rotateFadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+@keyframes welcomeFadeIn {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1); }
 }
-.rotate-card {
+.welcome-card {
   width: 100%;
-  max-width: 345px;
-  background: linear-gradient(165deg, #131b2c 0%, #090d16 65%, #160c12 100%);
+  max-width: 640px;
+  max-height: 94vh;
+  overflow-y: auto;
+  background: linear-gradient(168deg, #111827 0%, #070b14 58%, #180c12 100%);
   border: 2px solid #ef4444;
   border-radius: 20px;
-  padding: 26px 22px 24px;
+  padding: 20px 22px 22px;
   text-align: center;
-  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85), 0 0 36px rgba(239, 68, 68, 0.3);
+  box-shadow:
+    0 28px 80px rgba(0, 0, 0, 0.88),
+    0 0 42px rgba(239, 68, 68, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
-.rotate-kicker {
+.welcome-top-row {
+  margin-bottom: 6px;
+}
+.welcome-usa-pill {
   display: inline-block;
-  font-size: 9.5px;
-  font-weight: 800;
-  letter-spacing: 1.1px;
-  color: #facc15;
-  background: rgba(250, 204, 21, 0.12);
-  border: 1px solid rgba(250, 204, 21, 0.4);
-  padding: 4px 10px;
-  border-radius: 999px;
-  margin-bottom: 18px;
-}
-.rotate-phone-stage {
-  position: relative;
-  height: 92px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 14px;
-}
-.rotate-phone-icon {
-  width: 48px;
-  height: 82px;
-  border-radius: 10px;
-  border: 3px solid #38bdf8;
-  background: #060a12;
-  padding: 6px 5px 10px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: center;
-  box-shadow: 0 0 22px rgba(56, 189, 248, 0.4);
-  animation: phoneTiltSideways 2.2s ease-in-out infinite;
-}
-.rotate-phone-screen {
-  width: 100%;
-  flex: 1;
-  border-radius: 4px;
-  background: linear-gradient(135deg, #0f172a, #1e1024);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-}
-.rp-gauge {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  border: 2.5px solid #ef4444;
-  border-bottom-color: transparent;
-  box-shadow: 0 0 8px rgba(239, 68, 68, 0.65);
-}
-.rp-g2 {
-  border-color: #38bdf8;
-  border-bottom-color: transparent;
-  box-shadow: 0 0 8px rgba(56, 189, 248, 0.65);
-}
-.rotate-phone-bar {
-  width: 16px;
-  height: 3px;
-  border-radius: 99px;
-  background: #475569;
-  margin-top: 4px;
-}
-.rotate-arrow-arc {
-  position: absolute;
-  right: calc(50% - 62px);
-  top: 6px;
-  font-size: 28px;
-  font-weight: 900;
-  color: #facc15;
-  text-shadow: 0 0 14px rgba(250, 204, 21, 0.7);
-}
-@keyframes phoneTiltSideways {
-  0%, 18% { transform: rotate(0deg); border-color: #38bdf8; }
-  48%, 74% { transform: rotate(-90deg); border-color: #22c55e; box-shadow: 0 0 26px rgba(34, 197, 94, 0.55); }
-  100% { transform: rotate(0deg); border-color: #38bdf8; }
-}
-.rotate-title {
-  margin: 0 0 10px;
   font-family: "Russo One", Impact, "Arial Black", sans-serif;
-  font-size: 27px;
-  line-height: 1.12;
-  letter-spacing: 1.2px;
-  color: #f8fafc;
-  text-transform: uppercase;
-  text-shadow: 0 3px 16px rgba(0, 0, 0, 0.85);
+  font-size: 13px;
+  letter-spacing: 3px;
+  color: #ffffff;
+  background: linear-gradient(90deg, #1d4ed8 0%, #1e3a8a 42%, #b91c1c 58%, #dc2626 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  padding: 4px 16px;
+  border-radius: 999px;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 0 20px rgba(59, 130, 246, 0.35);
 }
-.rotate-title span {
-  display: inline-block;
-  font-size: 34px;
-  letter-spacing: 2px;
-  background: linear-gradient(180deg, #fde047 0%, #f97316 55%, #ef4444 100%);
+.welcome-title {
+  margin: 4px 0 2px;
+  font-family: "Black Ops One", "Russo One", Impact, "Arial Black", sans-serif;
+  font-size: clamp(38px, 9vw, 58px);
+  line-height: 1.02;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #ffffff 0%, #fde047 38%, #f97316 70%, #dc2626 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 2px 12px rgba(239, 68, 68, 0.45));
+  filter: drop-shadow(0 4px 16px rgba(239, 68, 68, 0.55));
 }
-.rotate-sub {
-  margin: 0 0 20px;
-  font-size: 13px;
-  line-height: 1.5;
-  color: #cbd5e1;
+.welcome-sub {
+  font-family: "Russo One", "Inter", sans-serif;
+  font-size: 11px;
+  letter-spacing: 1.8px;
+  color: #93c5fd;
+  margin-bottom: 14px;
 }
-.rotate-ok-btn {
+.welcome-art-frame {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2px solid rgba(249, 115, 22, 0.65);
+  background: #05070c;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.75), 0 0 26px rgba(249, 115, 22, 0.25);
+  margin-bottom: 16px;
+}
+.welcome-art-img {
   width: 100%;
-  padding: 13px 18px;
+  height: auto;
+  display: block;
+}
+.welcome-ok-btn {
+  width: 100%;
+  padding: 13px 20px;
   border: 1.5px solid #fca5a5;
   border-radius: 12px;
   background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
   color: #ffffff;
   font-family: "Russo One", Impact, "Arial Black", sans-serif;
-  font-size: 16px;
-  letter-spacing: 1.4px;
+  font-size: 17px;
+  letter-spacing: 2px;
   text-transform: uppercase;
   cursor: pointer;
-  box-shadow: 0 8px 26px rgba(239, 68, 68, 0.45);
+  box-shadow: 0 8px 28px rgba(239, 68, 68, 0.48);
   transition: transform 0.12s ease, filter 0.12s ease;
 }
-.rotate-ok-btn:active {
-  transform: scale(0.97);
-  filter: brightness(1.1);
+.welcome-ok-btn:hover { filter: brightness(1.1); }
+.welcome-ok-btn:active { transform: scale(0.98); }
+
+@media (max-width: 600px) {
+  .welcome-card {
+    padding: 15px 14px 16px;
+    border-radius: 16px;
+  }
+  .welcome-usa-pill { font-size: 11px; letter-spacing: 2.2px; padding: 3px 12px; }
+  .welcome-sub { font-size: 9.5px; letter-spacing: 1.2px; margin-bottom: 10px; }
+  .welcome-art-frame { margin-bottom: 12px; }
+  .welcome-ok-btn { padding: 12px 16px; font-size: 15px; }
 }
 
 @media (max-width: 960px) and (orientation: landscape) {
