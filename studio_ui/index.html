@@ -1356,9 +1356,224 @@
 
     <!-- SECTION 4: TURN SIGNALS, HIGH BEAM & NIGHT DIMMER -->
     <div id="g-signals" class="card guide-section">
-      <h2>5. How to Hook Up Turn Signals, High Beam &amp; Headlight Auto-Dimmer</h2>
+      <div class="section-header" style="flex-wrap:wrap;gap:10px;margin-bottom:6px">
+        <h2 style="margin:0">5. How to Hook Up Turn Signals, High Beam &amp; Headlight Auto-Dimmer (Real Board Photos)</h2>
+        <div class="board-photo-tabs">
+          <button type="button" class="bp-tab active" data-sigphoto="ws5">Waveshare 5" S3 (Built-In #18–19 12V)</button>
+          <button type="button" class="bp-tab" data-sigphoto="ws7">Waveshare 7" / All 4 Lights ($7 PC817 + PCF8574)</button>
+        </div>
+      </div>
       <div class="guide-callout callout-danger" style="margin-bottom:14px">
-        <b>STOP — READ BEFORE WIRING CAR LIGHTS:</b> Your wagon's turn signal, high beam, and dash-light wires carry <b>+12V to +14.8V</b>. ESP32 GPIO pins are <b>3.3V MAX</b>. Touching a 12V car wire directly to an ESP32 pin will <b>instantly burn out the chip</b>! Always go through either the <b>$7 4-Channel PC817 Optocoupler Board</b> (Option A below) OR a spare 12V-tolerant <b>Holley Terminator X Max Input</b> (Option B).
+        <b>STOP — READ BEFORE WIRING CAR LIGHTS:</b> Your wagon's turn signal, high beam, and dash-light wires carry <b>+12V to +14.8V</b>. ESP32 GPIO pins are <b>3.3V MAX</b>. Touching a 12V car wire directly to a 3.3V ESP32 pin will <b>instantly burn out the chip</b>! On the <b>5" board</b>, <code>#18–19 DI0/DI1</code> are already 12V-safe. On the <b>7" board</b> (or for all 4 car lights), always go through the <b>$7 PC817 Optocoupler Board</b> or spare <b>Holley 12V Inputs</b>!
+      </div>
+
+      <!-- REAL BOARD PHOTO DIAGRAM 1: WAVESHARE 5" S3 BUILT-IN 12V SCREWS (#18-19) -->
+      <div id="sigSvgWrap-ws5" class="svg-diagram-wrap" style="margin-bottom:14px">
+        <svg viewBox="0 0 1140 464" xmlns="http://www.w3.org/2000/svg" class="wiring-svg" style="max-width:1140px">
+          <!-- REAL WAVESHARE 5" BACK PCB PHOTO -->
+          <rect x="14" y="14" width="600" height="384" rx="12" fill="#ffffff" stroke="#22c55e" stroke-width="2.2"/>
+          <image href="/static/board_photos/waveshare_5_pinout.jpg" x="20" y="20" width="588" height="370.5" />
+
+          <!-- HIGHLIGHT BOX AROUND #18-19 BUILT-IN 12V SCREWS ON REAL 5" PHOTO -->
+          <rect x="353" y="293" width="50" height="20" rx="4" fill="none" stroke="#22c55e" stroke-width="2.5"/>
+          <rect x="292" y="256" width="174" height="22" rx="5" fill="#052e16" stroke="#22c55e" stroke-width="1.5"/>
+          <text x="379" y="271" text-anchor="middle" fill="#4ade80" font-size="10.2" font-weight="900">#18–19 Built-In 12V Inputs</text>
+          <line x1="379" y1="278" x2="379" y2="293" stroke="#22c55e" stroke-width="2" stroke-dasharray="3,2"/>
+
+          <!-- TOP RIGHT TITLE BANNER -->
+          <rect x="634" y="14" width="492" height="50" rx="10" fill="#071a12" stroke="#22c55e" stroke-width="1.8"/>
+          <text x="650" y="34" fill="#4ade80" font-size="12.5" font-weight="900">WAVESHARE 5" S3 — BUILT-IN 12V TURN SIGNAL SCREWS (#18–19)</text>
+          <text x="650" y="52" fill="#94a3b8" font-size="10.5">5–36V opto-isolated right on the PCB! Screw Left &amp; Right Turn +12V wires straight in!</text>
+
+          <!-- 3 COLOR-CODED WIRES FROM #18 DI_COM (361,303), #19 DI0 (384,303), #19 DI1 (395,303) — ZERO CROSSINGS! -->
+          <!-- DI1 -> RIGHT TURN (+12V) -->
+          <circle cx="395" cy="303" r="4" fill="#34d399" stroke="#ffffff" stroke-width="1.4"/>
+          <path d="M 395 303 L 395 408 L 642 408 L 642 136 L 696 136" stroke="#34d399" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- DI0 -> LEFT TURN (+12V) -->
+          <circle cx="384" cy="303" r="4" fill="#22c55e" stroke="#ffffff" stroke-width="1.4"/>
+          <path d="M 384 303 L 384 426 L 658 426 L 658 188 L 696 188" stroke="#22c55e" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- DI_COM -> CHASSIS GROUND -->
+          <circle cx="361" cy="303" r="4" fill="#94a3b8" stroke="#ffffff" stroke-width="1.4"/>
+          <path d="M 361 303 L 361 444 L 674 444 L 674 240 L 696 240" stroke="#94a3b8" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <!-- WIRE LABELS ALONG THE 3 BOTTOM BUS LANES -->
+          <rect x="444" y="399" width="160" height="17" rx="4" fill="#062c22" stroke="#34d399" stroke-width="1"/>
+          <text x="524" y="411" text-anchor="middle" fill="#a7f3d0" font-size="9.5" font-weight="800">#19 DI1 ← Right Turn (+12V)</text>
+
+          <rect x="444" y="417" width="160" height="17" rx="4" fill="#052e16" stroke="#22c55e" stroke-width="1"/>
+          <text x="524" y="429" text-anchor="middle" fill="#bbf7d0" font-size="9.5" font-weight="800">#19 DI0 ← Left Turn (+12V)</text>
+
+          <rect x="444" y="435" width="160" height="17" rx="4" fill="#1e293b" stroke="#94a3b8" stroke-width="1"/>
+          <text x="524" y="447" text-anchor="middle" fill="#f1f5f9" font-size="9.5" font-weight="800">#18 DI_COM ← Chassis GND</text>
+
+          <!-- WAGON STEERING COLUMN / DASH PLUG BOX -->
+          <rect x="696" y="82" width="430" height="196" rx="11" fill="#101827" stroke="#22c55e" stroke-width="2"/>
+          <text x="716" y="106" fill="#4ade80" font-size="12.5" font-weight="900">WAGON STEERING COLUMN / DASH HARNESS</text>
+
+          <circle cx="716" cy="136" r="5.5" fill="#34d399"/>
+          <text x="732" y="140" fill="#a7f3d0" font-size="11.5" font-weight="900">RIGHT TURN (+12V Blink)</text>
+          <text x="732" y="155" fill="#94a3b8" font-size="9.8">GM: Dark Blue · Ford: White/Blue → Screw into #19 DI1</text>
+
+          <circle cx="716" cy="188" r="5.5" fill="#22c55e"/>
+          <text x="732" y="192" fill="#86efac" font-size="11.5" font-weight="900">LEFT TURN (+12V Blink)</text>
+          <text x="732" y="207" fill="#94a3b8" font-size="9.8">GM: Light Blue · Ford: Lt Green/White → Screw into #19 DI0</text>
+
+          <circle cx="716" cy="240" r="5.5" fill="#94a3b8"/>
+          <text x="732" y="244" fill="#e2e8f0" font-size="11.5" font-weight="900">CAR CHASSIS GROUND</text>
+          <text x="732" y="259" fill="#94a3b8" font-size="9.8">Dash frame ground → Screw into #18 DI_COM (REQUIRED!)</text>
+
+          <!-- HIGH BEAM + NIGHT DIMMER CALLOUT CARD -->
+          <rect x="696" y="294" width="430" height="156" rx="10" fill="#0a1220" stroke="#38bdf8" stroke-width="1.6"/>
+          <text x="714" y="318" fill="#38bdf8" font-size="11.5" font-weight="900">Need High Beam &amp; Headlight Night-Dimmer Too?</text>
+          <text x="714" y="340" fill="#cbd5e1" font-size="10.2">1) Easiest: Wire High Beam + Park Lights into spare Holley 12V Inputs</text>
+          <text x="728" y="355" fill="#94a3b8" font-size="9.8">(Holley broadcasts them over CAN automatically — zero extra boards!)</text>
+          <text x="714" y="378" fill="#cbd5e1" font-size="10.2">2) Or: Click the "7" / All 4 Lights ($7 PC817 + PCF8574)" tab above</text>
+          <text x="728" y="393" fill="#94a3b8" font-size="9.8">to wire all 4 car lights into #14 I2C on the 5" board!</text>
+          <text x="714" y="420" fill="#86efac" font-size="10.2" font-weight="800">✓ Tip: Check "Pop-Up Only When ON" on Turn/Hi-Beam widgets in Tab 1!</text>
+          <text x="714" y="438" fill="#94a3b8" font-size="9.5">✓ No PC817 opto board needed for Left/Right Turn on the 5" board!</text>
+        </svg>
+      </div>
+
+      <!-- REAL BOARD PHOTO DIAGRAM 2: WAVESHARE 7" (OR ALL 4 LIGHTS) WITH REAL PC817 + REAL PCF8574 -->
+      <div id="sigSvgWrap-ws7" class="svg-diagram-wrap hidden" style="margin-bottom:14px">
+        <svg viewBox="0 0 1140 500" xmlns="http://www.w3.org/2000/svg" class="wiring-svg" style="max-width:1140px">
+          <!-- TOP FULL-WIDTH BANNER -->
+          <rect x="12" y="10" width="1116" height="48" rx="10" fill="#071526" stroke="#38bdf8" stroke-width="1.8"/>
+          <text x="28" y="30" fill="#38bdf8" font-size="12.5" font-weight="900">WAVESHARE 7" S3 (OR ALL 4 LIGHTS ON 5"/7") — REAL $7 PC817 OPTO + REAL $3 PCF8574 I2C EXPANDER</text>
+          <text x="28" y="47" fill="#94a3b8" font-size="10.5">Car +12V wires stop at the PC817 green screws (light barrier!) → Safe 3.3V signals go into PCF8574 → 4 I2C wires plug into 7" #10 I2C (or 5" #14 I2C)!</text>
+
+          <!-- FAR LEFT: CAR 12V DASH HARNESS BOX -->
+          <rect x="12" y="88" width="184" height="278" rx="10" fill="#18120c" stroke="#ef4444" stroke-width="2"/>
+          <text x="104" y="112" text-anchor="middle" fill="#f87171" font-size="11.5" font-weight="900">CAR +12V WIRES</text>
+          <text x="104" y="127" text-anchor="middle" fill="#94a3b8" font-size="9.2">(Behind stock cluster)</text>
+
+          <rect x="22" y="136" width="164" height="24" rx="5" fill="#052e16" stroke="#22c55e" stroke-width="1.2"/>
+          <text x="104" y="152" text-anchor="middle" fill="#86efac" font-size="10.2" font-weight="900">Left Turn (+12V)</text>
+
+          <rect x="22" y="185" width="164" height="24" rx="5" fill="#062c22" stroke="#34d399" stroke-width="1.2"/>
+          <text x="104" y="201" text-anchor="middle" fill="#a7f3d0" font-size="10.2" font-weight="900">Right Turn (+12V)</text>
+
+          <rect x="22" y="236" width="164" height="24" rx="5" fill="#082f49" stroke="#38bdf8" stroke-width="1.2"/>
+          <text x="104" y="252" text-anchor="middle" fill="#bae6fd" font-size="10.2" font-weight="900">High Beam (+12V)</text>
+
+          <rect x="22" y="286" width="164" height="24" rx="5" fill="#2a1b0e" stroke="#f59e0b" stroke-width="1.2"/>
+          <text x="104" y="302" text-anchor="middle" fill="#fde68a" font-size="10.2" font-weight="900">Headlights / Dim (+12V)</text>
+
+          <rect x="22" y="328" width="164" height="24" rx="5" fill="#1e293b" stroke="#94a3b8" stroke-width="1.2"/>
+          <text x="104" y="344" text-anchor="middle" fill="#f1f5f9" font-size="10" font-weight="800">Car Chassis GND</text>
+
+          <!-- REAL $7 PC817 4-CHANNEL OPTOCOUPLER BOARD PHOTO -->
+          <rect x="234" y="70" width="222" height="21" rx="5" fill="#1f0a0a" stroke="#ef4444" stroke-width="1.2"/>
+          <text x="345" y="84" text-anchor="middle" fill="#fca5a5" font-size="9.8" font-weight="900">Real $7 PC817 (12V → 3.3V Safe!)</text>
+          <rect x="234" y="96" width="222" height="274" rx="10" fill="#ffffff" stroke="#ef4444" stroke-width="2.2"/>
+          <image href="/static/board_photos/pc817_board.jpg" x="240" y="102" width="210" height="260.6" />
+
+          <!-- CAR +12V WIRES -> REAL PC817 LEFT SCREWS (IN1=147, IN2=196, IN3=247, IN4=297 @ x=272) -->
+          <line x1="186" y1="147" x2="272" y2="147" stroke="#22c55e" stroke-width="3.2"/>
+          <circle cx="272" cy="147" r="4.2" fill="#22c55e" stroke="#ffffff" stroke-width="1.4"/>
+          <line x1="186" y1="196" x2="272" y2="196" stroke="#34d399" stroke-width="3.2"/>
+          <circle cx="272" cy="196" r="4.2" fill="#34d399" stroke="#ffffff" stroke-width="1.4"/>
+          <line x1="186" y1="247" x2="272" y2="247" stroke="#38bdf8" stroke-width="3.2"/>
+          <circle cx="272" cy="247" r="4.2" fill="#38bdf8" stroke="#ffffff" stroke-width="1.4"/>
+          <line x1="186" y1="297" x2="272" y2="297" stroke="#f59e0b" stroke-width="3.2"/>
+          <circle cx="272" cy="297" r="4.2" fill="#f59e0b" stroke="#ffffff" stroke-width="1.4"/>
+
+          <!-- CAR CHASSIS GND BUS -> ALL 4 LEFT 'G' SCREWS ON REAL PC817 (168, 217, 268, 318 @ x=272) -->
+          <path d="M 186 340 L 218 340 L 218 168 L 272 168" stroke="#94a3b8" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="218" y1="217" x2="272" y2="217" stroke="#94a3b8" stroke-width="2.6"/>
+          <line x1="218" y1="268" x2="272" y2="268" stroke="#94a3b8" stroke-width="2.6"/>
+          <line x1="218" y1="318" x2="272" y2="318" stroke="#94a3b8" stroke-width="2.6"/>
+          <circle cx="272" cy="168" r="3.6" fill="#94a3b8" stroke="#ffffff" stroke-width="1.2"/>
+          <circle cx="272" cy="217" r="3.6" fill="#94a3b8" stroke="#ffffff" stroke-width="1.2"/>
+          <circle cx="272" cy="268" r="3.6" fill="#94a3b8" stroke="#ffffff" stroke-width="1.2"/>
+          <circle cx="272" cy="318" r="3.6" fill="#94a3b8" stroke="#ffffff" stroke-width="1.2"/>
+
+          <!-- REAL $3 PCF8574 I2C GPIO EXPANDER BOARD PHOTO -->
+          <rect x="498" y="230" width="194" height="142" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="2.2"/>
+          <image href="/static/board_photos/pcf8574_board.jpg" x="504" y="236" width="182" height="128.7" />
+          <rect x="498" y="100" width="194" height="21" rx="5" fill="#082f49" stroke="#38bdf8" stroke-width="1.2"/>
+          <text x="595" y="114" text-anchor="middle" fill="#bae6fd" font-size="9.6" font-weight="900">Real $3 PCF8574 I2C (P0–P3)</text>
+
+          <!-- 4 SAFE 3.3V SIGNALS: REAL PC817 (V1..V4 @ x=418) -> REAL PCF8574 TOP PADS (P0=654, P1=637, P2=620, P3=603 @ y=257) -->
+          <!-- V1 -> P0 (Left Turn) -->
+          <circle cx="418" cy="147" r="4.2" fill="#22c55e" stroke="#ffffff" stroke-width="1.4"/>
+          <path d="M 418 147 L 654 147 L 654 257" stroke="#22c55e" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="654" cy="257" r="4.2" fill="#22c55e" stroke="#ffffff" stroke-width="1.4"/>
+
+          <!-- V2 -> P1 (Right Turn) -->
+          <circle cx="418" cy="196" r="4.2" fill="#34d399" stroke="#ffffff" stroke-width="1.4"/>
+          <path d="M 418 196 L 468 196 L 468 166 L 637 166 L 637 257" stroke="#34d399" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="637" cy="257" r="4.2" fill="#34d399" stroke="#ffffff" stroke-width="1.4"/>
+
+          <!-- V3 -> P2 (High Beam) -->
+          <circle cx="418" cy="247" r="4.2" fill="#38bdf8" stroke="#ffffff" stroke-width="1.4"/>
+          <path d="M 418 247 L 476 247 L 476 185 L 620 185 L 620 257" stroke="#38bdf8" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="620" cy="257" r="4.2" fill="#38bdf8" stroke="#ffffff" stroke-width="1.4"/>
+
+          <!-- V4 -> P3 (Headlights / Night Dim) -->
+          <circle cx="418" cy="297" r="4.2" fill="#f59e0b" stroke="#ffffff" stroke-width="1.4"/>
+          <path d="M 418 297 L 484 297 L 484 204 L 603 204 L 603 257" stroke="#f59e0b" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="603" cy="257" r="4.2" fill="#f59e0b" stroke="#ffffff" stroke-width="1.4"/>
+
+          <!-- PC817 RIGHT-SIDE 'G' OUTPUT GROUNDS -> TIE TO PCF8574/ESP32 GND -->
+          <path d="M 418 168 L 460 168 L 460 408 L 569 408" stroke="#94a3b8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="418" y1="217" x2="460" y2="217" stroke="#94a3b8" stroke-width="2.4"/>
+          <line x1="418" y1="268" x2="460" y2="268" stroke="#94a3b8" stroke-width="2.4"/>
+          <line x1="418" y1="318" x2="460" y2="318" stroke="#94a3b8" stroke-width="2.4"/>
+          <circle cx="418" cy="168" r="3.4" fill="#94a3b8" stroke="#ffffff" stroke-width="1.1"/>
+          <circle cx="418" cy="217" r="3.4" fill="#94a3b8" stroke="#ffffff" stroke-width="1.1"/>
+          <circle cx="418" cy="268" r="3.4" fill="#94a3b8" stroke="#ffffff" stroke-width="1.1"/>
+          <circle cx="418" cy="318" r="3.4" fill="#94a3b8" stroke="#ffffff" stroke-width="1.1"/>
+
+          <!-- REAL WAVESHARE 7" S3 BACK PCB PHOTO (RIGHT) -->
+          <rect x="720" y="72" width="408" height="264" rx="12" fill="#ffffff" stroke="#38bdf8" stroke-width="2.2"/>
+          <image href="/static/board_photos/waveshare_7_pinout.jpg" x="726" y="78" width="396" height="250.8" />
+
+          <!-- HIGHLIGHT BOX AROUND #10 I2C PLUG ON REAL 7" PHOTO -->
+          <rect x="1032" y="168" width="22" height="28" rx="4" fill="none" stroke="#38bdf8" stroke-width="2.2"/>
+          <rect x="974" y="84" width="136" height="20" rx="5" fill="#082f49" stroke="#38bdf8" stroke-width="1.4"/>
+          <text x="1042" y="98" text-anchor="middle" fill="#7dd3fc" font-size="9.5" font-weight="900">#10 I2C Plug (3.3V)</text>
+          <line x1="1042" y1="104" x2="1042" y2="168" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="3,2"/>
+
+          <!-- 4 I2C WIRES: REAL PCF8574 BOTTOM PADS (VIN=552, GND=569, SCL=586, SDA=603 @ y=342) -> REAL 7" #10 I2C PLUG (x=1042 @ y=175,180,185,190) -->
+          <!-- VCC (RED, 3.3V): VIN (552,342) -> #10 VCC (1042,190) -->
+          <path d="M 552 342 L 552 392 L 1086 392 L 1086 190 L 1042 190" stroke="#ef4444" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="552" cy="342" r="4" fill="#ef4444" stroke="#ffffff" stroke-width="1.3"/>
+          <circle cx="1042" cy="190" r="3.4" fill="#ef4444" stroke="#ffffff" stroke-width="1.2"/>
+
+          <!-- GND (GRAY): GND (569,342) -> #10 GND (1042,185) -->
+          <path d="M 569 342 L 569 408 L 1094 408 L 1094 185 L 1042 185" stroke="#94a3b8" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="569" cy="342" r="4" fill="#94a3b8" stroke="#ffffff" stroke-width="1.3"/>
+          <circle cx="569" cy="408" r="4" fill="#94a3b8"/>
+          <circle cx="1042" cy="185" r="3.4" fill="#94a3b8" stroke="#ffffff" stroke-width="1.2"/>
+
+          <!-- SDA (CYAN, GPIO 8): SDA (603,342) -> #10 SDA (1042,180) -->
+          <path d="M 603 342 L 603 424 L 1102 424 L 1102 180 L 1042 180" stroke="#38bdf8" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="603" cy="342" r="4" fill="#38bdf8" stroke="#ffffff" stroke-width="1.3"/>
+          <circle cx="1042" cy="180" r="3.4" fill="#38bdf8" stroke="#ffffff" stroke-width="1.2"/>
+
+          <!-- SCL (PURPLE, GPIO 9): SCL (586,342) -> #10 SCL (1042,175) -->
+          <path d="M 586 342 L 586 440 L 1110 440 L 1110 175 L 1042 175" stroke="#a78bfa" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="586" cy="342" r="4" fill="#a78bfa" stroke="#ffffff" stroke-width="1.3"/>
+          <circle cx="1042" cy="175" r="3.4" fill="#a78bfa" stroke="#ffffff" stroke-width="1.2"/>
+
+          <!-- CLEAN PILL LABELS ON THE 4 I2C BUS LANES -->
+          <rect x="758" y="384" width="150" height="16" rx="4" fill="#2a0a0a" stroke="#ef4444" stroke-width="1"/>
+          <text x="833" y="395" text-anchor="middle" fill="#fecaca" font-size="9.2" font-weight="800">VIN (3.3V) → #10 VCC</text>
+
+          <rect x="758" y="400" width="150" height="16" rx="4" fill="#1e293b" stroke="#94a3b8" stroke-width="1"/>
+          <text x="833" y="411" text-anchor="middle" fill="#f1f5f9" font-size="9.2" font-weight="800">GND + PC817 G → #10 GND</text>
+
+          <rect x="758" y="416" width="150" height="16" rx="4" fill="#082f49" stroke="#38bdf8" stroke-width="1"/>
+          <text x="833" y="427" text-anchor="middle" fill="#bae6fd" font-size="9.2" font-weight="800">SDA (GPIO 8) → #10 SDA</text>
+
+          <rect x="758" y="432" width="150" height="16" rx="4" fill="#1e1035" stroke="#a78bfa" stroke-width="1"/>
+          <text x="833" y="443" text-anchor="middle" fill="#ddd6fe" font-size="9.2" font-weight="800">SCL (GPIO 9) → #10 SCL</text>
+
+          <!-- BOTTOM SUMMARY BAR -->
+          <rect x="12" y="460" width="1116" height="30" rx="8" fill="#0a1220" stroke="#334155" stroke-width="1.5"/>
+          <text x="570" y="479" text-anchor="middle" fill="#bae6fd" font-size="10.6" font-weight="800">✓ 100% Optically Isolated — Car +12V NEVER touches the 3.3V ESP32!   ·   ✓ Works on 7" (#10 I2C) AND 5" (#14 I2C) + leaves 4 extra PCF8574 pins (P4–P7) for Touch Relays!</text>
+        </svg>
       </div>
 
       <div class="two-col-grid">
@@ -1686,6 +1901,6 @@
   <script src="/static/holley_sim.js?v=5"></script>
   <script src="/static/engine_audio.js?v=5"></script>
   <script src="/static/dash_renderer.js?v=5"></script>
-  <script src="/static/app.js?v=8"></script>
+  <script src="/static/app.js?v=9"></script>
 </body>
 </html>
