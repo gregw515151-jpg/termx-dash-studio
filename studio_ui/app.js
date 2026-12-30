@@ -1559,5 +1559,57 @@ function initRotateNotice() {
   });
 }
 
+function initMobileChrome() {
+  const header = $("topHeader");
+  const menuBtn = $("btnMobileMenu");
+  const tplBtn = $("btnMobileTemplates");
+  const designer = $("tab-designer");
+
+  if (tplBtn && $("btnOpenTemplates")) {
+    tplBtn.addEventListener("click", () => $("btnOpenTemplates").click());
+  }
+
+  if (menuBtn && header) {
+    menuBtn.addEventListener("click", () => {
+      const open = header.classList.toggle("mobile-drawer-open");
+      menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      menuBtn.textContent = open ? "✕ Close" : "☰ Tools";
+    });
+    // Auto-close the tools drawer after tapping an action button on mobile
+    header.querySelectorAll(".top-actions .btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        if (window.innerWidth <= 960 && header.classList.contains("mobile-drawer-open")) {
+          header.classList.remove("mobile-drawer-open");
+          menuBtn.setAttribute("aria-expanded", "false");
+          menuBtn.textContent = "☰ Tools";
+        }
+      });
+    });
+  }
+
+  // Mobile Tab 1 clean 3-pill panel switcher (Sim / Edit Gauge / Add & Pages)
+  const panelBtns = document.querySelectorAll("#mobileDesignerBar [data-mobpanel]");
+  const panelClasses = {
+    sim: "mob-show-sim",
+    inspect: "mob-show-inspect",
+    palette: "mob-show-palette",
+  };
+  panelBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (!designer) return;
+      const target = btn.dataset.mobpanel;
+      const cls = panelClasses[target];
+      const wasActive = designer.classList.contains(cls);
+      Object.values(panelClasses).forEach((c) => designer.classList.remove(c));
+      panelBtns.forEach((b) => b.classList.remove("active"));
+      if (!wasActive) {
+        designer.classList.add(cls);
+        btn.classList.add("active");
+      }
+    });
+  });
+}
+
 initRotateNotice();
+initMobileChrome();
 init();

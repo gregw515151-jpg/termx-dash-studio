@@ -688,6 +688,10 @@ html, body {
   .three-col-grid { grid-template-columns: 1fr; }
 }
 
+.mobile-bar-actions { display: none; }
+.tab-short { display: none; }
+.mobile-designer-bar { display: none; }
+
 /* ==================== MOBILE & TABLET RESPONSIVE LAYOUT ==================== */
 @media (max-width: 960px) {
   html, body {
@@ -696,75 +700,101 @@ html, body {
     overflow-x: hidden;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
+    font-size: 13.5px;
   }
 
-  /* Compact, zero-overflow top command bar */
+  /* ULTRA-SLIM 48px SINGLE-ROW MOBILE HEADER (Tools tucked cleanly in drawer!) */
   .topbar {
-    padding: 10px 12px;
-    gap: 8px;
+    min-height: 48px;
+    padding: 8px 12px;
+    gap: 10px;
     flex-direction: column;
     align-items: stretch;
   }
-  .brand { justify-content: flex-start; gap: 9px; }
-  .brand-badge { width: 30px; height: 30px; font-size: 13px; }
-  .brand-title { font-size: 13.5px; }
-  .brand-sub { font-size: 10.5px; }
+  .brand {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+  .brand-text { flex: 1; min-width: 0; }
+  .brand-badge { width: 28px; height: 28px; font-size: 12px; border-radius: 7px; }
+  .brand-title { font-size: 13px; letter-spacing: 0.6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand-sub { display: none; }
+  .mobile-bar-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .mobile-bar-actions .btn-sm {
+    padding: 6px 10px;
+    font-size: 11.5px;
+    border-radius: 8px;
+    white-space: nowrap;
+  }
 
-  .top-controls {
+  /* Hide desktop header controls on phone until user taps "☰ Tools"! */
+  .topbar .top-controls,
+  .topbar .top-actions {
+    display: none;
+  }
+  .topbar.mobile-drawer-open .top-controls {
+    display: grid;
     width: 100%;
     min-width: 0;
     max-width: none;
-    display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 6px;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
   }
-  .top-controls .input-dark,
-  .top-controls .select-dark {
+  .topbar.mobile-drawer-open .top-controls .input-dark,
+  .topbar.mobile-drawer-open .top-controls .select-dark {
     width: 100%;
     height: 36px;
     font-size: 12.5px;
   }
-  #btnOpenTemplates {
-    grid-column: 1 / -1;
-    width: 100%;
-    padding: 8px 12px;
+  .topbar.mobile-drawer-open #btnOpenTemplates {
+    display: none;
   }
-
-  .top-actions {
-    width: 100%;
+  .topbar.mobile-drawer-open .top-actions {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-  }
-  .top-actions .btn {
     width: 100%;
-    padding: 8px 6px;
-    font-size: 11.5px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+    padding-bottom: 4px;
+  }
+  .topbar.mobile-drawer-open .top-actions .btn {
+    width: 100%;
+    padding: 9px 6px;
+    font-size: 12px;
     text-align: center;
     white-space: nowrap;
   }
 
-  /* Sticky horizontally-swipeable tab pill bar (zero overlap!) */
+  /* Clean slim sticky tab pill strip with short crisp labels */
+  .tab-long { display: none; }
+  .tab-short { display: inline; }
   .mode-tabs {
     position: sticky;
     top: 0;
     z-index: 250;
     height: auto;
-    min-height: 46px;
+    min-height: 44px;
     padding: 7px 10px;
-    gap: 6px;
+    gap: 7px;
     flex-wrap: nowrap;
     overflow-x: auto;
     overflow-y: hidden;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
   }
   .mode-tabs::-webkit-scrollbar { display: none; }
   .mode-tab {
     flex-shrink: 0;
     white-space: nowrap;
-    padding: 7px 12px;
+    padding: 7px 13px;
     font-size: 12px;
     border-radius: 999px;
     background: #121a2b;
@@ -787,26 +817,28 @@ html, body {
   }
   .tab-spacer, .res-badge { display: none; }
 
-  /* Tab panels flow naturally vertically */
+  /* Spacious vertical tab panels */
   .tab-panel {
     height: auto;
-    min-height: calc(100vh - 180px);
+    min-height: calc(100vh - 96px);
     width: 100%;
     max-width: 100vw;
     overflow-x: hidden;
   }
   .scroll-panel {
-    padding: 12px;
+    padding: 14px;
+    gap: 14px;
     overflow-y: visible;
     overflow-x: hidden;
   }
   .card {
-    padding: 13px;
+    padding: 16px;
     max-width: 100%;
     min-width: 0;
+    border-radius: 14px;
   }
 
-  /* TAB 1: Stack cleanly with FULL-WIDTH LIVE DASH CANVAS right on top! */
+  /* TAB 1: CLEAN FULL-FOCUS LIVE DASHBOARD + ON-DEMAND 3-PILL DRAWER BAR */
   .designer-layout {
     flex-direction: column;
     overflow: visible;
@@ -814,26 +846,22 @@ html, body {
   .center-stage {
     order: 1;
     width: 100%;
-    padding: 10px;
+    padding: 12px;
     overflow: visible;
     justify-content: flex-start;
-    gap: 10px;
+    gap: 12px;
   }
   .canvas-bezel {
     width: 100%;
-    padding: 8px;
+    padding: 6px;
     border-radius: 12px;
+    border-width: 1.5px;
   }
-  .bezel-header {
-    flex-wrap: wrap;
-    gap: 4px;
-    margin-bottom: 6px;
-    font-size: 11px;
-  }
-  .bezel-hint { display: none; }
+  .bezel-header { display: none; }
   .canvas-wrap {
     width: 100%;
     display: block;
+    border-radius: 8px;
   }
   #dashCanvas {
     width: 100% !important;
@@ -842,95 +870,129 @@ html, body {
     touch-action: none;
   }
 
-  .sim-dock {
-    width: 100%;
-    max-width: none;
-    padding: 10px;
-  }
-  .sim-header {
-    flex-direction: column;
-    align-items: stretch;
+  /* Mobile 3-pill switcher right under the dash */
+  .mobile-designer-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
     gap: 8px;
+    width: 100%;
   }
-  .sim-modes, .sim-quick-btns {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-  }
-  .sim-mode-btn, .sim-quick-btns .btn-mini {
-    flex: 1 1 auto;
+  .mob-panel-btn {
+    background: #121a2b;
+    color: #cbd5e1;
+    border: 1px solid #263652;
+    border-radius: 10px;
+    padding: 10px 8px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
     text-align: center;
-    padding: 7px 8px;
-    font-size: 11.5px;
+    transition: all 0.14s ease;
   }
-  .manual-sliders {
-    grid-template-columns: 1fr 1fr;
-    gap: 8px 10px;
+  .mob-panel-btn.active {
+    background: #0c2b47;
+    border-color: #38bdf8;
+    color: #ffffff;
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.25);
   }
 
-  .right-panel {
+  /* Hide Sim / Inspector / Palette on mobile until tapped (ZERO clutter!) */
+  .designer-layout .sim-dock,
+  .designer-layout .right-panel,
+  .designer-layout .left-panel {
+    display: none;
+  }
+  .designer-layout.mob-show-sim .sim-dock {
+    display: block;
+    width: 100%;
+    max-width: none;
+    padding: 14px;
+  }
+  .designer-layout.mob-show-inspect .right-panel {
+    display: block;
     order: 2;
     width: 100%;
     border-left: none;
     border-top: 1px solid var(--border);
     overflow: visible;
-    padding: 12px;
+    padding: 16px;
   }
-  .left-panel {
-    order: 3;
+  .designer-layout.mob-show-palette .left-panel {
+    display: block;
+    order: 2;
     width: 100%;
     border-right: none;
     border-top: 1px solid var(--border);
     overflow: visible;
-    padding: 12px;
+    padding: 16px;
+  }
+
+  .sim-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .sim-modes, .sim-quick-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .sim-mode-btn, .sim-quick-btns .btn-mini {
+    flex: 1 1 auto;
+    text-align: center;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+  .manual-sliders {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 12px;
   }
   .page-item input { width: auto; flex: 1; min-width: 0; }
 
-  /* TABS 2 - 6: Collapse all desktop multi-column grids to clean 1-column cards */
-  .two-col-grid { grid-template-columns: 1fr; gap: 12px; }
+  /* TABS 2 - 6: Spacious 1-column mobile cards */
+  .two-col-grid { grid-template-columns: 1fr; gap: 14px; }
   .two-col-grid > * { min-width: 0; }
-  .three-col-grid { grid-template-columns: 1fr; gap: 12px; }
-  .flash-btn-grid { grid-template-columns: 1fr; gap: 8px; }
-  .color-grid-4 { grid-template-columns: 1fr 1fr; gap: 8px; }
-  .boot-dance-steps { grid-template-columns: 1fr; gap: 8px; }
-  .theme-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
-  .media-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .three-col-grid { grid-template-columns: 1fr; gap: 14px; }
+  .flash-btn-grid { grid-template-columns: 1fr; gap: 10px; }
+  .color-grid-4 { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .boot-dance-steps { grid-template-columns: 1fr; gap: 10px; }
+  .theme-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .media-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
 
-  /* Guide & CAN hero blocks */
   .guide-hero-top { flex-direction: column; align-items: stretch; gap: 10px; }
-  .guide-hero-top h1 { font-size: 18px !important; line-height: 1.28; }
-  .guide-hero-top .btn { width: 100%; text-align: center; }
+  .guide-hero-top h1 { font-size: 18px !important; line-height: 1.3; }
+  .guide-hero-top .btn { width: 100%; text-align: center; padding: 10px; }
 
   .guide-jump-bar {
     flex-wrap: nowrap;
     overflow-x: auto;
     padding-bottom: 4px;
-    gap: 6px;
+    gap: 7px;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
   }
   .guide-jump-bar::-webkit-scrollbar { display: none; }
-  .guide-pill { white-space: nowrap; flex-shrink: 0; font-size: 11.5px; padding: 7px 11px; }
+  .guide-pill { white-space: nowrap; flex-shrink: 0; font-size: 12px; padding: 8px 12px; }
 
-  .board-photo-tabs { width: 100%; }
-  .bp-tab { flex: 1 1 100%; text-align: center; padding: 8px 10px; font-size: 11.5px; }
+  .board-photo-tabs { width: 100%; gap: 8px; }
+  .bp-tab { flex: 1 1 100%; text-align: center; padding: 9px 12px; font-size: 12px; }
 
-  /* Keep tables contained inside smooth horizontal scroll boxes (zero page overflow!) */
+  /* Tables stay smoothly contained inside cards */
   .table-wrap {
     width: 100%;
     max-width: 100%;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     border: 1px solid #1a2438;
-    border-radius: 8px;
+    border-radius: 10px;
   }
-  .data-table { min-width: 480px; font-size: 11.5px; }
+  .data-table { min-width: 480px; font-size: 12px; }
   .guide-parts-table { min-width: 600px; }
-  .data-table th, .data-table td { padding: 7px 8px; }
+  .data-table th, .data-table td { padding: 8px 10px; }
 
-  /* Make real-board wiring SVGs readable on phone via horizontal pan/swipe */
+  /* Real-board wiring diagrams: crisp & swipeable */
   .svg-diagram-wrap {
-    padding: 8px;
+    padding: 10px;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
   }
@@ -938,10 +1000,10 @@ html, body {
     content: "← Swipe diagram left / right to view real board pins →";
     display: block;
     text-align: center;
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 800;
     color: #38bdf8;
-    margin-bottom: 6px;
+    margin-bottom: 8px;
   }
   .wiring-svg {
     min-width: 760px;
@@ -949,17 +1011,15 @@ html, body {
     height: auto;
   }
 
-  /* Modals & Toasts */
   .modal-backdrop { padding: 10px; }
   .modal-box { padding: 14px; max-height: 92vh; }
   .tpl-grid { grid-template-columns: 1fr; }
   .toast { left: 12px; right: 12px; bottom: 12px; text-align: center; }
-  .console-out { min-height: 180px; font-size: 11px; }
+  .console-out { min-height: 180px; font-size: 11.5px; }
 }
 
 @media (max-width: 520px) {
-  .brand-sub { display: none; }
-  .field-grid-2 { grid-template-columns: 1fr; gap: 8px; }
+  .field-grid-2 { grid-template-columns: 1fr; gap: 10px; }
   .manual-sliders { grid-template-columns: 1fr; }
   .can-filter-bar { flex-direction: column; align-items: stretch; }
   .can-filter-bar .input-dark { width: 100%; }
@@ -1119,26 +1179,31 @@ html, body {
 
 @media (max-width: 960px) and (orientation: landscape) {
   .topbar {
-    padding: 6px 10px;
-    gap: 6px;
+    min-height: 42px;
+    padding: 5px 12px;
   }
-  .brand-sub { display: none; }
-  .top-controls {
-    grid-template-columns: 1fr 1fr auto;
+  .mode-tabs {
+    min-height: 38px;
+    padding: 5px 10px;
+    justify-content: center;
   }
-  #btnOpenTemplates {
-    grid-column: auto;
-    width: auto;
-    padding: 6px 10px;
+  .mode-tab {
+    padding: 5px 12px;
+    font-size: 11.5px;
   }
-  .top-actions {
+  .topbar.mobile-drawer-open .top-actions {
     grid-template-columns: repeat(6, 1fr);
   }
   .center-stage {
-    padding: 8px 12px;
+    padding: 8px 14px 14px;
+    gap: 8px;
   }
   .canvas-bezel {
-    max-width: 660px;
+    max-width: min(560px, calc((100vh - 104px) * 1.667));
+    margin: 0 auto;
+  }
+  .mobile-designer-bar {
+    max-width: min(560px, calc((100vh - 104px) * 1.667));
     margin: 0 auto;
   }
 }

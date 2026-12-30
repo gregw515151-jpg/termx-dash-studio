@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=7" />
+  <link rel="stylesheet" href="/static/styles.css?v=9" />
 </head>
 <body>
   <!-- MOBILE PORTRAIT "TURN YOUR PHONE SIDEWAYS" INTRO POPUP -->
@@ -30,12 +30,16 @@
     </div>
   </div>
   <!-- TOP COMMAND HEADER -->
-  <header class="topbar">
+  <header class="topbar" id="topHeader">
     <div class="brand">
       <div class="brand-badge">TX</div>
-      <div>
+      <div class="brand-text">
         <div class="brand-title">TERMX DASH STUDIO</div>
         <div class="brand-sub">Holley Terminator X Max · Custom Gauge &amp; Artwork Studio</div>
+      </div>
+      <div class="mobile-bar-actions">
+        <button id="btnMobileTemplates" type="button" class="btn btn-secondary btn-sm">Templates</button>
+        <button id="btnMobileMenu" type="button" class="btn btn-primary btn-sm" aria-expanded="false">☰ Tools</button>
       </div>
     </div>
 
@@ -57,12 +61,12 @@
 
   <!-- MAIN NAVIGATION TABS -->
   <nav class="mode-tabs">
-    <button class="mode-tab active" data-tab="designer">1. Visual Dash Designer</button>
-    <button class="mode-tab" data-tab="themes">2. Themes, Artwork &amp; Boot Video</button>
-    <button class="mode-tab" data-tab="alerts">3. Fuel, Shift Lights &amp; Alarms</button>
-    <button class="mode-tab" data-tab="canmap">4. Holley CAN &amp; Wiring</button>
-    <button class="mode-tab" data-tab="flash">5. Build, Flash &amp; SD Export</button>
-    <button class="mode-tab mode-tab-guide" data-tab="guide">6. 📖 How-To, Parts &amp; Phone Guide</button>
+    <button class="mode-tab active" data-tab="designer"><span class="tab-long">1. Visual Dash Designer</span><span class="tab-short">1. Dash</span></button>
+    <button class="mode-tab" data-tab="themes"><span class="tab-long">2. Themes, Artwork &amp; Boot Video</span><span class="tab-short">2. Themes</span></button>
+    <button class="mode-tab" data-tab="alerts"><span class="tab-long">3. Fuel, Shift Lights &amp; Alarms</span><span class="tab-short">3. Fuel</span></button>
+    <button class="mode-tab" data-tab="canmap"><span class="tab-long">4. Holley CAN &amp; Wiring</span><span class="tab-short">4. Wiring</span></button>
+    <button class="mode-tab" data-tab="flash"><span class="tab-long">5. Build, Flash &amp; SD Export</span><span class="tab-short">5. Flash</span></button>
+    <button class="mode-tab mode-tab-guide" data-tab="guide"><span class="tab-long">6. 📖 How-To, Parts &amp; Phone Guide</span><span class="tab-short">6. 📖 Guide</span></button>
     <div class="tab-spacer"></div>
     <div id="resBadge" class="res-badge">800 × 480 · ESP32-S3 · ONBOARD CAN</div>
   </nav>
@@ -190,6 +194,13 @@
             <div class="boot-bar-wrap"><div id="bootBarFill" class="boot-bar-fill"></div></div>
           </div>
         </div>
+      </div>
+
+      <!-- MOBILE-ONLY CLEAN PANEL SWITCHER (KEEPS PHONE SCREEN UNCLUTTERED!) -->
+      <div id="mobileDesignerBar" class="mobile-designer-bar">
+        <button type="button" class="mob-panel-btn" data-mobpanel="sim">🎮 Simulator</button>
+        <button type="button" class="mob-panel-btn" data-mobpanel="inspect">🎛 Edit Gauge</button>
+        <button type="button" class="mob-panel-btn" data-mobpanel="palette">➕ Add / Pages</button>
       </div>
 
       <!-- LIVE HOLLEY TERMINATOR X MAX SIMULATOR STRIP -->
@@ -1923,6 +1934,6 @@
   <script src="/static/holley_sim.js?v=5"></script>
   <script src="/static/engine_audio.js?v=5"></script>
   <script src="/static/dash_renderer.js?v=5"></script>
-  <script src="/static/app.js?v=11"></script>
+  <script src="/static/app.js?v=12"></script>
 </body>
 </html>
