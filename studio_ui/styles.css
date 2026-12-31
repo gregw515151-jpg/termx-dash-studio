@@ -397,6 +397,12 @@ html, body {
 }
 .palette-switch b { color: #f87171; }
 .palette-switch:hover { border-color: #ef4444; background: linear-gradient(145deg, #33141d, #1c0c11); }
+.palette-sign {
+  background: linear-gradient(145deg, #241029, #120816);
+  border-color: #a21caf;
+}
+.palette-sign b { color: #f472b6; }
+.palette-sign:hover { border-color: #f472b6; background: linear-gradient(145deg, #36163d, #1e0b24); }
 
 /* CENTER STAGE */
 .center-stage {

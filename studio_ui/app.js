@@ -559,8 +559,18 @@ function addWidgetOfType(type, preset = null) {
     race_push:     { w: 146, h: 62, label: "LINE LOCK",   color: "#F59E0B", btn_style: "race_push",     btn_action: "relay",      btn_gpio: 38,  btn_active: false },
     tactile_pad:   { w: 136, h: 62, label: "TRANS BRK",   color: "#A855F7", btn_style: "tactile_pad",   btn_action: "relay",      btn_gpio: 39,  btn_active: false },
   };
+  const signPresets = {
+    gta_script:     { w: 156, h: 86, label: "Flat|Out!",   color: "#F472B6", bezel_color: "#C026D3", bg_color: "#120820", font_style: "gta_script",     box_style: "neon_plaque" },
+    muscle_stencil: { w: 184, h: 74, label: "WAGON|TURBO", color: "#EF4444", bezel_color: "#EF4444", bg_color: "#0A0C12", font_style: "muscle_stencil", box_style: "chrome_badge" },
+    graffiti:       { w: 176, h: 84, label: "STREET|V8",   color: "#22D3EE", bezel_color: "#EC4899", bg_color: "#10081C", font_style: "graffiti",       box_style: "neon_plaque" },
+    chrome_italic:  { w: 196, h: 64, label: "89 CAMARO",   color: "#38BDF8", bezel_color: "#CBD5E1", bg_color: "#0F172A", font_style: "chrome_italic",  box_style: "chrome_badge" },
+    retro_80s:      { w: 176, h: 78, label: "TURBO|BOOST", color: "#EC4899", bezel_color: "#22D3EE", bg_color: "#0B061A", font_style: "retro_80s",      box_style: "neon_plaque" },
+    no_box:         { w: 190, h: 58, label: "MY RIDE",     color: "#FACC15", bezel_color: "#FACC15", bg_color: "#0A0C12", font_style: "miami_deco",     box_style: "no_box" },
+  };
   const cfg = (type === "touch_btn" && preset && touchPresets[preset])
     ? { ...defaults, ...touchPresets[preset] }
+    : (type === "neon_sign" && preset && signPresets[preset])
+    ? { ...defaults, ...signPresets[preset] }
     : defaults;
   const off = (page.widgets.length % 5) * 18;
 
@@ -574,7 +584,11 @@ function addWidgetOfType(type, preset = null) {
   page.widgets.push(nw);
   state.selectedWidgetId = nw.id;
   syncInspector();
-  showToast(`Added ${cfg.label} — tap it on the dash to toggle ON/OFF, or drag to resize!`);
+  if (type === "neon_sign") {
+    showToast(`Added "${cfg.label.replace("|", " ")}" — edit your text & pick from 8 writing styles on the right!`);
+  } else {
+    showToast(`Added ${cfg.label} — drag to move/resize or customize on the right!`);
+  }
 }
 
 function autoScaleToBoard(oldW, oldH, newW, newH) {
