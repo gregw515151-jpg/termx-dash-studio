@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Pacifico&family=Permanent+Marker&family=Russo+One&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=14" />
+  <link rel="stylesheet" href="/static/styles.css?v=15" />
 </head>
 <body>
   <!-- WELCOME USA · 1989 TURBO CAMARO STARTUP SPLASH -->
@@ -1118,9 +1118,9 @@
           </thead>
           <tbody>
             <tr><td><b>Built-In Holley 1 Mbps CAN Bus</b></td><td><b style="color:#4ade80">YES</b> — Green screw terminals (<code>#15</code>)</td><td><b style="color:#4ade80">YES</b> — 2-pin plug (<code>#9</code>)</td></tr>
-            <tr><td><b>Built-In 12V Turn Signal Inputs</b></td><td><b style="color:#4ade80">YES (2×)</b> — <code>#18–19 DI0/DI1</code> (5–36V safe!)</td><td><b style="color:#fbbf24">Add-On</b> — Use Holley Inputs <i>or</i> $7 PC817 + $3 PCF8574</td></tr>
-            <tr><td><b>Built-In Relay Outputs (Cutout/Fan)</b></td><td><b style="color:#4ade80">YES (2×)</b> — <code>#17 DO0/DO1</code> isolated outputs</td><td><b style="color:#fbbf24">Add-On</b> — Use $3 PCF8574 I2C + $8 Relay Board</td></tr>
-            <tr><td><b>Built-In Direct Fuel Sender Pin</b></td><td><b style="color:#fbbf24">Add-On</b> — $4 ADS1115 on I2C screws (<code>#14</code>)</td><td><b style="color:#4ade80">YES</b> — Built-in <code>#8 Sensor AD</code> (GPIO 6 + 100Ω)</td></tr>
+            <tr><td><b>Built-In 12V Turn Signal Inputs</b></td><td><b style="color:#4ade80">YES (2×)</b> — <code>#18–19 DI0/DI1</code> (5–36V safe!)</td><td><b style="color:#fbbf24">Add-On</b> — Use Holley Inputs <i>or</i> HY-M154 PC817 + Adafruit PCF8574 #5545</td></tr>
+            <tr><td><b>Built-In Relay / Holley Log Outputs</b></td><td><b style="color:#4ade80">YES (2×)</b> — <code>#17 DO0/DO1</code> isolated outputs</td><td><b style="color:#fbbf24">Add-On</b> — Adafruit PCF8574 #5545 + STEMMA Mini Relay #4409</td></tr>
+            <tr><td><b>Built-In Direct Fuel Sender Pin</b></td><td><b style="color:#fbbf24">Add-On</b> — Adafruit ADS1115 #1085 on I2C screws (<code>#14</code>)</td><td><b style="color:#4ade80">YES</b> — Built-in <code>#8 Sensor AD</code> (GPIO 6 + 100Ω)</td></tr>
             <tr><td><b>Car Power Input</b></td><td>USB-C 5V (<code>#3</code>) or 7–36V screws (<code>#13</code>) <i>(5V buck best!)</i></td><td>USB-C 5V (<code>#6</code>) from $9 12V→5V 3A Buck Converter</td></tr>
             <tr><td><b>MicroSD Boot Video + Wi-Fi Phone OTA</b></td><td><b style="color:#4ade80">YES</b> (<code>#2</code> TF Card)</td><td><b style="color:#4ade80">YES</b> (<code>#4</code> TF Card)</td></tr>
           </tbody>
@@ -1134,24 +1134,29 @@
         <h2 style="margin:0">1. What to Buy &amp; Where (Complete Shopping List)</h2>
         <span class="guide-cost-badge">Total Typical Build: ~$105 – $130 (vs $1,100 Holley Pro Dash!)</span>
       </div>
-      <p class="muted">You do <b>not</b> need an external CAN adapter if you buy one of the Waveshare S3 boards below — they have an isolated CAN transceiver, screw terminals, 16MB Flash, 8MB PSRAM, and a microSD slot built right onto the back of the screen.</p>
+      <p class="muted">Every link below matches the <b>EXACT physical board &amp; pinout shown in our real-board wiring photos</b> below so every wire lines up 1-for-1! You do <b>not</b> need an external CAN adapter with the Waveshare S3 boards — CAN, Wi-Fi, 16MB Flash, 8MB PSRAM, and microSD are built right onto the back of the screen.</p>
       <div class="table-wrap">
         <table class="data-table guide-parts-table">
           <thead>
             <tr>
-              <th>Part</th>
+              <th>Part (Exact Photo Match)</th>
               <th>Need?</th>
               <th>Est. Cost</th>
-              <th>Why You Need It</th>
-              <th>Where to Buy (Links)</th>
+              <th>Why You Need It &amp; Where It's Wired</th>
+              <th>Where to Buy (Exact Links)</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td><b>Waveshare ESP32-S3-Touch-LCD-5</b><br/><span class="muted-sm">5" 800×480 IPS + Built-In CAN + SD</span></td>
+              <td>
+                <div class="part-row-flex">
+                  <img class="part-thumb" src="/static/board_photos/waveshare_5_pinout.jpg" alt="Waveshare 5 inch S3" />
+                  <div><b>Waveshare ESP32-S3-Touch-LCD-5</b><br/><span class="muted-sm">5" 800×480 IPS · Built-In CAN + 12V DI0/DI1 + DO0</span></div>
+                </div>
+              </td>
               <td><span class="tag-req">PICK 1 SCREEN</span></td>
               <td><b>~$48</b></td>
-              <td><b>Best all-around!</b> Crisp 5" capacitive touchscreen with built-in CAN-H / CAN-L terminal, Wi-Fi, and microSD slot. Fits classic dashes easily.</td>
+              <td><b>Best all-around!</b> Crisp 5" touchscreen with built-in CAN-H/L screws (<code>#15</code>), 12V-safe Turn Signal screws (<code>#18–19</code>), and built-in Holley Log output (<code>#17 DO0</code>).</td>
               <td class="link-cell">
                 <a target="_blank" rel="noopener" href="https://www.waveshare.com/esp32-s3-touch-lcd-5.htm">Waveshare Official ↗</a>
                 <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=Waveshare+ESP32-S3-Touch-LCD-5">Amazon ↗</a>
@@ -1159,10 +1164,15 @@
               </td>
             </tr>
             <tr>
-              <td><b>Waveshare ESP32-S3-Touch-LCD-7</b><br/><span class="muted-sm">7" 800×480 IPS + Built-In CAN + SD</span></td>
+              <td>
+                <div class="part-row-flex">
+                  <img class="part-thumb" src="/static/board_photos/waveshare_7_pinout.jpg" alt="Waveshare 7 inch S3" />
+                  <div><b>Waveshare ESP32-S3-Touch-LCD-7</b><br/><span class="muted-sm">7" 800×480 IPS · Built-In CAN + #8 Sensor AD</span></div>
+                </div>
+              </td>
               <td><span class="tag-opt">ALT BIGGER</span></td>
               <td><b>~$55</b></td>
-              <td>Full 7" Holley Pro-Dash size! Same 800×480 resolution &amp; onboard CAN if you have room in the wagon cluster bezel.</td>
+              <td>Full 7" Holley Pro-Dash size! Same 800×480 resolution, onboard CAN (<code>#9</code>), plus built-in <code>#8 Sensor AD</code> pin for direct 10¢-resistor fuel tank hookup.</td>
               <td class="link-cell">
                 <a target="_blank" rel="noopener" href="https://www.waveshare.com/esp32-s3-touch-lcd-7.htm">Waveshare Official ↗</a>
                 <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=Waveshare+ESP32-S3-Touch-LCD-7">Amazon ↗</a>
@@ -1173,14 +1183,14 @@
               <td><b>Holley 558-465 CAN Bus Y-Splitter</b><br/><span class="muted-sm">4-Pin Shielded CAN Splitter Harness</span></td>
               <td><span class="tag-req">REQUIRED*</span></td>
               <td><b>~$35</b></td>
-              <td>Lets you keep your 3.5" Holley handheld (or laptop tuning cable) plugged in <b>at the same time</b> as your new ESP32 dash.</td>
+              <td>Lets you keep your 3.5" Holley handheld (or laptop tuning cable) plugged in <b>at the same time</b> as your new ESP32 dash (Section 4).</td>
               <td class="link-cell">
                 <a target="_blank" rel="noopener" href="https://www.summitracing.com/parts/hly-558-465">Summit Racing ↗</a>
                 <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=Holley+558-465+CAN+splitter">Amazon ↗</a>
               </td>
             </tr>
             <tr>
-              <td><b>Holley 570-229 4-Pin CAN Plug Kit</b><br/><span class="muted-sm">Or 4-Pin Holley CAN Bare Pigtail</span></td>
+              <td><b>Holley 570-229 4-Pin CAN Plug Kit</b><br/><span class="muted-sm">Genuine Mizu-P25 Harness-Side Connector</span></td>
               <td><span class="tag-opt">RECOMMENDED</span></td>
               <td><b>~$15</b></td>
               <td>Plugs cleanly into the second port of the 558-465 splitter so you never have to cut or splice your factory Holley harness!</td>
@@ -1190,61 +1200,95 @@
               </td>
             </tr>
             <tr>
-              <td><b>12V→5V 3A Waterproof Automotive Buck Converter (USB-C)</b></td>
+              <td><b>12V→5V 3A Waterproof Buck Converter (USB-C) + Data Cable</b></td>
               <td><span class="tag-req">REQUIRED</span></td>
-              <td><b>~$9</b></td>
-              <td>Steps dirty 12V–14.8V alternator power down to clean 5V 3A so engine cranking &amp; voltage spikes never reboot or fry the screen.</td>
+              <td><b>~$12</b></td>
+              <td>Steps dirty 12V–14.8V alternator power down to clean 5V 3A so cranking &amp; spikes never fry the screen. Use a verified <b>USB-C Data Cable</b> for PC flashing!</td>
               <td class="link-cell">
-                <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=12V+to+5V+3A+waterproof+buck+converter+USB-C+car">Amazon ↗</a>
+                <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=12V+to+5V+3A+waterproof+buck+converter+USB-C+car">5V Buck (Amazon) ↗</a>
+                <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=USB-C+data+sync+cable+3ft">USB-C Data Cable ↗</a>
               </td>
             </tr>
             <tr>
-              <td><b>4-Channel PC817 12V-to-3.3V Optocoupler + Optional PCF8574 I2C Expander</b></td>
+              <td>
+                <div class="part-row-flex">
+                  <img class="part-thumb" src="/static/board_photos/pc817_board.jpg" alt="HY-M154 PC817 4-Ch Optocoupler" />
+                  <div><b>HY-M154 4-Ch PC817 12V→3.3V Optocoupler</b><br/><span class="muted-sm">Exact Green Screw-Terminal Board in Sec. 5</span></div>
+                </div>
+              </td>
               <td><span class="tag-req">FOR SIGNALS</span></td>
-              <td><b>~$7–$10</b></td>
-              <td><b>Saves your ESP32!</b> Safely converts 12V Left Turn, Right Turn, High Beam &amp; Dash Lights into 3.3V signals. <i>(7" builders: add the $3 PCF8574 to plug all 4 signals straight into the <code>#10 I2C</code> port!)</i></td>
+              <td><b>~$7</b></td>
+              <td><b>Exact board pictured in Section 5!</b> Safely isolates 12V Left Turn, Right Turn, High Beam &amp; Headlight Dimmer (<code>IN1–IN4</code>) into 3.3V signals (<code>V1–V4</code>).</td>
               <td class="link-cell">
-                <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=PC817+4+channel+12V+to+3.3V+optocoupler+isolation+board">PC817 Opto ↗</a>
-                <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=PCF8574+I2C+IO+expander+board">PCF8574 I2C ↗</a>
+                <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=HY-M154+PC817+4+channel+12V+optocoupler+isolation+module">Exact HY-M154 (Amazon) ↗</a>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <div class="part-row-flex">
+                  <img class="part-thumb" src="/static/board_photos/pcf8574_board.jpg" alt="Adafruit PCF8574 #5545" />
+                  <div><b>Adafruit PCF8574 I2C GPIO Expander (#5545)</b><br/><span class="muted-sm">Exact Black STEMMA QT Board in Sec. 5 &amp; 7</span></div>
+                </div>
+              </td>
+              <td><span class="tag-opt">7" SIGNALS / LOG</span></td>
+              <td><b>~$6</b></td>
+              <td><b>Exact board pictured in Sections 5 &amp; 7!</b> Plugs into Waveshare 7" <code>#10 I2C</code> to add 8 pins (<code>P0–P3</code> = Turn/Hi-Beam/Dimmer, <code>P4–P7</code> = Holley Log &amp; Touch Relays).</td>
+              <td class="link-cell">
+                <a target="_blank" rel="noopener" href="https://www.adafruit.com/product/5545">Adafruit #5545 Official ↗</a>
+                <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=Adafruit+PCF8574+5545+STEMMA+QT">Amazon ↗</a>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <div class="part-row-flex">
+                  <img class="part-thumb" src="/static/board_photos/ads1115_board.jpg" alt="Adafruit ADS1115 #1085" />
+                  <div><b>Adafruit ADS1115 16-Bit I2C ADC (#1085) + 100Ω Resistor</b><br/><span class="muted-sm">Exact Black STEMMA QT Board in Sec. 6</span></div>
+                </div>
+              </td>
+              <td><span class="tag-opt">DIRECT FUEL</span></td>
+              <td><b>~$15 + $1</b></td>
+              <td><b>Exact board pictured in Section 6 (5" tab)!</b> Wires your gas tank sender straight to I2C (<code>A0</code>) with 16-bit accuracy. <i>(7" builders only need the 10¢ 100Ω resistor on <code>#8 Sensor AD</code>!)</i></td>
+              <td class="link-cell">
+                <a target="_blank" rel="noopener" href="https://www.adafruit.com/product/1085">Adafruit #1085 Official ↗</a>
+                <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=Adafruit+ADS1115+1085+STEMMA+QT">Amazon ↗</a>
+                <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=100+ohm+1%2F4+watt+resistor">100Ω Resistor ↗</a>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <div class="part-row-flex">
+                  <img class="part-thumb" src="/static/board_photos/relay_board.jpg" alt="Adafruit STEMMA Mini Relay #4409" />
+                  <div><b>Adafruit STEMMA Mini Relay (#4409) + 3-Pin Cable (#3893)</b><br/><span class="muted-sm">Exact Blue Relay Pictured in Sec. 7 (Holley Log)</span></div>
+                </div>
+              </td>
+              <td><span class="tag-opt">HOLLEY LOG / RELAY</span></td>
+              <td><b>~$6 + $1</b></td>
+              <td><b>Exact blue relay pictured in Section 7!</b> Closes a 100% ECU-safe dry contact (<code>COM</code>/<code>NO</code>) to trigger Holley <code>.dl</code> datalogs from a touchscreen button — or triggers 40A Bosch auto relays for Fan/Cutout/Line Lock!</td>
+              <td class="link-cell">
+                <a target="_blank" rel="noopener" href="https://www.adafruit.com/product/4409">Adafruit #4409 Relay ↗</a>
+                <a target="_blank" rel="noopener" href="https://www.adafruit.com/product/3893">3-Pin JST Cable #3893 ↗</a>
+                <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=Adafruit+4409+STEMMA+Mini+Relay">Amazon ↗</a>
+                <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=40A+12V+automotive+relay+harness+kit">40A Auto Relays ↗</a>
               </td>
             </tr>
             <tr>
               <td><b>SanDisk 32GB Ultra MicroSDHC Card</b><br/><span class="muted-sm">Format FAT32 (stay ≤ 32GB!)</span></td>
               <td><span class="tag-req">REQUIRED</span></td>
               <td><b>~$8</b></td>
-              <td>Stores your custom <b>WAGON Bomb Boot Video (<code>/boot.mjpeg</code>)</b> and saves 20Hz CSV datalogs + 0–60 / 1/4-mile drag slips.</td>
+              <td>Stores your custom <b>Boot Video (<code>/boot.mjpeg</code>)</b> (1989 Camaro Burnout / WAGON Bomb) and saves 20Hz CSV datalogs + 0–60 / 1/4-mile drag slips.</td>
               <td class="link-cell">
                 <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=SanDisk+32GB+Ultra+microSDHC+card">Amazon ↗</a>
               </td>
             </tr>
             <tr>
-              <td><b>Add-A-Circuit Fuse Tap + 5A Fuse &amp; 22 AWG Twisted-Pair Wire</b></td>
+              <td><b>5A Fuse Tap, 22 AWG Twisted CAN Wire &amp; Jumper Wires</b></td>
               <td><span class="tag-req">REQUIRED</span></td>
-              <td><b>~$10</b></td>
-              <td>Clean switched ignition 12V power tap + twisted pair wire keeps the 1 Mbps Holley CAN signal completely noise-free near ignition coils.</td>
+              <td><b>~$14</b></td>
+              <td>Switched ignition 12V tap + noise-free twisted CAN wire + solderless jumper wires for connecting PCF8574, ADS1115, PC817 &amp; Relay pins cleanly.</td>
               <td class="link-cell">
-                <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=add+a+circuit+fuse+tap+5A">Fuse Tap ↗</a>
+                <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=add+a+circuit+fuse+tap+5A">5A Fuse Tap ↗</a>
                 <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=22+AWG+twisted+pair+shielded+CAN+bus+wire">CAN Wire ↗</a>
-              </td>
-            </tr>
-            <tr>
-              <td><b>ADS1115 16-Bit I2C ADC + 100Ω Resistor</b><br/><span class="muted-sm">Direct Fuel Tank Sender Kit (Plug into I2C!)</span></td>
-              <td><span class="tag-opt">DIRECT FUEL</span></td>
-              <td><b>~$8</b></td>
-              <td>Lets you wire your wagon's gas tank sender <b>straight to the ESP32</b> without using a Holley input! Plugs cleanly into the Waveshare 4-pin I2C port with zero pin conflicts.</td>
-              <td class="link-cell">
-                <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=ADS1115+16+bit+I2C+ADC+module">ADS1115 I2C ↗</a>
-                <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=100+ohm+1%2F4+watt+resistor">100Ω Resistor ↗</a>
-              </td>
-            </tr>
-            <tr>
-              <td><b>4-Ch 3.3V Opto Relay Board + 40A Bosch Auto Relays</b></td>
-              <td><span class="tag-opt">OPTIONAL</span></td>
-              <td><b>~$18</b></td>
-              <td>Only needed if you want to wire on-screen <b>Touch Buttons</b> to trigger real car accessories (Exhaust Cutout, Fan Override, Line Lock, Fuel Pump 2).</td>
-              <td class="link-cell">
-                <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=4+channel+3.3V+relay+module+ESP32">3.3V Relay ↗</a>
-                <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=40A+12V+automotive+relay+harness+kit">40A Auto Relays ↗</a>
+                <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=Dupont+jumper+wire+kit+male+female+breadboard">Jumper Wires ↗</a>
               </td>
             </tr>
           </tbody>
@@ -1669,24 +1713,31 @@
         </svg>
       </div>
 
+      <div class="buy-exact-bar">
+        <span>🛒 <b>Buy Exact Boards Shown Above:</b></span>
+        <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=HY-M154+PC817+4+channel+12V+optocoupler+isolation+module">HY-M154 PC817 Opto (Amazon) ↗</a>
+        <a target="_blank" rel="noopener" href="https://www.adafruit.com/product/5545">Adafruit PCF8574 #5545 (Official) ↗</a>
+        <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=Adafruit+PCF8574+5545+STEMMA+QT">PCF8574 #5545 (Amazon) ↗</a>
+      </div>
+
       <div class="two-col-grid">
         <div>
-          <h3 class="guide-subhead">Option A (Easiest &amp; Recommended): $7 PC817 4-Channel Optocoupler Board</h3>
+          <h3 class="guide-subhead">Option A (Easiest &amp; Recommended): HY-M154 PC817 Opto + Adafruit PCF8574</h3>
           <p class="muted">You can tap these 4 wires right behind your wagon's factory speedometer plug (test each wire with a $10 test light first!):</p>
           <table class="data-table">
             <thead>
-              <tr><th>Car Function</th><th>Classic GM / Ford Wire Color Example</th><th>Opto 12V Input</th><th>Opto 3.3V Output → ESP32</th></tr>
+              <tr><th>Car Function</th><th>Classic GM / Ford Wire Color Example</th><th>HY-M154 12V Input</th><th>HY-M154 3.3V Output → PCF8574</th></tr>
             </thead>
             <tbody>
-              <tr><td><b>Left Turn Signal</b></td><td>GM: Light Blue · Ford: Lt Green/White</td><td><code>IN1+</code> (+12V blink)</td><td><code>OUT1</code> → ESP32 Left Turn GPIO</td></tr>
-              <tr><td><b>Right Turn Signal</b></td><td>GM: Dark Blue · Ford: White/Blue</td><td><code>IN2+</code> (+12V blink)</td><td><code>OUT2</code> → ESP32 Right Turn GPIO</td></tr>
-              <tr><td><b>High Beam Indicator</b></td><td>GM: Light Green · Ford: Lt Green/Black</td><td><code>IN3+</code> (+12V on Hi)</td><td><code>OUT3</code> → ESP32 High Beam GPIO</td></tr>
-              <tr><td><b>Headlights / Night Dim</b></td><td>GM: Brown or Gray · Ford: Brown</td><td><code>IN4+</code> (+12V Park/Dash)</td><td><code>OUT4</code> → <b id="guideHeadlightGpio">GPIO 11</b> (Tab 2)</td></tr>
+              <tr><td><b>Left Turn Signal</b></td><td>GM: Light Blue · Ford: Lt Green/White</td><td><code>IN1</code> (+12V blink)</td><td><code>V1</code> → PCF8574 <code>P0</code></td></tr>
+              <tr><td><b>Right Turn Signal</b></td><td>GM: Dark Blue · Ford: White/Blue</td><td><code>IN2</code> (+12V blink)</td><td><code>V2</code> → PCF8574 <code>P1</code></td></tr>
+              <tr><td><b>High Beam Indicator</b></td><td>GM: Light Green · Ford: Lt Green/Black</td><td><code>IN3</code> (+12V on Hi)</td><td><code>V3</code> → PCF8574 <code>P2</code></td></tr>
+              <tr><td><b>Headlights / Night Dim</b></td><td>GM: Brown or Gray · Ford: Brown</td><td><code>IN4</code> (+12V Park/Dash)</td><td><code>V4</code> → PCF8574 <code>P3</code> (or <b id="guideHeadlightGpio">GPIO 11</b>)</td></tr>
             </tbody>
           </table>
           <ul class="guide-bullets" style="margin-top:10px">
-            <li>Connect all four <code>IN1- / IN2- / IN3- / IN4-</code> terminals on the 12V side to <b>Chassis Ground</b>.</li>
-            <li>Connect <code>VCC</code> on the output side to ESP32 <b>3.3V</b> and <code>GND</code> to ESP32 <b>GND</b>.</li>
+            <li>Connect all four left-side <code>G</code> screw terminals (next to <code>IN1–IN4</code>) on the HY-M154 to <b>Car Chassis Ground</b>.</li>
+            <li>Connect all four right-side <code>G</code> screw terminals (next to <code>V1–V4</code>) to <b>PCF8574 / ESP32 GND</b> — keep the red jumpers installed!</li>
             <li><b>Pro Tip (Pop-Up Icons):</b> On your Left/Right/High Beam widgets in Tab 1, check <b>"Pop-Up Only When ON"</b> — they stay completely invisible while driving and pop up bright green arrows / blue headlight icon only when active!</li>
           </ul>
         </div>
@@ -1896,6 +1947,13 @@
           <rect x="12" y="448" width="1116" height="30" rx="8" fill="#0a1220" stroke="#334155" stroke-width="1.5"/>
           <text x="570" y="467" text-anchor="middle" fill="#bae6fd" font-size="10.8" font-weight="800">✓ Set Tab 3 → Fuel Source = "ADS1115 16-Bit I2C Module (A0)"   ·   ✓ Keep 5" jumper #20 on 3.3V   ·   ✓ Built-in zero-library I2C driver + 5s anti-slosh filter included!</text>
         </svg>
+      </div>
+
+      <div class="buy-exact-bar">
+        <span>🛒 <b>Buy Exact Parts Shown Above:</b></span>
+        <a target="_blank" rel="noopener" href="https://www.adafruit.com/product/1085">Adafruit ADS1115 #1085 (Official) ↗</a>
+        <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=Adafruit+ADS1115+1085+STEMMA+QT">ADS1115 #1085 (Amazon) ↗</a>
+        <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=100+ohm+1%2F4+watt+resistor">100Ω 1/4W Resistor (Amazon) ↗</a>
       </div>
 
       <div class="two-col-grid">
@@ -2109,6 +2167,14 @@
           <text x="714" y="378" fill="#fde68a" font-size="10.2" font-weight="800">✓ Tab 1 Touch Switch: Function = "Trigger Holley ECU Log (+ Dash SD Log)"</text>
           <text x="714" y="398" fill="#94a3b8" font-size="9.8">• One tap lights the button bright RED and triggers Holley .dl + Dash SD!</text>
         </svg>
+      </div>
+
+      <div class="buy-exact-bar">
+        <span>🛒 <b>Buy Exact Boards Shown Above (Holley Log Trigger):</b></span>
+        <a target="_blank" rel="noopener" href="https://www.adafruit.com/product/4409">Adafruit STEMMA Mini Relay #4409 ↗</a>
+        <a target="_blank" rel="noopener" href="https://www.adafruit.com/product/3893">3-Pin JST PH Cable #3893 ↗</a>
+        <a target="_blank" rel="noopener" href="https://www.adafruit.com/product/5545">Adafruit PCF8574 #5545 ↗</a>
+        <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=Adafruit+4409+STEMMA+Mini+Relay">Relay #4409 (Amazon) ↗</a>
       </div>
 
       <!-- 30-SECOND HOLLEY TERMINATOR X SOFTWARE SETUP -->
