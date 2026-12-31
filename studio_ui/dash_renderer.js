@@ -1382,14 +1382,6 @@ class DashCanvasRenderer {
       c.lineTo(476, H - 40);
       c.stroke();
       c.shadowBlur = 0;
-
-      // Glowing cyan "BOOST" Art-Deco marquee text inside archway top
-      c.fillStyle = "#67E8F9";
-      c.shadowColor = "#22D3EE";
-      c.shadowBlur = 10;
-      c.font = "900 18px Inter, sans-serif";
-      c.fillText("BOOST", 400, 182);
-      c.shadowBlur = 0;
     } else if (bgStyle === "vice_beach_day") {
       // IMAGE 3D (GTA VICE CITY ARTWORK): Lush GTA Vice City Miami Beach Day illustration!
       const beachImg = this.staticBgs["vice_beach_day"];
