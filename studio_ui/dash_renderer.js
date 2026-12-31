@@ -1089,6 +1089,363 @@ class DashCanvasRenderer {
       c.strokeStyle = "rgba(226, 232, 240, 0.30)";
       c.lineWidth = 1;
       c.strokeRect(13, 13, W - 26, H - 26);
+    } else if (bgStyle === "carbon_dot_matrix") {
+      // IMAGE 1: Black Perforated Dot-Matrix Carbon Center Strip + Deep Stealth Vignette
+      c.fillStyle = "#020305";
+      c.fillRect(0, 0, W, H);
+      for (let gx = 44; gx < W - 44; gx += 12) {
+        for (let gy = 26; gy < H - 46; gy += 10) {
+          const dx = (gx - W * 0.5) / (W * 0.44);
+          const dy = (gy - H * 0.48) / (H * 0.45);
+          const fade = Math.max(0, 1 - (dx * dx * 0.65 + dy * dy * 0.85));
+          if (fade > 0.04) {
+            c.fillStyle = `rgba(180, 195, 215, ${(fade * 0.24).toFixed(3)})`;
+            c.beginPath();
+            c.ellipse(gx, gy, 2.6, 1.5, 0, 0, Math.PI * 2);
+            c.fill();
+          }
+        }
+      }
+      // Subtle vertical metallic framing lines around center LED stack
+      const drawFrame = (lx) => {
+        const lg = c.createLinearGradient(lx, 54, lx, H - 64);
+        lg.addColorStop(0, "rgba(148,163,184,0)");
+        lg.addColorStop(0.5, "rgba(148,163,184,0.34)");
+        lg.addColorStop(1, "rgba(148,163,184,0)");
+        c.strokeStyle = lg;
+        c.lineWidth = 1.2;
+        c.beginPath();
+        c.moveTo(lx, 54);
+        c.lineTo(lx, H - 64);
+        c.stroke();
+      };
+      drawFrame(298);
+      drawFrame(502);
+    } else if (bgStyle === "euro_matte_bezel") {
+      // IMAGE 2: Molded Matte-Charcoal Textured 1980s Euro Dashboard Cluster Plate
+      c.fillStyle = "#040608";
+      c.fillRect(0, 0, W, H);
+      this.roundRect(c, 8, 8, W - 16, H - 48, 22);
+      const pg = c.createLinearGradient(0, 8, 0, H - 40);
+      pg.addColorStop(0, "#31363D");
+      pg.addColorStop(0.18, "#25292E");
+      pg.addColorStop(0.82, "#1E2226");
+      pg.addColorStop(1, "#2A2E34");
+      c.fillStyle = pg;
+      c.fill();
+      c.lineWidth = 2.5;
+      c.strokeStyle = "#111418";
+      c.stroke();
+      // Subtle micro-grain stipple across matte molded plastic
+      for (let i = 0; i < 1800; i++) {
+        const sx = 14 + ((i * 197) % (W - 28));
+        const sy = 14 + ((i * 131) % (H - 60));
+        c.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.08)";
+        c.fillRect(sx, sy, 1.5, 1.5);
+      }
+      // Recessed subtle inner rim highlight
+      this.roundRect(c, 13, 13, W - 26, H - 58, 18);
+      c.strokeStyle = "rgba(255,255,255,0.07)";
+      c.lineWidth = 1;
+      c.stroke();
+    } else if (bgStyle === "vice_sunset_strip") {
+      // IMAGE 3A: Iconic 1980s Miami Vice Sunset Strip — Neon Horizon, Striped Sun, Palm Silhouettes & Laser Grid
+      const sky = c.createLinearGradient(0, 0, 0, H * 0.62);
+      sky.addColorStop(0, "#0D0628");
+      sky.addColorStop(0.35, "#3B0A68");
+      sky.addColorStop(0.72, "#C02678");
+      sky.addColorStop(1, "#FB923C");
+      c.fillStyle = sky;
+      c.fillRect(0, 0, W, H * 0.64);
+
+      // Starlight flecks in upper night sky
+      for (let i = 0; i < 55; i++) {
+        const sx = (i * 173) % W;
+        const sy = (i * 53) % (H * 0.34);
+        c.fillStyle = i % 3 === 0 ? "rgba(34,211,238,0.65)" : "rgba(255,255,255,0.55)";
+        c.fillRect(sx, sy, 1.8, 1.8);
+      }
+
+      // Striped Retro Synthwave Sunset Sun at center horizon
+      const sunX = W * 0.5, sunY = H * 0.56, sunR = 104;
+      c.save();
+      c.beginPath();
+      c.arc(sunX, sunY, sunR, Math.PI, 0);
+      c.closePath();
+      const sunG = c.createLinearGradient(sunX, sunY - sunR, sunX, sunY);
+      sunG.addColorStop(0, "#FEF08A");
+      sunG.addColorStop(0.45, "#FB923C");
+      sunG.addColorStop(1, "#EC4899");
+      c.fillStyle = sunG;
+      c.fill();
+      // Horizontal sunset scan-cuts through lower sun
+      c.fillStyle = "#5B1259";
+      for (let k = 0; k < 5; k++) {
+        const cy = sunY - 12 - k * 14;
+        c.fillRect(sunX - sunR, cy, sunR * 2, 4.5 - k * 0.55);
+      }
+      c.restore();
+
+      // Silhouetted Miami Palm Trees flanking the sun
+      const drawPalm = (px, baseY, h, flip) => {
+        c.save();
+        c.strokeStyle = "#140624";
+        c.fillStyle = "#140624";
+        c.lineWidth = 7;
+        c.beginPath();
+        c.moveTo(px, baseY);
+        c.quadraticCurveTo(px + flip * 16, baseY - h * 0.55, px + flip * 24, baseY - h);
+        c.stroke();
+        const tx = px + flip * 24, ty = baseY - h;
+        [-2.5, -1.9, -1.1, -0.35, 0.35, 0.95].forEach((a) => {
+          c.beginPath();
+          c.moveTo(tx, ty);
+          c.quadraticCurveTo(tx + Math.cos(a) * 32, ty + Math.sin(a) * 26 - 10, tx + Math.cos(a) * 58, ty + Math.sin(a) * 38 + 14);
+          c.lineWidth = 5;
+          c.stroke();
+        });
+        c.restore();
+      };
+      drawPalm(298, H * 0.62, 138, 1);
+      drawPalm(502, H * 0.62, 134, -1);
+
+      // Lower Neon Laser Perspective Grid Floor
+      const floorY = H * 0.60;
+      const flg = c.createLinearGradient(0, floorY, 0, H);
+      flg.addColorStop(0, "#1E0838");
+      flg.addColorStop(1, "#080314");
+      c.fillStyle = flg;
+      c.fillRect(0, floorY, W, H - floorY);
+
+      c.strokeStyle = "rgba(236, 72, 153, 0.52)";
+      c.lineWidth = 1.2;
+      for (let i = 0; i <= 10; i++) {
+        const gy = floorY + Math.pow(i / 10, 1.55) * (H - floorY);
+        c.beginPath(); c.moveTo(0, gy); c.lineTo(W, gy); c.stroke();
+      }
+      for (let j = -10; j <= 10; j++) {
+        c.beginPath();
+        c.moveTo(W * 0.5 + j * 28, floorY);
+        c.lineTo(W * 0.5 + j * 125, H);
+        c.stroke();
+      }
+      // Glowing cyan horizon line
+      c.strokeStyle = "#22D3EE";
+      c.lineWidth = 2;
+      c.beginPath(); c.moveTo(0, floorY); c.lineTo(W, floorY); c.stroke();
+    } else if (bgStyle === "vice_beach_day") {
+      // IMAGE 3D: Bright Miami Beach Day — Pastel Turquoise Sky, Radiant Golden Sun, Palms, Ocean Waves & Sand!
+      const sky = c.createLinearGradient(0, 0, 0, H * 0.62);
+      sky.addColorStop(0, "#67E8F9");
+      sky.addColorStop(0.55, "#CFFAFE");
+      sky.addColorStop(0.88, "#FEF3C7");
+      sky.addColorStop(1, "#FBCFE8");
+      c.fillStyle = sky;
+      c.fillRect(0, 0, W, H * 0.65);
+
+      // Radiant Sun with Sunburst Rays in upper-center
+      const sx = W * 0.5, sy = H * 0.34;
+      c.save();
+      for (let i = 0; i < 12; i++) {
+        const a = -Math.PI + (i / 11) * Math.PI;
+        c.strokeStyle = "rgba(251, 191, 36, 0.72)";
+        c.lineWidth = 8;
+        c.beginPath();
+        c.moveTo(sx + Math.cos(a) * 56, sy + Math.sin(a) * 56);
+        c.lineTo(sx + Math.cos(a) * 86, sy + Math.sin(a) * 86);
+        c.stroke();
+      }
+      c.beginPath();
+      c.arc(sx, sy, 44, 0, Math.PI * 2);
+      c.fillStyle = "#FBBF24";
+      c.fill();
+      c.restore();
+
+      // Teal Tropical Palm Trees flanking center
+      const drawBeachPalm = (px, by, h, flip) => {
+        c.save();
+        c.strokeStyle = "#0F766E";
+        c.lineWidth = 8;
+        c.lineCap = "round";
+        c.beginPath();
+        c.moveTo(px, by);
+        c.quadraticCurveTo(px + flip * 14, by - h * 0.5, px + flip * 24, by - h);
+        c.stroke();
+        const tx = px + flip * 24, ty = by - h;
+        [-2.6, -1.9, -1.1, -0.3, 0.35, 1.0].forEach((a) => {
+          c.strokeStyle = "#0D9488";
+          c.lineWidth = 6;
+          c.beginPath();
+          c.moveTo(tx, ty);
+          c.quadraticCurveTo(tx + Math.cos(a) * 28, ty + Math.sin(a) * 22 - 8, tx + Math.cos(a) * 56, ty + Math.sin(a) * 32 + 12);
+          c.stroke();
+        });
+        c.restore();
+      };
+      drawBeachPalm(306, H * 0.68, 128, 1);
+      drawBeachPalm(494, H * 0.68, 124, -1);
+
+      // Pastel rainbow horizon ribbon + turquoise ocean waves + warm sandy beach
+      c.fillStyle = "#F472B6"; c.fillRect(0, H * 0.60, W, 6);
+      c.fillStyle = "#FDE047"; c.fillRect(0, H * 0.60 + 6, W, 5);
+      c.fillStyle = "#22D3EE"; c.fillRect(0, H * 0.62, W, H * 0.17);
+      // White stylized ocean wave crests
+      c.strokeStyle = "rgba(255,255,255,0.65)";
+      c.lineWidth = 2.5;
+      for (let r = 0; r < 3; r++) {
+        c.beginPath();
+        const wy = H * 0.66 + r * 20;
+        for (let x = 0; x <= W; x += 24) {
+          if (x === 0) c.moveTo(x, wy);
+          else c.quadraticCurveTo(x - 12, wy - 7, x, wy);
+        }
+        c.stroke();
+      }
+      // Warm Sandy Beach bottom
+      const sand = c.createLinearGradient(0, H * 0.78, 0, H);
+      sand.addColorStop(0, "#FEF3C7");
+      sand.addColorStop(1, "#FDE68A");
+      c.fillStyle = sand;
+      c.fillRect(0, H * 0.78, W, H * 0.22);
+    } else if (bgStyle === "vice_city_night") {
+      // IMAGE 3B: GTA Vice Heat Level Dark Night City Skyline HUD
+      const g = c.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, "#050712");
+      g.addColorStop(0.65, "#0B0D20");
+      g.addColorStop(1, "#180C2B");
+      c.fillStyle = g;
+      c.fillRect(0, 0, W, H);
+      // Subtle night skyline silhouette across lower middle
+      const bldgs = [
+        [240, 310, 36], [282, 278, 44], [332, 324, 30], [368, 260, 48],
+        [422, 295, 38], [468, 250, 52], [528, 290, 42], [576, 318, 36],
+      ];
+      bldgs.forEach(([bx, by, bw]) => {
+        c.fillStyle = "rgba(15, 23, 42, 0.85)";
+        c.fillRect(bx, by, bw, H - by);
+        for (let wy = by + 10; wy < H - 46; wy += 12) {
+          for (let wx = bx + 6; wx < bx + bw - 8; wx += 9) {
+            if ((wx + wy) % 3 !== 0) {
+              c.fillStyle = (wx * wy) % 5 === 0 ? "rgba(236,72,153,0.35)" : "rgba(56,189,248,0.28)";
+              c.fillRect(wx, wy, 4, 5);
+            }
+          }
+        }
+      });
+    } else if (bgStyle === "carbon_purple_chev") {
+      // IMAGE 4: 3K Diagonal Carbon Fiber + Crisp Silver & Electric-Purple Angular Accent Pinstripes!
+      c.fillStyle = "#08090C";
+      c.fillRect(0, 0, W, H);
+      for (let y = 0; y < H; y += 8) {
+        for (let x = 0; x < W; x += 8) {
+          const odd = ((x / 8 + y / 8) % 2) === 0;
+          c.fillStyle = odd ? "#151820" : "#0C0E13";
+          c.fillRect(x, y, 7, 7);
+          c.fillStyle = odd ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.28)";
+          c.fillRect(x, y, 7, 2);
+        }
+      }
+      // Crisp Silver & Purple Top Warning Frame + Bottom Nameplate Trim
+      c.strokeStyle = "#E2E8F0";
+      c.lineWidth = 2.2;
+      c.beginPath();
+      c.moveTo(14, 72); c.lineTo(54, 44); c.lineTo(222, 44); c.lineTo(246, 56);
+      c.lineTo(554, 56); c.lineTo(578, 44); c.lineTo(746, 44); c.lineTo(786, 72);
+      c.stroke();
+      c.strokeStyle = "#9333EA";
+      c.lineWidth = 3;
+      c.beginPath();
+      c.moveTo(14, 77); c.lineTo(56, 49); c.lineTo(218, 49);
+      c.moveTo(582, 49); c.lineTo(744, 49); c.lineTo(786, 77);
+      c.stroke();
+
+      // Bottom Silver & Purple Framing Lines + Center Chrome Badge
+      c.strokeStyle = "#E2E8F0";
+      c.lineWidth = 2;
+      c.beginPath();
+      c.moveTo(14, 386); c.lineTo(56, 412); c.lineTo(295, 412);
+      c.moveTo(505, 412); c.lineTo(744, 412); c.lineTo(786, 386);
+      c.stroke();
+      c.strokeStyle = "#9333EA";
+      c.lineWidth = 3;
+      c.beginPath();
+      c.moveTo(56, 418); c.lineTo(286, 418);
+      c.moveTo(514, 418); c.lineTo(744, 418);
+      c.stroke();
+      // Center purple accent bars
+      c.fillStyle = "#9333EA";
+      c.fillRect(352, 118, 96, 4);
+      c.fillRect(356, 224, 88, 3.5);
+      // Chrome bottom nameplate text
+      c.fillStyle = "#F8FAFC";
+      c.font = "900 italic 19px Inter, sans-serif";
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      c.fillText("C H E V R O L E T", W * 0.5, 418);
+    } else if (bgStyle === "supra_mk4_hood") {
+      // IMAGE 5: Sculpted Dark Charcoal Toyota Supra MK4 3-Pod OEM Cluster Hood
+      c.fillStyle = "#08090B";
+      c.fillRect(0, 0, W, H);
+      this.roundRect(c, 8, 8, W - 16, H - 46, 34);
+      const hg = c.createLinearGradient(0, 8, 0, H - 38);
+      hg.addColorStop(0, "#383B40");
+      hg.addColorStop(0.14, "#232529");
+      hg.addColorStop(0.84, "#17191C");
+      hg.addColorStop(1, "#2A2D32");
+      c.fillStyle = hg;
+      c.fill();
+      c.strokeStyle = "#111316";
+      c.lineWidth = 3;
+      c.stroke();
+      // Recessed OEM warning bar trough along bottom center
+      this.roundRect(c, 210, 382, 380, 36, 16);
+      c.fillStyle = "#090B0E";
+      c.fill();
+      c.strokeStyle = "rgba(255,255,255,0.08)";
+      c.lineWidth = 1.5;
+      c.stroke();
+    } else if (bgStyle === "vfd_80s_glass") {
+      // IMAGE 6: Classic 1980s GM/Supra Tinted Glass Trapezoidal Digital Cluster + Fine Green Grid!
+      c.fillStyle = "#020304";
+      c.fillRect(0, 0, W, H);
+      // Trapezoidal smoked dark instrument glass bezel
+      c.save();
+      c.beginPath();
+      c.moveTo(118, 12);
+      c.lineTo(W - 118, 12);
+      c.lineTo(W - 18, 165);
+      c.lineTo(W - 18, H - 44);
+      c.lineTo(18, H - 44);
+      c.lineTo(18, 165);
+      c.closePath();
+      const gg = c.createLinearGradient(0, 12, 0, H - 44);
+      gg.addColorStop(0, "#1A2220");
+      gg.addColorStop(0.35, "#0B110F");
+      gg.addColorStop(1, "#070B0A");
+      c.fillStyle = gg;
+      c.fill();
+      c.strokeStyle = "#24302C";
+      c.lineWidth = 2;
+      c.stroke();
+      c.clip();
+      // Fine green 80s VFD oscilloscope grid
+      c.strokeStyle = "rgba(52, 211, 153, 0.055)";
+      c.lineWidth = 1;
+      for (let gx = 16; gx < W - 16; gx += 14) {
+        c.beginPath(); c.moveTo(gx, 12); c.lineTo(gx, H - 44); c.stroke();
+      }
+      for (let gy = 12; gy < H - 44; gy += 14) {
+        c.beginPath(); c.moveTo(16, gy); c.lineTo(W - 16, gy); c.stroke();
+      }
+      // Crisp OEM white divider hairlines separating Fuel, Center Tach/Speed, Right Vitals, Bottom Odo
+      c.strokeStyle = "rgba(226, 232, 240, 0.32)";
+      c.lineWidth = 1.2;
+      c.beginPath();
+      c.moveTo(32, 168); c.lineTo(204, 168);
+      c.moveTo(596, 168); c.lineTo(W - 32, 168);
+      c.moveTo(28, 372); c.lineTo(W - 28, 372);
+      c.stroke();
+      c.restore();
     }
 
     this.bgCacheKey = key;
@@ -1568,6 +1925,76 @@ class DashCanvasRenderer {
     }
     if (w.type === "rd_clean_stack") {
       this._drawRdCleanStack(ctx, w, meta, val, accent, settings);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "carbon_diamond_dial") {
+      this._drawCarbonDiamondDial(ctx, w, meta, val, accent, settings, opts.sweepFrac);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "led_bar_slim") {
+      this._drawLedBarSlim(ctx, w, meta, val, accent);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "euro_analog_dial") {
+      this._drawEuroAnalogDial(ctx, w, meta, val, sim, accent, settings, opts.sweepFrac);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "vice_neon_dial") {
+      this._drawViceNeonDial(ctx, w, meta, val, sim, accent, settings, opts.sweepFrac);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "vice_stars_bar") {
+      this._drawViceStarsBar(ctx, w, sim, accent);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "vice_vert_bar") {
+      this._drawViceVertBar(ctx, w, meta, val, accent, settings);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "vice_radar_rpm") {
+      this._drawViceRadarRpm(ctx, w, sim, accent, opts.sweepFrac);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "silver_purple_dial") {
+      this._drawSilverPurpleDial(ctx, w, meta, val, accent, settings, opts.sweepFrac);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "silver_hex_pod") {
+      this._drawSilverHexPod(ctx, w, meta, val, accent);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "supra_center_dial") {
+      this._drawSupraCenterDial(ctx, w, meta, val, sim, accent, settings, opts.sweepFrac);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "supra_dual_pod") {
+      this._drawSupraDualPod(ctx, w, sim, accent, opts.sweepFrac);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "vfd_curve_tach") {
+      this._drawVfdCurveTach(ctx, w, sim, accent, opts.sweepFrac);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "vfd_7seg_box") {
+      this._drawVfd7SegBox(ctx, w, meta, val, accent);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "vfd_vert_bar") {
+      this._drawVfdVertBar(ctx, w, meta, val, accent);
       ctx.restore();
       return;
     }
@@ -5380,35 +5807,60 @@ class DashCanvasRenderer {
 
   /* ==================== 7. PRO DIGITAL MOTORSPORT CARD ==================== */
   _drawDigital(ctx, w, meta, val, peak, accent, settings) {
-    // Glowing top accent stripe
-    ctx.fillStyle = accent;
-    ctx.shadowColor = accent;
-    ctx.shadowBlur = 6;
-    this.roundRect(ctx, w.x + 9, w.y + 4, Math.min(42, w.w * 0.32), 3, 2);
-    ctx.fill();
-    ctx.shadowBlur = 0;
+    const rawLbl = (w.label !== undefined && w.label !== null) ? String(w.label).trim() : (meta.short || "");
+    const lbl = rawLbl.toUpperCase();
+    const compact = w.h < 52;
+    const hasHeader = lbl.length > 0;
 
-    ctx.fillStyle = settings.theme_muted || "#94A3B8";
-    ctx.font = `800 ${w.h < 56 ? 9 : 10.5}px Inter, system-ui, sans-serif`;
-    ctx.textAlign = "left";
-    ctx.textBaseline = "top";
-    ctx.fillText((w.label || meta.short).toUpperCase(), w.x + 10, w.y + 10);
+    // Auto-contrast text color when widget sets an explicit dark or light bg_color
+    let autoText = settings.theme_text || "#F8FAFC";
+    let autoMuted = settings.theme_muted || "#94A3B8";
+    if (w.bg_color && /^#[0-9a-f]{6}$/i.test(w.bg_color)) {
+      const hex = w.bg_color.slice(1);
+      const lum = (parseInt(hex.slice(0, 2), 16) * 299 + parseInt(hex.slice(2, 4), 16) * 587 + parseInt(hex.slice(4, 6), 16) * 114) / 1000;
+      autoText = lum < 128 ? "#F8FAFC" : "#0F172A";
+      autoMuted = lum < 128 ? "#94A3B8" : "#475569";
+    }
 
-    if (meta.unit) {
-      ctx.fillStyle = "#64748B";
-      ctx.font = `700 ${w.h < 56 ? 9 : 10.5}px Inter, system-ui, sans-serif`;
-      ctx.textAlign = "right";
-      ctx.fillText(meta.unit, w.x + w.w - 10, w.y + 10);
+    if (hasHeader) {
+      // Glowing top accent stripe (slim & clean on compact cards)
+      ctx.fillStyle = accent;
+      ctx.shadowColor = accent;
+      ctx.shadowBlur = compact ? 4 : 6;
+      this.roundRect(ctx, w.x + 9, w.y + (compact ? 2.5 : 4), Math.min(42, w.w * 0.30), compact ? 2 : 3, 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      ctx.fillStyle = autoMuted;
+      ctx.font = `800 ${compact ? 8.5 : 10.5}px Inter, system-ui, sans-serif`;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      ctx.fillText(lbl, w.x + 10, w.y + (compact ? 6.5 : 10));
+
+      const unitStr = (meta.unit || "").trim();
+      const dupUnit = unitStr.toUpperCase() === lbl || lbl.endsWith(" " + unitStr.toUpperCase());
+      if (unitStr && !dupUnit && w.w >= 78) {
+        ctx.fillStyle = "#64748B";
+        ctx.font = `700 ${compact ? 8.5 : 10.5}px Inter, system-ui, sans-serif`;
+        ctx.textAlign = "right";
+        ctx.fillText(unitStr, w.x + w.w - 10, w.y + (compact ? 6.5 : 10));
+      }
     }
 
     const valStr = this.fmtValue(w.channel, val);
-    const maxFont = Math.min(w.h * 0.56, (w.w - 16) / Math.max(2.1, valStr.length * 0.62));
-    const fsz = Math.max(15, Math.min(64, maxFont));
-    ctx.fillStyle = w.text_color || settings.theme_text || "#F8FAFC";
+    const heightRatio = !hasHeader ? 0.68 : compact ? 0.44 : 0.54;
+    const maxFont = Math.min(w.h * heightRatio, (w.w - 14) / Math.max(1.9, valStr.length * 0.62));
+    const fsz = Math.max(14, Math.min(64, maxFont));
+    ctx.fillStyle = w.text_color || autoText;
     ctx.font = `italic 900 ${fsz}px Inter, system-ui, sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(valStr, w.x + w.w / 2, w.y + w.h * (w.show_peak ? 0.52 : 0.59));
+    const valY = !hasHeader
+      ? w.y + w.h * 0.53
+      : compact
+      ? w.y + w.h * 0.67
+      : w.y + w.h * (w.show_peak ? 0.52 : 0.59);
+    ctx.fillText(valStr, w.x + w.w / 2, valY);
 
     // Mini bottom live level bar for larger tiles
     if (w.h >= 66 && w.channel !== "gear") {
@@ -7158,6 +7610,1211 @@ class DashCanvasRenderer {
       ctx.fillRect(bx, by, fillW, 2.4);
       ctx.restore();
     }
+  }
+
+  /* ==================== REPLICA 1A: CARBON BEZEL & DIAMOND-PLATE DIAL (IMAGE 1) ==================== */
+  _drawCarbonDiamondDial(ctx, w, meta, val, accent, settings, sweepFrac = null) {
+    const cx = w.x + w.w / 2;
+    const cy = w.y + w.h / 2;
+    const R = Math.min(w.w, w.h) / 2 - 2;
+    const isMini = R < 68;
+    const min = w.min ?? meta.min ?? 0;
+    const max = w.max ?? meta.max ?? 100;
+    const redline = w.redline ?? max * 0.85;
+    const pct = sweepFrac != null ? sweepFrac : Math.max(0, Math.min(1, (val - min) / Math.max(0.001, max - min)));
+    const startA = isMini ? Math.PI * 0.78 : Math.PI * 0.74;
+    const sweepA = isMini ? Math.PI * 1.44 : Math.PI * 1.52;
+    const curA = startA + pct * sweepA;
+
+    // Carbon-weave outer bezel ring
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    const bezG = ctx.createRadialGradient(cx - R * 0.25, cy - R * 0.25, R * 0.75, cx, cy, R);
+    bezG.addColorStop(0, "#64748B");
+    bezG.addColorStop(0.5, "#1E222A");
+    bezG.addColorStop(1, "#050608");
+    ctx.fillStyle = bezG;
+    ctx.fill();
+    // Carbon weave hatch ticks on bezel
+    if (!isMini) {
+      for (let i = 0; i < 72; i++) {
+        const a = (i / 72) * Math.PI * 2;
+        ctx.strokeStyle = i % 2 === 0 ? "rgba(255,255,255,0.22)" : "rgba(0,0,0,0.45)";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * (R - 8), cy + Math.sin(a) * (R - 8));
+        ctx.lineTo(cx + Math.cos(a + 0.04) * (R - 1), cy + Math.sin(a + 0.04) * (R - 1));
+        ctx.stroke();
+      }
+    }
+
+    // Dark recessed dial face
+    const faceR = R - (isMini ? 5 : 10);
+    ctx.beginPath();
+    ctx.arc(cx, cy, faceR, 0, Math.PI * 2);
+    const fg = ctx.createRadialGradient(cx, cy, faceR * 0.1, cx, cy, faceR);
+    fg.addColorStop(0, "#23262D");
+    fg.addColorStop(0.75, "#0B0D11");
+    fg.addColorStop(1, "#040507");
+    ctx.fillStyle = fg;
+    ctx.fill();
+    ctx.strokeStyle = "#475569";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // Diamond-plate textured metallic inner disk (only on main dials)
+    if (!isMini) {
+      const hubR = faceR * 0.50;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, hubR, 0, Math.PI * 2);
+      ctx.clip();
+      const hg = ctx.createRadialGradient(cx - 10, cy - 10, 4, cx, cy, hubR);
+      hg.addColorStop(0, "#525864");
+      hg.addColorStop(0.6, "#323740");
+      hg.addColorStop(1, "#181B21");
+      ctx.fillStyle = hg;
+      ctx.fillRect(cx - hubR, cy - hubR, hubR * 2, hubR * 2);
+      // Diamond tread bumps
+      ctx.strokeStyle = "rgba(255,255,255,0.22)";
+      ctx.lineWidth = 1.3;
+      for (let gx = cx - hubR; gx < cx + hubR; gx += 10) {
+        for (let gy = cy - hubR; gy < cy + hubR; gy += 10) {
+          const odd = ((Math.round(gx / 10) + Math.round(gy / 10)) % 2) === 0;
+          ctx.beginPath();
+          if (odd) { ctx.moveTo(gx - 3, gy - 2); ctx.lineTo(gx + 3, gy + 2); }
+          else { ctx.moveTo(gx + 3, gy - 2); ctx.lineTo(gx - 3, gy + 2); }
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+      ctx.beginPath();
+      ctx.arc(cx, cy, hubR, 0, Math.PI * 2);
+      ctx.strokeStyle = "#94A3B8";
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    }
+
+    // Thin crimson red perimeter track arc
+    ctx.beginPath();
+    ctx.arc(cx, cy, faceR - 4, startA, startA + sweepA);
+    ctx.strokeStyle = w.color || "#EF4444";
+    ctx.lineWidth = isMini ? 1.5 : 2.2;
+    ctx.stroke();
+
+    // Ticks & Numerals
+    const isRpm = w.channel === "rpm";
+    const steps = isMini ? 4 : (isRpm ? 9 : 8);
+    const redFrac = Math.max(0, Math.min(1, (redline - min) / Math.max(0.001, max - min)));
+    for (let i = 0; i <= steps * 4; i++) {
+      const f = i / (steps * 4);
+      const a = startA + f * sweepA;
+      const major = i % 4 === 0;
+      const inRed = isMini ? (w.channel === "fuel_level" ? f < 0.2 : f > 0.78) : (f >= redFrac);
+      const r1 = faceR - (major ? (isMini ? 11 : 17) : (isMini ? 7 : 10));
+      const r2 = faceR - 4;
+      ctx.strokeStyle = inRed ? "#EF4444" : (major ? "#FFFFFF" : "rgba(226,232,240,0.45)");
+      ctx.lineWidth = major ? (isMini ? 2 : 2.6) : 1;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+      ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
+      ctx.stroke();
+
+      if (major) {
+        const vNum = min + f * (max - min);
+        let txt = "";
+        if (isMini) {
+          if (w.channel === "clt") txt = i === 0 ? "C" : (i === steps * 4 ? "H" : "");
+          else txt = String(Math.round(vNum));
+        } else {
+          txt = isRpm ? String(Math.round(vNum / 1000)) : String(Math.round(vNum));
+        }
+        if (txt) {
+          const lr = faceR - (isMini ? 19 : 31);
+          ctx.fillStyle = inRed ? "#EF4444" : "#FFFFFF";
+          ctx.font = `900 italic ${isMini ? 10 : (isRpm ? 17 : 13.5)}px Inter, sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(txt, cx + Math.cos(a) * lr, cy + Math.sin(a) * lr);
+        }
+      }
+    }
+
+    // Mini label or icon at bottom
+    ctx.fillStyle = "#CBD5E1";
+    ctx.font = `800 ${isMini ? 9 : 11}px Inter, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText((w.label || (isRpm ? "x1000" : "MPH")).toUpperCase(), cx, cy + faceR * 0.64);
+
+    // Glowing Tapered Orange-Red Needle
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(curA);
+    ctx.beginPath();
+    ctx.moveTo(-faceR * 0.14, -4);
+    ctx.lineTo(faceR - 8, 0);
+    ctx.lineTo(-faceR * 0.14, 4);
+    ctx.closePath();
+    ctx.fillStyle = w.needle_color || "#FF3B1F";
+    ctx.shadowColor = "#FF3B1F";
+    ctx.shadowBlur = 10;
+    ctx.fill();
+    ctx.restore();
+
+    // Brushed Conical Metallic Center Cap
+    const capR = isMini ? 9 : 17;
+    ctx.beginPath();
+    ctx.arc(cx, cy, capR, 0, Math.PI * 2);
+    const cg = ctx.createRadialGradient(cx - 4, cy - 4, 2, cx, cy, capR);
+    cg.addColorStop(0, "#94A3B8");
+    cg.addColorStop(0.55, "#1E293B");
+    cg.addColorStop(1, "#020617");
+    ctx.fillStyle = cg;
+    ctx.fill();
+    ctx.strokeStyle = "#475569";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /* ==================== REPLICA 1B: SLEEK SEGMENTED RED LED BAR ROW (IMAGE 1) ==================== */
+  _drawLedBarSlim(ctx, w, meta, val, accent) {
+    const min = w.min ?? meta.min ?? 0;
+    const max = w.max ?? meta.max ?? 100;
+    const pct = Math.max(0, Math.min(1, (val - min) / Math.max(0.001, max - min)));
+    const col = w.color || "#EF4444";
+
+    ctx.save();
+    // Top text row: Label (left) · Live Value (center-right) · Unit (far right)
+    const ty = w.y + Math.min(13, w.h * 0.34);
+    ctx.textBaseline = "middle";
+    ctx.font = "800 10.5px Inter, sans-serif";
+    ctx.fillStyle = "#CBD5E1";
+    ctx.textAlign = "left";
+    ctx.fillText((w.label || meta.short).toUpperCase(), w.x + 2, ty);
+
+    ctx.font = "900 13px 'Cascadia Code', Consolas, monospace";
+    ctx.fillStyle = "#FFFFFF";
+    ctx.textAlign = "right";
+    ctx.fillText(this.fmtValue(w.channel, val), w.x + w.w - 30, ty);
+
+    ctx.font = "700 9.5px Inter, sans-serif";
+    ctx.fillStyle = "#94A3B8";
+    ctx.textAlign = "right";
+    ctx.fillText(meta.unit || "", w.x + w.w - 2, ty);
+
+    // Segmented horizontal LED bar below text
+    const segs = 22;
+    const barY = w.y + Math.max(18, w.h * 0.56);
+    const barH = Math.max(7, w.h - (barY - w.y) - 3);
+    const gap = 2.2;
+    const sw = (w.w - 4 - gap * (segs - 1)) / segs;
+    const lit = Math.round(pct * segs);
+    for (let i = 0; i < segs; i++) {
+      const sx = w.x + 2 + i * (sw + gap);
+      const on = i < lit;
+      ctx.fillStyle = on ? col : "#262A32";
+      if (on) { ctx.shadowColor = col; ctx.shadowBlur = 6; }
+      ctx.fillRect(sx, barY, sw, barH);
+      ctx.shadowBlur = 0;
+    }
+    ctx.restore();
+  }
+
+  /* ==================== REPLICA 2: CLASSIC 80s EURO MATTE-BLACK AMBER-NEEDLE DIAL (IMAGE 2) ==================== */
+  _drawEuroAnalogDial(ctx, w, meta, val, sim, accent, settings, sweepFrac = null) {
+    const cx = w.x + w.w / 2;
+    const cy = w.y + w.h / 2;
+    const R = Math.min(w.w, w.h) / 2 - 2;
+    const isMini = R < 76;
+    const min = w.min ?? meta.min ?? 0;
+    const max = w.max ?? meta.max ?? 100;
+    const redline = w.redline ?? max * 0.86;
+    const pct = sweepFrac != null ? sweepFrac : Math.max(0, Math.min(1, (val - min) / Math.max(0.001, max - min)));
+    const startA = isMini ? Math.PI * 1.12 : Math.PI * 0.78;
+    const sweepA = isMini ? Math.PI * 0.76 : Math.PI * 1.44;
+    const curA = startA + pct * sweepA;
+
+    ctx.save();
+    // Deep recessed matte-black circular bezel
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fillStyle = "#111316";
+    ctx.fill();
+    ctx.strokeStyle = "#3A3F47";
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, R - 4, 0, Math.PI * 2);
+    ctx.fillStyle = "#0D0F12";
+    ctx.fill();
+
+    const isRpm = w.channel === "rpm";
+    const isSpd = w.channel === "vss";
+    const faceR = R - 6;
+
+    if (isMini) {
+      // Authentic 80s Euro Mini Corner Pod (top arc, bright amber needle, red danger block)
+      const segs = 16;
+      for (let i = 0; i <= segs; i++) {
+        const f = i / segs;
+        const a = startA + f * sweepA;
+        const major = i % 4 === 0;
+        const inRed = (w.channel === "fuel_level" || w.channel === "oil_psi") ? f <= 0.14 : (w.channel === "batt" ? (f <= 0.14 || f >= 0.86) : f >= 0.86);
+        ctx.strokeStyle = inRed ? "#EF4444" : "#F8FAFC";
+        ctx.lineWidth = inRed ? 3.4 : (major ? 2.2 : 1.3);
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * (faceR - (major ? 12 : 8)), cy + Math.sin(a) * (faceR - (major ? 12 : 8)));
+        ctx.lineTo(cx + Math.cos(a) * (faceR - 2), cy + Math.sin(a) * (faceR - 2));
+        ctx.stroke();
+      }
+      // Corner E/F, C/H, 0/80, 10/16 labels
+      ctx.fillStyle = "#E2E8F0";
+      ctx.font = "800 12px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const loTxt = w.channel === "fuel_level" ? "E" : w.channel === "clt" ? "C" : String(Math.round(min));
+      const hiTxt = w.channel === "fuel_level" ? "F" : w.channel === "clt" ? "H" : String(Math.round(max));
+      ctx.fillText(loTxt, cx - faceR * 0.64, cy + 4);
+      ctx.fillText(hiTxt, cx + faceR * 0.64, cy + 4);
+      ctx.font = "800 13px Inter, sans-serif";
+      ctx.fillText((w.label || meta.short).toUpperCase(), cx, cy + 6);
+      ctx.fillStyle = "#94A3B8";
+      ctx.font = "700 11px 'Cascadia Code', monospace";
+      ctx.fillText(`${this.fmtValue(w.channel, val)} ${meta.unit || ""}`.trim(), cx, cy + faceR * 0.44);
+
+      // Amber-yellow thin needle pivoting from bottom-center
+      const pivotY = cy + faceR * 0.36;
+      ctx.save();
+      ctx.translate(cx, pivotY);
+      ctx.rotate(curA);
+      ctx.strokeStyle = w.needle_color || "#FBBF24";
+      ctx.lineWidth = 2.8;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(faceR * 0.94, 0);
+      ctx.stroke();
+      ctx.restore();
+      ctx.restore();
+      return;
+    }
+
+    // Main Euro Big Tach / Speedo with high-density white tick marks
+    const majors = isRpm ? 8 : 10;
+    const redFrac = Math.max(0, Math.min(1, (redline - min) / Math.max(0.001, max - min)));
+    for (let i = 0; i <= majors * 5; i++) {
+      const f = i / (majors * 5);
+      const a = startA + f * sweepA;
+      const major = i % 5 === 0;
+      const inRed = isRpm && f >= redFrac;
+      ctx.strokeStyle = inRed ? "#EF4444" : "#F8FAFC";
+      ctx.lineWidth = major ? 2.4 : 1.1;
+      const r1 = faceR - (major ? 16 : 9);
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+      ctx.lineTo(cx + Math.cos(a) * (faceR - 2), cy + Math.sin(a) * (faceR - 2));
+      ctx.stroke();
+
+      if (major) {
+        const vNum = min + f * (max - min);
+        const txt = isRpm ? String(Math.round(vNum / 100)) : String(Math.round(vNum));
+        const lr = faceR - 30;
+        ctx.fillStyle = "#F8FAFC";
+        ctx.font = "700 15px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(txt, cx + Math.cos(a) * lr, cy + Math.sin(a) * lr);
+      }
+    }
+
+    // Mechanical rolling Odometer & Trip windows on Speedo
+    if (isSpd) {
+      const drawDrum = (dy, str) => {
+        const dw = str.length * 11 + 8;
+        ctx.fillStyle = "#040507";
+        ctx.fillRect(cx - dw / 2, dy - 8, dw, 16);
+        ctx.strokeStyle = "#334155";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(cx - dw / 2, dy - 8, dw, 16);
+        ctx.fillStyle = "#F8FAFC";
+        ctx.font = "800 11px 'Cascadia Code', monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(str, cx, dy);
+      };
+      drawDrum(cy - 26, "042143");
+      drawDrum(cy + 30, (sim.values.trip_miles || 42.8).toFixed(1).padStart(5, "0"));
+    }
+
+    // Crisp bottom label ("RPM x100 ELECTRONIC" / "MPH ELECTRONIC")
+    ctx.fillStyle = "#E2E8F0";
+    ctx.font = "700 11px Inter, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(isRpm ? "RPM ×100" : "MPH", cx, cy + faceR * 0.56);
+    ctx.fillStyle = "#94A3B8";
+    ctx.font = "700 8px Inter, sans-serif";
+    ctx.fillText("ELECTRONIC", cx, cy + faceR * 0.68);
+
+    // Classic Bright Amber-Yellow Thin Needle
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(curA);
+    ctx.strokeStyle = w.needle_color || "#FBBF24";
+    ctx.lineWidth = 3.2;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(-22, 0);
+    ctx.lineTo(faceR - 6, 0);
+    ctx.stroke();
+    ctx.restore();
+
+    // Matte black center hub
+    ctx.beginPath();
+    ctx.arc(cx, cy, 13, 0, Math.PI * 2);
+    ctx.fillStyle = "#181B20";
+    ctx.fill();
+    ctx.strokeStyle = "#090B0E";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /* ==================== REPLICA 3A/3D: VICE CITY NEON / PASTEL BEACH DIAL (IMAGE 3) ==================== */
+  _drawViceNeonDial(ctx, w, meta, val, sim, accent, settings, sweepFrac = null) {
+    const cx = w.x + w.w / 2;
+    const cy = w.y + w.h / 2;
+    const R = Math.min(w.w, w.h) / 2 - 3;
+    const isLight = (w.bg_color || "").toUpperCase().startsWith("#F") || (w.bg_color || "").toUpperCase() === "#FFFFFF";
+    const outerCol = w.color || "#EC4899";
+    const innerCol = w.bezel_color || "#22D3EE";
+    const min = w.min ?? meta.min ?? 0;
+    const max = w.max ?? meta.max ?? 100;
+    const redline = w.redline ?? max * 0.85;
+    const pct = sweepFrac != null ? sweepFrac : Math.max(0, Math.min(1, (val - min) / Math.max(0.001, max - min)));
+    const startA = Math.PI * 0.76;
+    const sweepA = Math.PI * 1.48;
+    const curA = startA + pct * sweepA;
+
+    ctx.save();
+    // Outer Dial Face (Dark Translucent Neon OR Bright Pearl-White Beach Day)
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fillStyle = isLight ? "rgba(255, 255, 255, 0.94)" : "rgba(10, 6, 24, 0.88)";
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = outerCol;
+    if (!isLight) { ctx.shadowColor = outerCol; ctx.shadowBlur = 16; }
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // Inner glowing cyan/teal ring
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * 0.64, 0, Math.PI * 2);
+    ctx.strokeStyle = isLight ? "#67E8F9" : innerCol;
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    // Redline wedge on Beach Day / Neon dial
+    const redFrac = Math.max(0, Math.min(1, (redline - min) / Math.max(0.001, max - min)));
+    ctx.beginPath();
+    ctx.arc(cx, cy, R - 10, startA + redFrac * sweepA, startA + sweepA);
+    ctx.strokeStyle = "#F43F5E";
+    ctx.lineWidth = 7;
+    ctx.stroke();
+
+    // Ticks & Numerals
+    const isRpm = w.channel === "rpm";
+    const majors = 8;
+    for (let i = 0; i <= majors * 4; i++) {
+      const f = i / (majors * 4);
+      const a = startA + f * sweepA;
+      const major = i % 4 === 0;
+      const inRed = f >= redFrac;
+      ctx.strokeStyle = inRed ? "#F43F5E" : (isLight ? "#0F172A" : (major ? "#FFFFFF" : "rgba(244,114,182,0.55)"));
+      ctx.lineWidth = major ? 2.4 : 1;
+      const r1 = R - (major ? 16 : 10);
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+      ctx.lineTo(cx + Math.cos(a) * (R - 5), cy + Math.sin(a) * (R - 5));
+      ctx.stroke();
+
+      if (major) {
+        const vNum = min + f * (max - min);
+        const txt = isRpm ? String(Math.round(vNum / 1000)) : String(Math.round(vNum));
+        const lr = R - 28;
+        ctx.fillStyle = inRed ? "#F43F5E" : (isLight ? "#0F172A" : "#F8FAFC");
+        ctx.font = `900 ${isRpm ? 15 : 12.5}px Inter, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(txt, cx + Math.cos(a) * lr, cy + Math.sin(a) * lr);
+      }
+    }
+
+    // Center subtitle
+    ctx.fillStyle = isLight ? "#64748B" : "#67E8F9";
+    ctx.font = "800 9.5px Inter, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(isRpm ? "×1000 RPM" : "MPH", cx, cy - R * 0.28);
+
+    // Embedded Dual Mini Digital Windows at Bottom of Dial (Exact Image 3 signature!)
+    const boxW = R * 0.98;
+    const boxH = 34;
+    const bx = cx - boxW / 2;
+    const by = cy + R * 0.34;
+    this.roundRect(ctx, bx, by, boxW, boxH, 6);
+    ctx.fillStyle = isLight ? "rgba(241, 245, 249, 0.95)" : "rgba(6, 12, 28, 0.92)";
+    ctx.fill();
+    ctx.strokeStyle = isLight ? "#CBD5E1" : innerCol;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    const chA = isRpm ? "boost_psi" : "oil_psi";
+    const chB = isRpm ? "afr1" : "batt";
+    const lblA = isRpm ? "BOOST" : "OIL";
+    const lblB = isRpm ? "AFR" : "VOLTS";
+    const vA = this.fmtValue(chA, sim.values[chA] || 0);
+    const vB = this.fmtValue(chB, sim.values[chB] || 0);
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = "800 8px Inter, sans-serif";
+    ctx.fillStyle = isLight ? "#0284C7" : "#22D3EE";
+    ctx.fillText(lblA, bx + boxW * 0.25, by + 9);
+    ctx.fillText(lblB, bx + boxW * 0.75, by + 9);
+    ctx.font = "900 13px 'Cascadia Code', monospace";
+    ctx.fillStyle = isLight ? "#0F172A" : "#FFFFFF";
+    ctx.fillText(vA, bx + boxW * 0.25, by + 23);
+    ctx.fillText(vB, bx + boxW * 0.75, by + 23);
+
+    // Tapered Vice Needle
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(curA);
+    ctx.beginPath();
+    ctx.moveTo(-12, -3);
+    ctx.lineTo(R - 14, 0);
+    ctx.lineTo(-12, 3);
+    ctx.closePath();
+    ctx.fillStyle = w.needle_color || (isLight ? "#EC4899" : "#FFFFFF");
+    if (!isLight) { ctx.shadowColor = outerCol; ctx.shadowBlur = 10; }
+    ctx.fill();
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+    ctx.fillStyle = isLight ? "#334155" : outerCol;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  /* ==================== REPLICA 3B: 5-STAR WANTED-LEVEL RPM SHIFT BAR (IMAGE 3) ==================== */
+  _drawViceStarsBar(ctx, w, sim, accent) {
+    const rpm = sim.values.rpm || 0;
+    const starsLit = Math.max(1, Math.min(5, Math.ceil((rpm / 7200) * 5)));
+    const col = w.color || "#FACC15";
+    const cy = w.y + w.h / 2;
+    const step = w.w / 5;
+    const r = Math.min(w.h * 0.42, step * 0.36);
+
+    ctx.save();
+    for (let i = 0; i < 5; i++) {
+      const sx = w.x + step * (i + 0.5);
+      const lit = i < starsLit;
+      ctx.beginPath();
+      for (let k = 0; k < 10; k++) {
+        const a = -Math.PI / 2 + (k * Math.PI) / 5;
+        const rr = k % 2 === 0 ? r : r * 0.44;
+        if (k === 0) ctx.moveTo(sx + Math.cos(a) * rr, cy + Math.sin(a) * rr);
+        else ctx.lineTo(sx + Math.cos(a) * rr, cy + Math.sin(a) * rr);
+      }
+      ctx.closePath();
+      if (lit) {
+        ctx.fillStyle = col;
+        ctx.shadowColor = col;
+        ctx.shadowBlur = 10;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      } else {
+        ctx.strokeStyle = "rgba(148,163,184,0.65)";
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  /* ==================== REPLICA 3C: VERTICAL SIDE NEON BAR (TEMP / FUEL) ==================== */
+  _drawViceVertBar(ctx, w, meta, val, accent, settings) {
+    const min = w.min ?? meta.min ?? 0;
+    const max = w.max ?? meta.max ?? 100;
+    const pct = Math.max(0, Math.min(1, (val - min) / Math.max(0.001, max - min)));
+    const col = w.color || "#22D3EE";
+    const cx = w.x + w.w / 2;
+    const barW = Math.min(14, w.w - 8);
+    const topY = w.y + 18;
+    const botY = w.y + w.h - 20;
+    const barH = Math.max(24, botY - topY);
+
+    ctx.save();
+    this.roundRect(ctx, cx - barW / 2, topY, barW, barH, barW / 2);
+    ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
+    ctx.fill();
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    const fillH = Math.max(4, barH * pct);
+    this.roundRect(ctx, cx - barW / 2 + 2, botY - fillH + 2, barW - 4, Math.max(2, fillH - 4), barW / 2);
+    ctx.fillStyle = col;
+    ctx.shadowColor = col;
+    ctx.shadowBlur = 8;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    ctx.fillStyle = settings.theme_text || "#FFFFFF";
+    ctx.font = "900 9px Inter, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(w.channel === "fuel_level" ? "F" : "H", cx, w.y + 8);
+    ctx.fillText((w.label || meta.short).toUpperCase().slice(0, 4), cx, w.y + w.h - 9);
+    ctx.restore();
+  }
+
+  /* ==================== REPLICA 3E: VICE HEAT LEVEL TACTICAL RADAR + GREEN RPM ARC (IMAGE 3B) ==================== */
+  _drawViceRadarRpm(ctx, w, sim, accent, sweepFrac = null) {
+    const cx = w.x + w.w / 2;
+    const cy = w.y + w.h / 2;
+    const R = Math.min(w.w, w.h) / 2 - 4;
+    const rpm = sim.values.rpm || 0;
+    const pct = sweepFrac != null ? sweepFrac : Math.max(0, Math.min(1, rpm / 8000));
+
+    ctx.save();
+    // Tactical night-city mini-map circle inside the RPM ring
+    const mapR = R - 18;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, mapR, 0, Math.PI * 2);
+    ctx.fillStyle = "#162033";
+    ctx.fill();
+    ctx.clip();
+    // Bay water on right side
+    ctx.fillStyle = "#0C3B5E";
+    ctx.beginPath();
+    ctx.moveTo(cx + mapR * 0.15, cy - mapR);
+    ctx.quadraticCurveTo(cx + mapR * 0.05, cy, cx + mapR * 0.35, cy + mapR);
+    ctx.lineTo(cx + mapR, cy + mapR);
+    ctx.lineTo(cx + mapR, cy - mapR);
+    ctx.closePath();
+    ctx.fill();
+    // City street grid
+    ctx.strokeStyle = "rgba(148,163,184,0.22)";
+    ctx.lineWidth = 1;
+    for (let g = -mapR; g <= mapR; g += 16) {
+      ctx.beginPath(); ctx.moveTo(cx + g, cy - mapR); ctx.lineTo(cx + g, cy + mapR); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - mapR, cy + g); ctx.lineTo(cx + mapR, cy + g); ctx.stroke();
+    }
+    // Glowing gold route line & player arrow
+    ctx.strokeStyle = "#F59E0B";
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(cx - 46, cy + 40);
+    ctx.lineTo(cx - 6, cy - 8);
+    ctx.lineTo(cx + 22, cy - 86);
+    ctx.stroke();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - 9); ctx.lineTo(cx + 7, cy + 7); ctx.lineTo(cx, cy + 3); ctx.lineTo(cx - 7, cy + 7);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Segmented Bright Green Outer RPM Arc
+    const segs = 28;
+    const startA = Math.PI * 0.68;
+    const sweepA = Math.PI * 1.64;
+    const lit = Math.round(pct * segs);
+    for (let i = 0; i < segs; i++) {
+      const a0 = startA + (i / segs) * sweepA;
+      const a1 = startA + ((i + 0.78) / segs) * sweepA;
+      const on = i < lit;
+      const segCol = i > segs * 0.82 ? "#EF4444" : (w.color || "#22C55E");
+      ctx.beginPath();
+      ctx.arc(cx, cy, R - 7, a0, a1);
+      ctx.strokeStyle = on ? segCol : "rgba(51, 65, 85, 0.45)";
+      ctx.lineWidth = 10;
+      if (on) { ctx.shadowColor = segCol; ctx.shadowBlur = 10; }
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
+    ctx.restore();
+  }
+
+  /* ==================== REPLICA 4A: BRUSHED SILVER & PURPLE RING BOWTIE DIAL (IMAGE 4) ==================== */
+  _drawSilverPurpleDial(ctx, w, meta, val, accent, settings, sweepFrac = null) {
+    const cx = w.x + w.w / 2;
+    const cy = w.y + w.h / 2;
+    const R = Math.min(w.w, w.h) / 2 - 2;
+    const min = w.min ?? meta.min ?? 0;
+    const max = w.max ?? meta.max ?? 100;
+    const redline = w.redline ?? max * 0.85;
+    const pct = sweepFrac != null ? sweepFrac : Math.max(0, Math.min(1, (val - min) / Math.max(0.001, max - min)));
+    const startA = Math.PI * 0.76;
+    const sweepA = Math.PI * 1.48;
+    const curA = startA + pct * sweepA;
+    const ringCol = w.color || "#9333EA";
+
+    ctx.save();
+    // Outer crisp white + electric purple double ring
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fillStyle = "#F8FAFC";
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cx, cy, R - 3, 0, Math.PI * 2);
+    ctx.fillStyle = ringCol;
+    ctx.fill();
+
+    // Sunburst Brushed Silver Metallic Face
+    const faceR = R - 8;
+    ctx.beginPath();
+    ctx.arc(cx, cy, faceR, 0, Math.PI * 2);
+    const sg = ctx.createLinearGradient(cx - faceR, cy - faceR, cx + faceR, cy + faceR);
+    sg.addColorStop(0, "#FFFFFF");
+    sg.addColorStop(0.28, "#CBD5E1");
+    sg.addColorStop(0.50, "#F8FAFC");
+    sg.addColorStop(0.75, "#CBD5E1");
+    sg.addColorStop(1, "#FFFFFF");
+    ctx.fillStyle = sg;
+    ctx.fill();
+
+    const isRpm = w.channel === "rpm";
+    const majors = 7;
+    const redFrac = Math.max(0, Math.min(1, (redline - min) / Math.max(0.001, max - min)));
+
+    for (let i = 0; i <= majors * 5; i++) {
+      const f = i / (majors * 5);
+      const a = startA + f * sweepA;
+      const major = i % 5 === 0;
+      const inRed = isRpm && f >= redFrac;
+      ctx.strokeStyle = inRed ? "#DC2626" : "#0F172A";
+      ctx.lineWidth = inRed ? 3.2 : (major ? 2.8 : 1.2);
+      const r1 = faceR - (major ? 14 : 8);
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+      ctx.lineTo(cx + Math.cos(a) * (faceR - 2), cy + Math.sin(a) * (faceR - 2));
+      ctx.stroke();
+
+      if (major) {
+        const vNum = min + f * (max - min);
+        const txt = isRpm ? String(Math.round(vNum / 1000)) : String(Math.round(vNum));
+        const lr = faceR - 29;
+        ctx.fillStyle = "#0F172A";
+        ctx.font = `900 italic ${isRpm ? 19 : 15}px Inter, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(txt, cx + Math.cos(a) * lr, cy + Math.sin(a) * lr);
+      }
+    }
+
+    // Classic outlined Bowtie emblem on Tachometer face
+    if (isRpm) {
+      ctx.save();
+      ctx.translate(cx, cy - faceR * 0.30);
+      ctx.strokeStyle = "#0F172A";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(-20, -4); ctx.lineTo(-8, -4); ctx.lineTo(-6, -8); ctx.lineTo(8, -8);
+      ctx.lineTo(6, -4); ctx.lineTo(20, -4); ctx.lineTo(17, 4); ctx.lineTo(6, 4);
+      ctx.lineTo(4, 8); ctx.lineTo(-10, 8); ctx.lineTo(-8, 4); ctx.lineTo(-23, 4);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Center bottom label
+    ctx.fillStyle = "#0F172A";
+    ctx.font = "900 italic 13px Inter, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(isRpm ? "RPM" : "MPH", cx, cy + faceR * 0.56);
+    if (isRpm) {
+      ctx.font = "800 9.5px Inter, sans-serif";
+      ctx.fillText("x1000", cx, cy + faceR * 0.70);
+    }
+
+    // Bold Black/Purple Needle
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(curA);
+    ctx.beginPath();
+    ctx.moveTo(-14, -4);
+    ctx.lineTo(faceR - 12, 0);
+    ctx.lineTo(-14, 4);
+    ctx.closePath();
+    ctx.fillStyle = w.needle_color || "#7E22CE";
+    ctx.fill();
+    ctx.strokeStyle = "#0F172A";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+    ctx.fillStyle = "#0F172A";
+    ctx.fill();
+    ctx.strokeStyle = ringCol;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /* ==================== REPLICA 4B: OCTAGONAL BRUSHED-SILVER PURPLE-RIM POD (IMAGE 4) ==================== */
+  _drawSilverHexPod(ctx, w, meta, val, accent) {
+    const x = w.x + 2, y = w.y + 2, bw = w.w - 4, bh = w.h - 4;
+    const cut = Math.min(18, bw * 0.2, bh * 0.2);
+    const traceOct = (ox, oy, ow, oh, c) => {
+      ctx.beginPath();
+      ctx.moveTo(ox + c, oy);
+      ctx.lineTo(ox + ow - c, oy);
+      ctx.lineTo(ox + ow, oy + c);
+      ctx.lineTo(ox + ow, oy + oh - c);
+      ctx.lineTo(ox + ow - c, oy + oh);
+      ctx.lineTo(ox + c, oy + oh);
+      ctx.lineTo(ox, oy + oh - c);
+      ctx.lineTo(ox, oy + c);
+      ctx.closePath();
+    };
+    ctx.save();
+    traceOct(x, y, bw, bh, cut);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fill();
+    traceOct(x + 2.5, y + 2.5, bw - 5, bh - 5, cut - 1);
+    ctx.fillStyle = w.color || "#9333EA";
+    ctx.fill();
+    traceOct(x + 6, y + 6, bw - 12, bh - 12, cut - 3);
+    const sg = ctx.createLinearGradient(x, y, x + bw, y + bh);
+    sg.addColorStop(0, "#FFFFFF");
+    sg.addColorStop(0.5, "#CBD5E1");
+    sg.addColorStop(1, "#F8FAFC");
+    ctx.fillStyle = sg;
+    ctx.fill();
+
+    const cx = w.x + w.w / 2;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#0F172A";
+    ctx.font = "900 10.5px Inter, sans-serif";
+    ctx.fillText((w.label || meta.short).toUpperCase(), cx, y + bh * 0.26);
+
+    ctx.font = "900 22px 'Cascadia Code', monospace";
+    ctx.fillStyle = "#581C87";
+    ctx.fillText(this.fmtValue(w.channel, val), cx, y + bh * 0.56);
+
+    ctx.font = "900 10px Inter, sans-serif";
+    ctx.fillStyle = "#334155";
+    ctx.fillText(meta.unit || "", cx, y + bh * 0.80);
+    ctx.restore();
+  }
+
+  /* ==================== REPLICA 5A: TOYOTA SUPRA MK4 DEEP-DISH OEM DIAL (IMAGE 5) ==================== */
+  _drawSupraCenterDial(ctx, w, meta, val, sim, accent, settings, sweepFrac = null) {
+    const cx = w.x + w.w / 2;
+    const cy = w.y + w.h / 2;
+    const R = Math.min(w.w, w.h) / 2 - 2;
+    const min = w.min ?? meta.min ?? 0;
+    const max = w.max ?? meta.max ?? 100;
+    const redline = w.redline ?? max * 0.85;
+    const pct = sweepFrac != null ? sweepFrac : Math.max(0, Math.min(1, (val - min) / Math.max(0.001, max - min)));
+    const startA = Math.PI * 0.76;
+    const sweepA = Math.PI * 1.48;
+    const curA = startA + pct * sweepA;
+
+    ctx.save();
+    // Molded dark sculptural OEM Supra bezel ring
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    const bg = ctx.createLinearGradient(cx, cy - R, cx, cy + R);
+    bg.addColorStop(0, "#474C54");
+    bg.addColorStop(0.5, "#1E2126");
+    bg.addColorStop(1, "#3B4048");
+    ctx.fillStyle = bg;
+    ctx.fill();
+    ctx.strokeStyle = "#090A0C";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    const faceR = R - 8;
+    ctx.beginPath();
+    ctx.arc(cx, cy, faceR, 0, Math.PI * 2);
+    ctx.fillStyle = "#0F1115";
+    ctx.fill();
+
+    const isRpm = w.channel === "rpm";
+    const isSpd = w.channel === "vss";
+    const majors = isRpm ? 8 : 9;
+    const redFrac = Math.max(0, Math.min(1, (redline - min) / Math.max(0.001, max - min)));
+
+    // Redline curved bar on Tach
+    if (isRpm) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, faceR - 8, startA + redFrac * sweepA, startA + sweepA);
+      ctx.strokeStyle = "#DC2626";
+      ctx.lineWidth = 6.5;
+      ctx.stroke();
+    }
+
+    for (let i = 0; i <= majors * 4; i++) {
+      const f = i / (majors * 4);
+      const a = startA + f * sweepA;
+      const major = i % 4 === 0;
+      const r1 = faceR - (major ? 14 : 9);
+      ctx.strokeStyle = (isRpm && f >= redFrac) ? "#EF4444" : (major ? "#E2E8F0" : "rgba(226,232,240,0.45)");
+      ctx.lineWidth = major ? 2.2 : 1;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+      ctx.lineTo(cx + Math.cos(a) * (faceR - 3), cy + Math.sin(a) * (faceR - 3));
+      ctx.stroke();
+
+      if (major) {
+        const vNum = min + f * (max - min);
+        const txt = isRpm ? String(Math.round(vNum / 1000)) : String(Math.round(vNum));
+        const lr = faceR - 28;
+        ctx.fillStyle = "#E2E8F0";
+        ctx.font = `700 ${isRpm ? 16 : 13}px Inter, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(txt, cx + Math.cos(a) * lr, cy + Math.sin(a) * lr);
+      }
+    }
+
+    ctx.fillStyle = "#CBD5E1";
+    ctx.font = "700 11px Inter, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(isRpm ? "×1000 RPM" : "MPH", cx, cy + faceR * 0.34);
+
+    // Classic green LCD Odometer window on Speedo
+    if (isSpd) {
+      this.roundRect(ctx, cx - 40, cy + faceR * 0.48, 80, 18, 3);
+      ctx.fillStyle = "#4D6B48";
+      ctx.fill();
+      ctx.strokeStyle = "#1E293B";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = "#0F1B0E";
+      ctx.font = "800 11px 'Cascadia Code', monospace";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      ctx.fillText("042143", cx + 34, cy + faceR * 0.48 + 9);
+    }
+
+    // Razor-thin Glowing Supra Orange Needle
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(curA);
+    ctx.strokeStyle = w.needle_color || "#FF5A1F";
+    ctx.lineWidth = 3.2;
+    ctx.lineCap = "round";
+    ctx.shadowColor = "#FF5A1F";
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.moveTo(-18, 0);
+    ctx.lineTo(faceR - 8, 0);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, 13, 0, Math.PI * 2);
+    ctx.fillStyle = "#16181C";
+    ctx.fill();
+    ctx.strokeStyle = "#33373E";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /* ==================== REPLICA 5B: SUPRA MK4 LEFT DUAL-ARC POD (FUEL + TEMP) (IMAGE 5) ==================== */
+  _drawSupraDualPod(ctx, w, sim, accent, sweepFrac = null) {
+    const cx = w.x + w.w / 2;
+    const cy = w.y + w.h / 2;
+    const R = Math.min(w.w, w.h) / 2 - 2;
+    const fuelPct = sweepFrac != null ? sweepFrac : Math.max(0, Math.min(1, (sim.values.fuel_level || 72) / 100));
+    const cltPct = sweepFrac != null ? sweepFrac : Math.max(0, Math.min(1, ((sim.values.clt || 185) - 100) / 150));
+
+    ctx.save();
+    // Sculpted dark bezel
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    const bg = ctx.createLinearGradient(cx, cy - R, cx, cy + R);
+    bg.addColorStop(0, "#474C54");
+    bg.addColorStop(0.5, "#1E2126");
+    bg.addColorStop(1, "#3B4048");
+    ctx.fillStyle = bg;
+    ctx.fill();
+    ctx.strokeStyle = "#090A0C";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    const faceR = R - 8;
+    ctx.beginPath();
+    ctx.arc(cx, cy, faceR, 0, Math.PI * 2);
+    ctx.fillStyle = "#0F1115";
+    ctx.fill();
+
+    // Top-right FUEL sub-gauge (pivot near center-left-top)
+    const fx = cx - faceR * 0.04, fy = cy - faceR * 0.08, fr = faceR * 0.72;
+    const fStart = -Math.PI * 0.02, fEnd = -Math.PI * 0.48;
+    ctx.strokeStyle = "#86EFAC";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(fx, fy, fr, fEnd, fStart);
+    ctx.stroke();
+    ctx.fillStyle = "#CBD5E1";
+    ctx.font = "800 12px Inter, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("F", fx + Math.cos(fEnd) * (fr + 12), fy + Math.sin(fEnd) * (fr + 12));
+    ctx.fillText("E", fx + Math.cos(fStart) * (fr + 11), fy + Math.sin(fStart) * (fr + 11));
+    ctx.fillStyle = "#94A3B8";
+    ctx.font = "800 10px Inter, sans-serif";
+    ctx.fillText("FUEL", cx - faceR * 0.34, cy - faceR * 0.36);
+
+    const fAng = fStart + fuelPct * (fEnd - fStart);
+    ctx.save();
+    ctx.translate(fx, fy);
+    ctx.rotate(fAng);
+    ctx.strokeStyle = "#FF5A1F";
+    ctx.lineWidth = 2.8;
+    ctx.shadowColor = "#FF5A1F";
+    ctx.shadowBlur = 8;
+    ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(fr - 4, 0); ctx.stroke();
+    ctx.restore();
+    ctx.beginPath(); ctx.arc(fx, fy, 7, 0, Math.PI * 2); ctx.fillStyle = "#1E2228"; ctx.fill();
+
+    // Bottom-left COOLANT TEMP sub-gauge
+    const tx = cx - faceR * 0.24, ty = cy + faceR * 0.56, tr = faceR * 0.62;
+    const tStart = -Math.PI * 0.08, tEnd = -Math.PI * 0.56;
+    ctx.strokeStyle = "#86EFAC";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(tx, ty, tr, tEnd, tStart);
+    ctx.stroke();
+    ctx.strokeStyle = "#EF4444";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(tx, ty, tr, tEnd, tEnd + 0.14);
+    ctx.stroke();
+    ctx.fillStyle = "#CBD5E1";
+    ctx.font = "800 12px Inter, sans-serif";
+    ctx.fillText("H", tx + Math.cos(tEnd) * (tr + 12), ty + Math.sin(tEnd) * (tr + 12));
+    ctx.fillText("C", tx + Math.cos(tStart) * (tr + 12), ty + Math.sin(tStart) * (tr + 12));
+    ctx.fillStyle = "#94A3B8";
+    ctx.font = "800 9.5px Inter, sans-serif";
+    ctx.fillText("TEMP", cx - faceR * 0.54, cy + faceR * 0.24);
+
+    const tAng = tStart + cltPct * (tEnd - tStart);
+    ctx.save();
+    ctx.translate(tx, ty);
+    ctx.rotate(tAng);
+    ctx.strokeStyle = "#FF5A1F";
+    ctx.lineWidth = 2.8;
+    ctx.shadowColor = "#FF5A1F";
+    ctx.shadowBlur = 8;
+    ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(tr - 4, 0); ctx.stroke();
+    ctx.restore();
+    ctx.beginPath(); ctx.arc(tx, ty, 7, 0, Math.PI * 2); ctx.fillStyle = "#1E2228"; ctx.fill();
+    ctx.restore();
+  }
+
+  /* ==================== REPLICA 6A: 1980s EMERALD GREEN VFD CURVED TACHOMETER (IMAGE 6) ==================== */
+  _drawVfdCurveTach(ctx, w, sim, accent, sweepFrac = null) {
+    const rpm = sim.values.rpm || 0;
+    const maxRpm = w.max || 7000;
+    const pct = sweepFrac != null ? sweepFrac : Math.max(0, Math.min(1, rpm / maxRpm));
+    const col = w.color || "#34D399";
+
+    ctx.save();
+    // Top-left 7-segment "x100 r/min" digital box
+    const bx = w.x + 2, by = w.y + 4, bw = 82, bh = 38;
+    ctx.fillStyle = "#040A08";
+    ctx.fillRect(bx, by, bw, bh);
+    ctx.strokeStyle = "#1E3A30";
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(bx, by, bw, bh);
+    ctx.font = "900 italic 26px 'Cascadia Code', Consolas, monospace";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "rgba(52, 211, 153, 0.14)";
+    ctx.fillText("88", bx + bw - 8, by + bh / 2);
+    ctx.fillStyle = "#6EE7B7";
+    ctx.shadowColor = col;
+    ctx.shadowBlur = 10;
+    ctx.fillText(String(Math.round(rpm / 100)).padStart(2, "0"), bx + bw - 8, by + bh / 2);
+    ctx.shadowBlur = 0;
+
+    ctx.fillStyle = "#CBD5E1";
+    ctx.font = "700 10px Inter, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("x100r/min", bx + bw + 8, by + bh - 8);
+
+    // Sweeping Curved Vertical-Bar Emerald VFD Tachometer Graph (0..7)
+    const gx = w.x + 6;
+    const gw = w.w - 12;
+    const baseY = w.y + w.h - 24;
+    const maxH = w.h - 46;
+    const cols = 34;
+    const gap = 3;
+    const cw = (gw - gap * (cols - 1)) / cols;
+    const litCols = Math.round(pct * cols);
+
+    // Subtle curved red/green upper hood profile line
+    ctx.beginPath();
+    for (let i = 0; i < cols; i++) {
+      const f = i / (cols - 1);
+      // Iconic 80s rising S-curve peaking around 5.5k-6.5k RPM!
+      const curveH = maxH * (0.24 + 0.76 * Math.sin(Math.pow(f, 1.15) * Math.PI * 0.68));
+      const x0 = gx + i * (cw + gap);
+      const yTop = baseY - curveH;
+      if (i === 0) ctx.moveTo(x0, yTop - 3);
+      else ctx.lineTo(x0 + cw / 2, yTop - 3);
+
+      const segs = Math.max(4, Math.round(curveH / 6.5));
+      const segH = curveH / segs;
+      const isLit = i < litCols;
+      const inRed = f >= 0.82;
+      for (let s = 0; s < segs; s++) {
+        const sy = baseY - (s + 1) * segH;
+        const on = isLit;
+        ctx.fillStyle = on ? (inRed ? "#EF4444" : "#34D399") : "rgba(52, 211, 153, 0.14)";
+        if (on && s > segs - 4) { ctx.shadowColor = inRed ? "#EF4444" : col; ctx.shadowBlur = 7; }
+        ctx.fillRect(x0, sy + 1, cw, Math.max(2, segH - 2));
+        ctx.shadowBlur = 0;
+      }
+    }
+    ctx.strokeStyle = "rgba(239, 68, 68, 0.55)";
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    // Scale numbers 0..7 along bottom
+    ctx.font = "800 12px Inter, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (let n = 0; n <= 7; n++) {
+      const nx = gx + (n / 7) * (gw - cw) + cw / 2;
+      ctx.fillStyle = n >= 6 ? "#EF4444" : "#E2E8F0";
+      ctx.fillText(String(n), nx, baseY + 13);
+    }
+    ctx.restore();
+  }
+
+  /* ==================== REPLICA 6B: 1980s GLOWING GREEN 7-SEGMENT VFD BOX (IMAGE 6) ==================== */
+  _drawVfd7SegBox(ctx, w, meta, val, accent) {
+    const col = w.color || "#34D399";
+    const isBig = w.h >= 54;
+    ctx.save();
+    ctx.fillStyle = "#040A08";
+    ctx.fillRect(w.x, w.y, w.w, w.h);
+    ctx.strokeStyle = "#223830";
+    ctx.lineWidth = 1.4;
+    ctx.strokeRect(w.x, w.y, w.w, w.h);
+
+    // Clip cleanly inside the dark glass VFD recess so ghost digits never leak outside
+    ctx.beginPath();
+    ctx.rect(w.x + 2, w.y + 2, w.w - 4, w.h - 4);
+    ctx.clip();
+
+    const valStr = this.fmtValue(w.channel, val);
+    const hasUnit = Boolean(meta.unit);
+    const unitPad = hasUnit ? (w.w < 96 ? 24 : 44) : 10;
+    const lblPad = (w.label && !isBig) ? 48 : 8;
+    const availW = Math.max(28, w.w - unitPad - lblPad);
+    const ghostLen = w.w < 96 ? Math.max(2, valStr.length) : Math.max(3, valStr.length);
+    const fSize = Math.max(14, Math.min(isBig ? 46 : 24, w.h * 0.64, availW / (ghostLen * 0.66)));
+    ctx.font = `900 italic ${fSize}px 'Cascadia Code', Consolas, monospace`;
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    const vx = w.x + w.w - unitPad;
+    const vy = w.y + w.h / 2 + 1;
+
+    // Ghost unlit 888 segments behind lit green digits!
+    ctx.fillStyle = "rgba(52, 211, 153, 0.12)";
+    ctx.fillText("8".repeat(ghostLen), vx, vy);
+    ctx.fillStyle = "#6EE7B7";
+    ctx.shadowColor = col;
+    ctx.shadowBlur = 12;
+    ctx.fillText(valStr, vx, vy);
+    ctx.shadowBlur = 0;
+
+    if (hasUnit) {
+      ctx.fillStyle = "#6EE7B7";
+      ctx.font = `800 ${w.w < 96 ? 10 : 11}px Inter, sans-serif`;
+      ctx.textAlign = "left";
+      ctx.fillText(meta.unit.toUpperCase(), vx + 5, vy - 1);
+    }
+    if (w.label && !isBig) {
+      ctx.fillStyle = "#94A3B8";
+      ctx.font = "700 9.5px Inter, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(w.label.toUpperCase(), w.x + 8, vy);
+    }
+    ctx.restore();
+  }
+
+  /* ==================== REPLICA 6C: 1980s EMERALD GREEN VERTICAL SEGMENTED VFD BAR (IMAGE 6) ==================== */
+  _drawVfdVertBar(ctx, w, meta, val, accent) {
+    const min = w.min ?? meta.min ?? 0;
+    const max = w.max ?? meta.max ?? 100;
+    const pct = Math.max(0, Math.min(1, (val - min) / Math.max(0.001, max - min)));
+    const col = w.color || "#34D399";
+
+    ctx.save();
+    // Recessed dark glass well
+    const barX = w.x + 6;
+    const barW = Math.max(16, w.w * 0.48);
+    const topY = w.y + 18;
+    const botY = w.y + w.h - 22;
+    const barH = Math.max(32, botY - topY);
+    ctx.fillStyle = "#040A08";
+    ctx.fillRect(barX - 3, topY - 3, barW + 6, barH + 6);
+    ctx.strokeStyle = "#223830";
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(barX - 3, topY - 3, barW + 6, barH + 6);
+
+    const segs = 14;
+    const gap = 2.2;
+    const sh = (barH - gap * (segs - 1)) / segs;
+    const lit = Math.round(pct * segs);
+    for (let i = 0; i < segs; i++) {
+      const sy = botY - (i + 1) * sh - i * gap;
+      const on = i < lit;
+      ctx.fillStyle = on ? "#34D399" : "rgba(52, 211, 153, 0.14)";
+      if (on) { ctx.shadowColor = col; ctx.shadowBlur = 7; }
+      ctx.fillRect(barX, sy, barW, sh);
+      ctx.shadowBlur = 0;
+    }
+
+    // Scale labels on right of bar
+    ctx.fillStyle = "#6EE7B7";
+    ctx.font = "800 9.5px Inter, sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    const rx = barX + barW + 6;
+    const hiLbl = w.channel === "fuel_level" ? "F" : String(Math.round(max));
+    const loLbl = w.channel === "fuel_level" ? "E" : String(Math.round(min));
+    ctx.fillText(hiLbl, rx, topY + 6);
+    if (w.channel === "fuel_level") ctx.fillText("½", rx, topY + barH / 2);
+    ctx.fillText(loLbl, rx, botY - 6);
+
+    // Top title & bottom crisp readout
+    ctx.fillStyle = "#CBD5E1";
+    ctx.font = "800 10px Inter, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText((w.label || meta.short).toUpperCase(), w.x + w.w / 2, w.y + 8);
+    ctx.fillStyle = "#E2E8F0";
+    ctx.font = "800 11px 'Cascadia Code', monospace";
+    ctx.fillText(`${this.fmtValue(w.channel, val)}${meta.unit ? " " + meta.unit : ""}`, w.x + w.w / 2, w.y + w.h - 9);
+    ctx.restore();
   }
 
   _drawFooter(ctx, W, H, pageName, settings) {
