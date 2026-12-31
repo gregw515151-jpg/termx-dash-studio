@@ -9218,19 +9218,18 @@ class DashCanvasRenderer {
       }
     }
 
-    if (isRpm) {
-      ctx.save();
-      ctx.translate(cx, cy - faceR * 0.28);
-      ctx.strokeStyle = "#090B0E";
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      ctx.moveTo(-21, -4); ctx.lineTo(-8, -4); ctx.lineTo(-6, -8.5); ctx.lineTo(8, -8.5);
-      ctx.lineTo(6, -4); ctx.lineTo(22, -4); ctx.lineTo(18, 4); ctx.lineTo(6, 4);
-      ctx.lineTo(4, 8.5); ctx.lineTo(-10, 8.5); ctx.lineTo(-8, 4); ctx.lineTo(-24, 4);
-      ctx.closePath();
-      ctx.stroke();
-      ctx.restore();
-    }
+    // Draw classic Chevy Bowtie emblem on BOTH Tachometer & Speedometer dials!
+    ctx.save();
+    ctx.translate(cx, cy - faceR * 0.28);
+    ctx.strokeStyle = "#090B0E";
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(-21, -4); ctx.lineTo(-8, -4); ctx.lineTo(-6, -8.5); ctx.lineTo(8, -8.5);
+    ctx.lineTo(6, -4); ctx.lineTo(22, -4); ctx.lineTo(18, 4); ctx.lineTo(6, 4);
+    ctx.lineTo(4, 8.5); ctx.lineTo(-10, 8.5); ctx.lineTo(-8, 4); ctx.lineTo(-24, 4);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.restore();
 
     ctx.fillStyle = "#090B0E";
     ctx.font = "900 italic 13.5px Inter, sans-serif";
