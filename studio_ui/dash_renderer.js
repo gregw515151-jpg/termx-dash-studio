@@ -1090,178 +1090,359 @@ class DashCanvasRenderer {
       c.lineWidth = 1;
       c.strokeRect(13, 13, W - 26, H - 26);
     } else if (bgStyle === "carbon_dot_matrix") {
-      // IMAGE 1: Black Perforated Dot-Matrix Carbon Center Strip + Deep Stealth Vignette
-      c.fillStyle = "#020305";
+      // IMAGE 1 (1-FOR-1 CLONE): Jet-black outer field + centered perforated silver dot-matrix panel + vertical chrome dividers + corner SPEED/RPM/ODO + 4 bottom OEM warning lamps
+      c.fillStyle = "#000000";
       c.fillRect(0, 0, W, H);
-      for (let gx = 44; gx < W - 44; gx += 12) {
-        for (let gy = 26; gy < H - 46; gy += 10) {
-          const dx = (gx - W * 0.5) / (W * 0.44);
-          const dy = (gy - H * 0.48) / (H * 0.45);
-          const fade = Math.max(0, 1 - (dx * dx * 0.65 + dy * dy * 0.85));
-          if (fade > 0.04) {
-            c.fillStyle = `rgba(180, 195, 215, ${(fade * 0.24).toFixed(3)})`;
+      for (let gx = 128; gx < W - 128; gx += 11) {
+        for (let gy = 14; gy < H - 46; gy += 9) {
+          const dx = (gx - W * 0.5) / (W * 0.34);
+          const dy = (gy - H * 0.48) / (H * 0.46);
+          const fade = Math.max(0, 1 - (dx * dx * 0.92 + dy * dy * 0.72));
+          if (fade > 0.03) {
+            c.fillStyle = `rgba(210, 222, 238, ${(fade * 0.36).toFixed(3)})`;
             c.beginPath();
-            c.ellipse(gx, gy, 2.6, 1.5, 0, 0, Math.PI * 2);
+            c.ellipse(gx, gy, 3.0, 1.7, 0, 0, Math.PI * 2);
             c.fill();
           }
         }
       }
-      // Subtle vertical metallic framing lines around center LED stack
+      // Two crisp vertical silver divider hairlines framing the 7 red LED bars
       const drawFrame = (lx) => {
-        const lg = c.createLinearGradient(lx, 54, lx, H - 64);
-        lg.addColorStop(0, "rgba(148,163,184,0)");
-        lg.addColorStop(0.5, "rgba(148,163,184,0.34)");
-        lg.addColorStop(1, "rgba(148,163,184,0)");
+        const lg = c.createLinearGradient(lx, 54, lx, H - 72);
+        lg.addColorStop(0, "rgba(203,213,225,0)");
+        lg.addColorStop(0.15, "rgba(203,213,225,0.45)");
+        lg.addColorStop(0.85, "rgba(203,213,225,0.45)");
+        lg.addColorStop(1, "rgba(203,213,225,0)");
         c.strokeStyle = lg;
         c.lineWidth = 1.2;
         c.beginPath();
         c.moveTo(lx, 54);
-        c.lineTo(lx, H - 64);
+        c.lineTo(lx, H - 72);
         c.stroke();
       };
-      drawFrame(298);
-      drawFrame(502);
+      drawFrame(294);
+      drawFrame(506);
+
+      // Authentic corner captions: SPEED (top-left), RPM (top-right), ODO (bottom-left)
+      c.fillStyle = "#94A3B8";
+      c.font = "700 12px Inter, sans-serif";
+      c.textAlign = "left";
+      c.textBaseline = "top";
+      c.fillText("SPEED", 18, 16);
+      c.textAlign = "right";
+      c.fillText("RPM", W - 18, 16);
+      c.textAlign = "left";
+      c.fillText("ODO", 18, H - 80);
+      c.fillStyle = "#F8FAFC";
+      c.font = "900 15px 'Cascadia Code', Consolas, monospace";
+      c.fillText("124251.5", 18, H - 62);
+
+      // Authentic 4 bottom-center OEM warning lamp icons (Battery, Hi-Beam, CEL, Brake!)
+      const wy = H - 56;
+      // 1. Red Battery icon
+      c.strokeStyle = "#EF4444"; c.lineWidth = 1.7;
+      c.strokeRect(334, wy - 7, 20, 13);
+      c.fillStyle = "#EF4444";
+      c.fillRect(337, wy - 10, 4, 3); c.fillRect(347, wy - 10, 4, 3);
+      c.font = "900 9px Inter, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText("-", 339, wy); c.fillText("+", 349, wy);
+      // 2. Blue High-Beam headlight icon
+      c.strokeStyle = "#3B82F6"; c.lineWidth = 1.8;
+      c.beginPath(); c.arc(384, wy, 7, -Math.PI * 0.5, Math.PI * 0.5); c.closePath(); c.stroke();
+      for (let b = -4; b <= 4; b += 4) {
+        c.beginPath(); c.moveTo(371, wy + b); c.lineTo(379, wy + b); c.stroke();
+      }
+      // 3. Red Check Engine icon
+      c.strokeStyle = "#EF4444"; c.lineWidth = 1.6;
+      c.beginPath();
+      c.moveTo(412, wy - 5); c.lineTo(426, wy - 5); c.lineTo(429, wy - 2); c.lineTo(432, wy - 2);
+      c.lineTo(432, wy + 5); c.lineTo(428, wy + 5); c.lineTo(426, wy + 7); c.lineTo(414, wy + 7);
+      c.lineTo(411, wy + 4); c.lineTo(409, wy + 4); c.lineTo(409, wy - 2); c.closePath(); c.stroke();
+      // 4. Amber Brake (!) icon
+      c.strokeStyle = "#FACC15"; c.lineWidth = 1.8;
+      c.beginPath(); c.arc(458, wy, 7, 0, Math.PI * 2); c.stroke();
+      c.beginPath(); c.arc(458, wy, 10, -0.8, 0.8); c.stroke();
+      c.beginPath(); c.arc(458, wy, 10, Math.PI - 0.8, Math.PI + 0.8); c.stroke();
+      c.fillStyle = "#FACC15"; c.font = "900 10px Inter, sans-serif";
+      c.fillText("!", 458, wy + 0.5);
     } else if (bgStyle === "euro_matte_bezel") {
-      // IMAGE 2: Molded Matte-Charcoal Textured 1980s Euro Dashboard Cluster Plate
-      c.fillStyle = "#040608";
+      // IMAGE 2 (1-FOR-1 CLONE): Molded Matte-Charcoal Textured 1980s Euro 6-Pod Bezel + Recessed OEM Tell-Tale Lamps
+      c.fillStyle = "#020305";
       c.fillRect(0, 0, W, H);
-      this.roundRect(c, 8, 8, W - 16, H - 48, 22);
-      const pg = c.createLinearGradient(0, 8, 0, H - 40);
-      pg.addColorStop(0, "#31363D");
-      pg.addColorStop(0.18, "#25292E");
-      pg.addColorStop(0.82, "#1E2226");
-      pg.addColorStop(1, "#2A2E34");
+      this.roundRect(c, 8, 8, W - 16, H - 46, 22);
+      const pg = c.createLinearGradient(0, 8, 0, H - 38);
+      pg.addColorStop(0, "#434850");
+      pg.addColorStop(0.08, "#2C3037");
+      pg.addColorStop(0.5, "#23262C");
+      pg.addColorStop(0.92, "#1C1F24");
+      pg.addColorStop(1, "#30343C");
       c.fillStyle = pg;
       c.fill();
-      c.lineWidth = 2.5;
-      c.strokeStyle = "#111418";
+      c.lineWidth = 3;
+      c.strokeStyle = "#0C0E11";
       c.stroke();
-      // Subtle micro-grain stipple across matte molded plastic
-      for (let i = 0; i < 1800; i++) {
-        const sx = 14 + ((i * 197) % (W - 28));
-        const sy = 14 + ((i * 131) % (H - 60));
-        c.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.08)";
-        c.fillRect(sx, sy, 1.5, 1.5);
+      // Authentic fine matte pebble texture across the molded housing
+      for (let i = 0; i < 3200; i++) {
+        const sx = 14 + ((i * 197 + (i >> 3) * 13) % (W - 28));
+        const sy = 14 + ((i * 131 + (i >> 2) * 7) % (H - 58));
+        c.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.032)" : "rgba(0,0,0,0.095)";
+        c.fillRect(sx, sy, 1.4, 1.4);
       }
-      // Recessed subtle inner rim highlight
-      this.roundRect(c, 13, 13, W - 26, H - 58, 18);
-      c.strokeStyle = "rgba(255,255,255,0.07)";
-      c.lineWidth = 1;
+      // Subtle molded inner bevel ridge
+      this.roundRect(c, 13, 13, W - 26, H - 56, 18);
+      c.strokeStyle = "rgba(255,255,255,0.09)";
+      c.lineWidth = 1.2;
       c.stroke();
+
+      // 5 authentic recessed matte-black OEM warning lenses matching Photo 2 (HI BEAM is live widget top-center!)
+      const drawEuroLens = (lx, ly, lw, lh, lines) => {
+        this.roundRect(c, lx - 2, ly - 2, lw + 4, lh + 4, 5);
+        c.fillStyle = "#121519";
+        c.fill();
+        this.roundRect(c, lx, ly, lw, lh, 4);
+        const lg = c.createLinearGradient(lx, ly, lx, ly + lh);
+        lg.addColorStop(0, "#1D2025");
+        lg.addColorStop(1, "#0B0D10");
+        c.fillStyle = lg;
+        c.fill();
+        c.strokeStyle = "rgba(255,255,255,0.08)";
+        c.lineWidth = 1;
+        c.stroke();
+        c.fillStyle = "#CBD5E1";
+        c.font = "800 8.5px Inter, sans-serif";
+        c.textAlign = "center";
+        c.textBaseline = "middle";
+        if (lines.length === 1) {
+          c.fillText(lines[0], lx + lw / 2, ly + lh / 2 + 0.5);
+        } else {
+          c.fillText(lines[0], lx + lw / 2, ly + lh * 0.34);
+          c.fillText(lines[1], lx + lw / 2, ly + lh * 0.70);
+        }
+      };
+      drawEuroLens(164, 22, 68, 30, ["PARK", "BRAKE"]);
+      drawEuroLens(568, 22, 68, 30, ["BRAKE", "FAIL"]);
+      drawEuroLens(164, 372, 68, 30, ["REAR", "DEMIST"]);
+      drawEuroLens(366, 372, 68, 30, ["LIGHTS ON"]);
+      drawEuroLens(568, 372, 68, 30, ["ALT"]);
     } else if (bgStyle === "vice_sunset_strip") {
-      // IMAGE 3A: Iconic 1980s Miami Vice Sunset Strip — Neon Horizon, Striped Sun, Palm Silhouettes & Laser Grid
+      // IMAGE 3A (1-FOR-1 CLONE): Iconic 1980s Miami Vice Sunset Strip — Starry Sky, Striped Retro Sun, Lush Palms & Neon Laser Grid
       const sky = c.createLinearGradient(0, 0, 0, H * 0.62);
-      sky.addColorStop(0, "#0D0628");
-      sky.addColorStop(0.35, "#3B0A68");
-      sky.addColorStop(0.72, "#C02678");
-      sky.addColorStop(1, "#FB923C");
+      sky.addColorStop(0, "#0A0420");
+      sky.addColorStop(0.28, "#290852");
+      sky.addColorStop(0.58, "#831868");
+      sky.addColorStop(0.84, "#EC4899");
+      sky.addColorStop(1, "#FDBA74");
       c.fillStyle = sky;
       c.fillRect(0, 0, W, H * 0.64);
 
-      // Starlight flecks in upper night sky
-      for (let i = 0; i < 55; i++) {
-        const sx = (i * 173) % W;
-        const sy = (i * 53) % (H * 0.34);
-        c.fillStyle = i % 3 === 0 ? "rgba(34,211,238,0.65)" : "rgba(255,255,255,0.55)";
-        c.fillRect(sx, sy, 1.8, 1.8);
+      // Crisp starfield in upper sky
+      for (let i = 0; i < 95; i++) {
+        const sx = (i * 173 + 23) % W;
+        const sy = (i * 47 + 9) % (H * 0.36);
+        const r = i % 5 === 0 ? 1.8 : 1.1;
+        c.fillStyle = i % 4 === 0 ? "rgba(103,232,249,0.75)" : "rgba(255,255,255,0.68)";
+        c.fillRect(sx, sy, r, r);
       }
 
-      // Striped Retro Synthwave Sunset Sun at center horizon
-      const sunX = W * 0.5, sunY = H * 0.56, sunR = 104;
+      // Giant Striped Synthwave Horizon Sun centered between dials
+      const sunX = W * 0.5, sunY = H * 0.60, sunR = 112;
       c.save();
       c.beginPath();
       c.arc(sunX, sunY, sunR, Math.PI, 0);
       c.closePath();
+      c.clip();
       const sunG = c.createLinearGradient(sunX, sunY - sunR, sunX, sunY);
       sunG.addColorStop(0, "#FEF08A");
-      sunG.addColorStop(0.45, "#FB923C");
-      sunG.addColorStop(1, "#EC4899");
+      sunG.addColorStop(0.38, "#FDBA74");
+      sunG.addColorStop(0.72, "#FB7185");
+      sunG.addColorStop(1, "#DB2777");
       c.fillStyle = sunG;
-      c.fill();
-      // Horizontal sunset scan-cuts through lower sun
-      c.fillStyle = "#5B1259";
-      for (let k = 0; k < 5; k++) {
-        const cy = sunY - 12 - k * 14;
-        c.fillRect(sunX - sunR, cy, sunR * 2, 4.5 - k * 0.55);
-      }
+      c.fillRect(sunX - sunR, sunY - sunR, sunR * 2, sunR);
+      // Iconic widening horizontal violet synthwave slices
+      c.fillStyle = "#4A0E4E";
+      const slices = [
+        [10, 6.5], [24, 5.5], [38, 4.5], [52, 3.5], [66, 2.6], [80, 1.8]
+      ];
+      slices.forEach(([off, sh]) => {
+        c.fillRect(sunX - sunR, sunY - off, sunR * 2, sh);
+      });
       c.restore();
 
-      // Silhouetted Miami Palm Trees flanking the sun
+      // Detailed curved Miami Palm Tree Silhouettes flanking both sides of sun
       const drawPalm = (px, baseY, h, flip) => {
         c.save();
-        c.strokeStyle = "#140624";
-        c.fillStyle = "#140624";
-        c.lineWidth = 7;
+        c.strokeStyle = "#120420";
+        c.fillStyle = "#120420";
+        c.lineCap = "round";
+        c.lineWidth = 8;
         c.beginPath();
         c.moveTo(px, baseY);
-        c.quadraticCurveTo(px + flip * 16, baseY - h * 0.55, px + flip * 24, baseY - h);
+        c.quadraticCurveTo(px + flip * 14, baseY - h * 0.52, px + flip * 28, baseY - h);
         c.stroke();
-        const tx = px + flip * 24, ty = baseY - h;
-        [-2.5, -1.9, -1.1, -0.35, 0.35, 0.95].forEach((a) => {
+        const tx = px + flip * 28, ty = baseY - h;
+        [-2.75, -2.25, -1.65, -0.95, -0.35, 0.25, 0.8].forEach((a) => {
           c.beginPath();
           c.moveTo(tx, ty);
-          c.quadraticCurveTo(tx + Math.cos(a) * 32, ty + Math.sin(a) * 26 - 10, tx + Math.cos(a) * 58, ty + Math.sin(a) * 38 + 14);
-          c.lineWidth = 5;
+          const mx = tx + Math.cos(a) * 34;
+          const my = ty + Math.sin(a) * 22 - 12;
+          const ex = tx + Math.cos(a) * 66;
+          const ey = ty + Math.sin(a) * 38 + 18;
+          c.quadraticCurveTo(mx, my, ex, ey);
+          c.lineWidth = 5.5;
           c.stroke();
+          // Leaflets along frond
+          for (let t = 0.25; t <= 0.85; t += 0.15) {
+            const fx = (1 - t) * (1 - t) * tx + 2 * (1 - t) * t * mx + t * t * ex;
+            const fy = (1 - t) * (1 - t) * ty + 2 * (1 - t) * t * my + t * t * ey;
+            c.beginPath();
+            c.moveTo(fx, fy);
+            c.lineTo(fx + Math.cos(a + 0.9) * 10, fy + 11);
+            c.lineWidth = 2.2;
+            c.stroke();
+          }
         });
         c.restore();
       };
-      drawPalm(298, H * 0.62, 138, 1);
-      drawPalm(502, H * 0.62, 134, -1);
+      drawPalm(292, H * 0.62, 165, 1);
+      drawPalm(508, H * 0.62, 158, -1);
 
       // Lower Neon Laser Perspective Grid Floor
       const floorY = H * 0.60;
       const flg = c.createLinearGradient(0, floorY, 0, H);
-      flg.addColorStop(0, "#1E0838");
-      flg.addColorStop(1, "#080314");
+      flg.addColorStop(0, "#240744");
+      flg.addColorStop(0.5, "#120426");
+      flg.addColorStop(1, "#060112");
       c.fillStyle = flg;
       c.fillRect(0, floorY, W, H - floorY);
 
-      c.strokeStyle = "rgba(236, 72, 153, 0.52)";
-      c.lineWidth = 1.2;
-      for (let i = 0; i <= 10; i++) {
-        const gy = floorY + Math.pow(i / 10, 1.55) * (H - floorY);
+      c.strokeStyle = "rgba(236, 72, 153, 0.58)";
+      c.lineWidth = 1.25;
+      for (let i = 0; i <= 11; i++) {
+        const gy = floorY + Math.pow(i / 11, 1.65) * (H - floorY);
         c.beginPath(); c.moveTo(0, gy); c.lineTo(W, gy); c.stroke();
       }
-      for (let j = -10; j <= 10; j++) {
+      for (let j = -12; j <= 12; j++) {
         c.beginPath();
-        c.moveTo(W * 0.5 + j * 28, floorY);
-        c.lineTo(W * 0.5 + j * 125, H);
+        c.moveTo(W * 0.5 + j * 24, floorY);
+        c.lineTo(W * 0.5 + j * 135, H);
         c.stroke();
       }
-      // Glowing cyan horizon line
-      c.strokeStyle = "#22D3EE";
-      c.lineWidth = 2;
+      // Crisp glowing horizon glow line
+      c.strokeStyle = "#F472B6";
+      c.shadowColor = "#EC4899";
+      c.shadowBlur = 10;
+      c.lineWidth = 2.2;
       c.beginPath(); c.moveTo(0, floorY); c.lineTo(W, floorY); c.stroke();
+      c.shadowBlur = 0;
+    } else if (bgStyle === "vice_ocean_drive") {
+      // IMAGE 3C (NEW 1-FOR-1 CLONE): Ocean Drive Neon — Art-Deco Cyan Double-Pinstripe Frame, "Flat Out!" Neon Plaque & Stepped Archway
+      const bg = c.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, "#050B16");
+      bg.addColorStop(0.5, "#071322");
+      bg.addColorStop(1, "#040A14");
+      c.fillStyle = bg;
+      c.fillRect(0, 0, W, H);
+
+      // Subtle architectural grid lines
+      c.strokeStyle = "rgba(34, 211, 238, 0.05)";
+      c.lineWidth = 1;
+      for (let x = 24; x < W; x += 28) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); }
+      for (let y = 24; y < H; y += 28) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+
+      // Art-Deco outer cyan neon frame with double lines
+      c.strokeStyle = "#22D3EE";
+      c.shadowColor = "#22D3EE";
+      c.shadowBlur = 8;
+      c.lineWidth = 2;
+      c.strokeRect(10, 10, W - 20, H - 50);
+      c.shadowBlur = 0;
+      c.strokeStyle = "rgba(34, 211, 238, 0.35)";
+      c.lineWidth = 1;
+      c.strokeRect(16, 16, W - 32, H - 62);
+
+      // Center top Art-Deco neon sign plaque: "Flat Out!"
+      this.roundRect(c, 336, 26, 128, 92, 10);
+      c.fillStyle = "rgba(18, 8, 32, 0.85)";
+      c.fill();
+      c.strokeStyle = "#C026D3";
+      c.shadowColor = "#EC4899";
+      c.shadowBlur = 10;
+      c.lineWidth = 2;
+      c.stroke();
+      c.shadowBlur = 0;
+
+      c.fillStyle = "#F472B6";
+      c.shadowColor = "#EC4899";
+      c.shadowBlur = 12;
+      c.font = "italic 900 30px Georgia, 'Times New Roman', serif";
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      c.fillText("Flat", 400, 56);
+      c.fillText("Out!", 400, 92);
+      c.shadowBlur = 0;
+
+      // Art-Deco stepped cyan neon archway framing the center BOOST / GEAR / ODO tower
+      c.strokeStyle = "#22D3EE";
+      c.shadowColor = "#22D3EE";
+      c.shadowBlur = 8;
+      c.lineWidth = 2.2;
+      c.beginPath();
+      c.moveTo(324, H - 40);
+      c.lineTo(324, 206);
+      c.lineTo(342, 206);
+      c.lineTo(342, 184);
+      c.lineTo(360, 184);
+      c.lineTo(360, 164);
+      c.lineTo(440, 164);
+      c.lineTo(440, 184);
+      c.lineTo(458, 184);
+      c.lineTo(458, 206);
+      c.lineTo(476, 206);
+      c.lineTo(476, H - 40);
+      c.stroke();
+      c.shadowBlur = 0;
+
+      // Glowing cyan "BOOST" Art-Deco marquee text inside archway top
+      c.fillStyle = "#67E8F9";
+      c.shadowColor = "#22D3EE";
+      c.shadowBlur = 10;
+      c.font = "900 18px Inter, sans-serif";
+      c.fillText("BOOST", 400, 182);
+      c.shadowBlur = 0;
     } else if (bgStyle === "vice_beach_day") {
-      // IMAGE 3D: Bright Miami Beach Day — Pastel Turquoise Sky, Radiant Golden Sun, Palms, Ocean Waves & Sand!
+      // IMAGE 3D (1-FOR-1 CLONE): Bright Miami Beach Day — Pastel Aqua Sky, Radiant Sunburst, Tropical Palms, Scalloped Ocean Waves & Sand!
       const sky = c.createLinearGradient(0, 0, 0, H * 0.62);
-      sky.addColorStop(0, "#67E8F9");
-      sky.addColorStop(0.55, "#CFFAFE");
-      sky.addColorStop(0.88, "#FEF3C7");
+      sky.addColorStop(0, "#5EEAD4");
+      sky.addColorStop(0.25, "#99F6E4");
+      sky.addColorStop(0.68, "#CCFBF1");
+      sky.addColorStop(0.92, "#FEF3C7");
       sky.addColorStop(1, "#FBCFE8");
       c.fillStyle = sky;
       c.fillRect(0, 0, W, H * 0.65);
 
-      // Radiant Sun with Sunburst Rays in upper-center
-      const sx = W * 0.5, sy = H * 0.34;
+      // Radiant Golden Sun with 14 bold radiating sunbeams behind center
+      const sx = W * 0.5, sy = H * 0.37;
       c.save();
-      for (let i = 0; i < 12; i++) {
-        const a = -Math.PI + (i / 11) * Math.PI;
-        c.strokeStyle = "rgba(251, 191, 36, 0.72)";
-        c.lineWidth = 8;
+      for (let i = 0; i < 14; i++) {
+        const a = -Math.PI * 1.04 + (i / 13) * Math.PI * 1.08;
+        c.strokeStyle = "rgba(251, 191, 36, 0.78)";
+        c.lineWidth = 7.5;
+        c.lineCap = "round";
         c.beginPath();
-        c.moveTo(sx + Math.cos(a) * 56, sy + Math.sin(a) * 56);
+        c.moveTo(sx + Math.cos(a) * 52, sy + Math.sin(a) * 52);
         c.lineTo(sx + Math.cos(a) * 86, sy + Math.sin(a) * 86);
         c.stroke();
       }
       c.beginPath();
       c.arc(sx, sy, 44, 0, Math.PI * 2);
-      c.fillStyle = "#FBBF24";
+      const sg = c.createRadialGradient(sx, sy - 10, 6, sx, sy, 44);
+      sg.addColorStop(0, "#FEF08A");
+      sg.addColorStop(1, "#F59E0B");
+      c.fillStyle = sg;
       c.fill();
       c.restore();
 
-      // Teal Tropical Palm Trees flanking center
+      // Detailed Teal-Green Tropical Palm Trees flanking the sun
       const drawBeachPalm = (px, by, h, flip) => {
         c.save();
         c.strokeStyle = "#0F766E";
@@ -1269,182 +1450,379 @@ class DashCanvasRenderer {
         c.lineCap = "round";
         c.beginPath();
         c.moveTo(px, by);
-        c.quadraticCurveTo(px + flip * 14, by - h * 0.5, px + flip * 24, by - h);
+        c.quadraticCurveTo(px + flip * 16, by - h * 0.52, px + flip * 28, by - h);
         c.stroke();
-        const tx = px + flip * 24, ty = by - h;
-        [-2.6, -1.9, -1.1, -0.3, 0.35, 1.0].forEach((a) => {
+        const tx = px + flip * 28, ty = by - h;
+        [-2.7, -2.15, -1.5, -0.85, -0.25, 0.35, 0.9].forEach((a) => {
           c.strokeStyle = "#0D9488";
           c.lineWidth = 6;
           c.beginPath();
           c.moveTo(tx, ty);
-          c.quadraticCurveTo(tx + Math.cos(a) * 28, ty + Math.sin(a) * 22 - 8, tx + Math.cos(a) * 56, ty + Math.sin(a) * 32 + 12);
+          c.quadraticCurveTo(tx + Math.cos(a) * 32, ty + Math.sin(a) * 20 - 10, tx + Math.cos(a) * 62, ty + Math.sin(a) * 34 + 14);
           c.stroke();
         });
         c.restore();
       };
-      drawBeachPalm(306, H * 0.68, 128, 1);
-      drawBeachPalm(494, H * 0.68, 124, -1);
+      drawBeachPalm(302, H * 0.68, 138, 1);
+      drawBeachPalm(498, H * 0.68, 134, -1);
 
-      // Pastel rainbow horizon ribbon + turquoise ocean waves + warm sandy beach
-      c.fillStyle = "#F472B6"; c.fillRect(0, H * 0.60, W, 6);
-      c.fillStyle = "#FDE047"; c.fillRect(0, H * 0.60 + 6, W, 5);
-      c.fillStyle = "#22D3EE"; c.fillRect(0, H * 0.62, W, H * 0.17);
-      // White stylized ocean wave crests
-      c.strokeStyle = "rgba(255,255,255,0.65)";
-      c.lineWidth = 2.5;
+      // Pastel pink + peach horizon stripe + bright turquoise ocean + stylized white scalloped waves
+      c.fillStyle = "#F9A8D4"; c.fillRect(0, H * 0.61, W, 6);
+      c.fillStyle = "#FDE68A"; c.fillRect(0, H * 0.61 + 6, W, 5);
+      c.fillStyle = "#22D3EE"; c.fillRect(0, H * 0.63, W, H * 0.16);
+      c.strokeStyle = "rgba(255,255,255,0.78)";
+      c.lineWidth = 2.4;
       for (let r = 0; r < 3; r++) {
         c.beginPath();
-        const wy = H * 0.66 + r * 20;
-        for (let x = 0; x <= W; x += 24) {
+        const wy = H * 0.67 + r * 19;
+        for (let x = 0; x <= W; x += 26) {
           if (x === 0) c.moveTo(x, wy);
-          else c.quadraticCurveTo(x - 12, wy - 7, x, wy);
+          else c.quadraticCurveTo(x - 13, wy - 8, x, wy);
         }
         c.stroke();
       }
-      // Warm Sandy Beach bottom
+      // Warm Pastel Cream Sandy Beach Strip
       const sand = c.createLinearGradient(0, H * 0.78, 0, H);
       sand.addColorStop(0, "#FEF3C7");
       sand.addColorStop(1, "#FDE68A");
       c.fillStyle = sand;
       c.fillRect(0, H * 0.78, W, H * 0.22);
     } else if (bgStyle === "vice_city_night") {
-      // IMAGE 3B: GTA Vice Heat Level Dark Night City Skyline HUD
+      // IMAGE 3B (1-FOR-1 CLONE): GTA Vice Heat Level Dark Night Skyline HUD + Top Police Siren Bar
       const g = c.createLinearGradient(0, 0, 0, H);
       g.addColorStop(0, "#050712");
-      g.addColorStop(0.65, "#0B0D20");
+      g.addColorStop(0.65, "#0A0C1D");
       g.addColorStop(1, "#180C2B");
       c.fillStyle = g;
       c.fillRect(0, 0, W, H);
-      // Subtle night skyline silhouette across lower middle
+
+      // Iconic GTA Red/Blue translucent Police Heat Siren Bar at top center
+      this.roundRect(c, 314, 14, 240, 14, 7);
+      const pg = c.createLinearGradient(314, 0, 554, 0);
+      pg.addColorStop(0, "rgba(239, 68, 68, 0.45)");
+      pg.addColorStop(0.48, "rgba(239, 68, 68, 0.16)");
+      pg.addColorStop(0.52, "rgba(59, 130, 246, 0.16)");
+      pg.addColorStop(1, "rgba(59, 130, 246, 0.45)");
+      c.fillStyle = pg;
+      c.fill();
+      c.strokeStyle = "rgba(148, 163, 184, 0.25)";
+      c.lineWidth = 1;
+      c.stroke();
+
+      // Detailed Miami night skyline silhouette + twinkling skyscraper windows
       const bldgs = [
-        [240, 310, 36], [282, 278, 44], [332, 324, 30], [368, 260, 48],
-        [422, 295, 38], [468, 250, 52], [528, 290, 42], [576, 318, 36],
+        [238, 300, 34], [276, 268, 42], [322, 312, 32], [358, 250, 48],
+        [410, 286, 38], [452, 242, 52], [508, 280, 42], [554, 308, 38],
       ];
       bldgs.forEach(([bx, by, bw]) => {
-        c.fillStyle = "rgba(15, 23, 42, 0.85)";
+        c.fillStyle = "rgba(15, 23, 42, 0.90)";
         c.fillRect(bx, by, bw, H - by);
-        for (let wy = by + 10; wy < H - 46; wy += 12) {
-          for (let wx = bx + 6; wx < bx + bw - 8; wx += 9) {
-            if ((wx + wy) % 3 !== 0) {
-              c.fillStyle = (wx * wy) % 5 === 0 ? "rgba(236,72,153,0.35)" : "rgba(56,189,248,0.28)";
-              c.fillRect(wx, wy, 4, 5);
+        for (let wy = by + 9; wy < H - 44; wy += 10) {
+          for (let wx = bx + 5; wx < bx + bw - 7; wx += 8) {
+            if ((wx * 3 + wy) % 4 !== 0) {
+              c.fillStyle = (wx * wy) % 7 === 0 ? "rgba(236,72,153,0.42)" : "rgba(56,189,248,0.30)";
+              c.fillRect(wx, wy, 3.5, 4.5);
             }
           }
         }
       });
     } else if (bgStyle === "carbon_purple_chev") {
-      // IMAGE 4: 3K Diagonal Carbon Fiber + Crisp Silver & Electric-Purple Angular Accent Pinstripes!
-      c.fillStyle = "#08090C";
+      // IMAGE 4 (1-FOR-1 CLONE): High-Def 3K Diagonal Twill Carbon Fiber + Precision Silver & Electric-Purple CNC Rails + Top OEM Icon Row + Trapezoid MI Bar + CHEVROLET Emblem!
+      c.fillStyle = "#07080B";
       c.fillRect(0, 0, W, H);
-      for (let y = 0; y < H; y += 8) {
-        for (let x = 0; x < W; x += 8) {
-          const odd = ((x / 8 + y / 8) % 2) === 0;
-          c.fillStyle = odd ? "#151820" : "#0C0E13";
-          c.fillRect(x, y, 7, 7);
-          c.fillStyle = odd ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.28)";
-          c.fillRect(x, y, 7, 2);
+      // True diagonal 3K carbon twill weave pattern
+      for (let y = 0; y < H; y += 6) {
+        for (let x = 0; x < W; x += 6) {
+          const band = ((Math.floor(x / 6) + Math.floor(y / 6)) % 4);
+          if (band === 0 || band === 1) {
+            c.fillStyle = band === 0 ? "#1C2029" : "#12151C";
+            c.fillRect(x, y, 5, 5);
+            c.fillStyle = "rgba(255,255,255,0.08)";
+            c.fillRect(x, y, 5, 1.5);
+          } else {
+            c.fillStyle = band === 2 ? "#0D0F14" : "#080A0E";
+            c.fillRect(x, y, 5, 5);
+          }
         }
       }
-      // Crisp Silver & Purple Top Warning Frame + Bottom Nameplate Trim
+
+      // Precision Silver-White & Glowing Electric-Purple Upper Frame Rails
+      c.strokeStyle = "#F1F5F9";
+      c.lineWidth = 2.4;
+      c.beginPath();
+      c.moveTo(10, 82); c.lineTo(54, 44); c.lineTo(206, 44); c.lineTo(226, 56);
+      c.lineTo(574, 56); c.lineTo(594, 44); c.lineTo(746, 44); c.lineTo(790, 82);
+      c.stroke();
+      c.strokeStyle = "#A855F7";
+      c.shadowColor = "#9333EA";
+      c.shadowBlur = 8;
+      c.lineWidth = 3.2;
+      c.beginPath();
+      c.moveTo(10, 88); c.lineTo(56, 50); c.lineTo(202, 50);
+      c.moveTo(598, 50); c.lineTo(744, 50); c.lineTo(790, 88);
+      c.stroke();
+      c.shadowBlur = 0;
+
+      // Top center OEM indicator bar with crisp silver vertical divider pipes & icons (matches Photo 4!)
+      const iy = 28;
+      c.strokeStyle = "rgba(226, 232, 240, 0.7)";
+      c.lineWidth = 1.6;
+      [296, 350, 400, 450, 504].forEach((px) => {
+        c.beginPath(); c.moveTo(px, 14); c.lineTo(px, 42); c.stroke();
+      });
+      // Center 4 crisp white OEM outline icons: Hi-Beam, Check Engine, BRAKE (!), Seatbelt
+      // 1. Hi-Beam
+      c.strokeStyle = "#E2E8F0"; c.lineWidth = 1.6;
+      c.beginPath(); c.arc(328, iy, 6, -Math.PI / 2, Math.PI / 2); c.closePath(); c.stroke();
+      [-3, 0, 3].forEach((dy) => { c.beginPath(); c.moveTo(315, iy + dy); c.lineTo(323, iy + dy); c.stroke(); });
+      // 2. Check Engine
+      c.beginPath();
+      c.moveTo(366, iy - 5); c.lineTo(380, iy - 5); c.lineTo(383, iy - 2); c.lineTo(386, iy - 2);
+      c.lineTo(386, iy + 5); c.lineTo(382, iy + 5); c.lineTo(380, iy + 7); c.lineTo(368, iy + 7);
+      c.lineTo(365, iy + 4); c.lineTo(363, iy + 4); c.lineTo(363, iy - 2); c.closePath(); c.stroke();
+      // 3. BRAKE (!)
+      c.beginPath(); c.arc(425, iy - 3, 5.5, 0, Math.PI * 2); c.stroke();
+      c.fillStyle = "#E2E8F0"; c.font = "900 7.5px Inter, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText("!", 425, iy - 3);
+      c.fillText("BRAKE", 425, iy + 9);
+      // 4. Seatbelt icon
+      c.beginPath(); c.arc(477, iy - 7, 3, 0, Math.PI * 2); c.stroke();
+      c.beginPath(); c.moveTo(471, iy + 6); c.lineTo(474, iy - 2); c.lineTo(481, iy - 2); c.lineTo(483, iy + 6); c.stroke();
+      c.beginPath(); c.moveTo(470, iy - 5); c.lineTo(484, iy + 7); c.stroke();
+
+      // Center purple tapered accent laser bars + "MPH" header + bottom chrome Trapezoid MI bar
+      const drawLaser = (lx, ly, lw) => {
+        const lg = c.createLinearGradient(lx, ly, lx + lw, ly);
+        lg.addColorStop(0, "rgba(147,51,234,0)");
+        lg.addColorStop(0.2, "#A855F7");
+        lg.addColorStop(0.5, "#D8B4FE");
+        lg.addColorStop(0.8, "#A855F7");
+        lg.addColorStop(1, "rgba(147,51,234,0)");
+        c.fillStyle = lg;
+        c.fillRect(lx, ly, lw, 4);
+      };
+      drawLaser(348, 108, 104);
+      drawLaser(358, 224, 84);
+
+      c.fillStyle = "#F8FAFC";
+      c.font = "italic 900 13px Inter, sans-serif";
+      c.textAlign = "center";
+      c.fillText("MPH", 400, 212);
+
+      // Authentic silver-outlined bottom trapezoid MI odometer box
+      c.beginPath();
+      c.moveTo(352, 316); c.lineTo(448, 316); c.lineTo(462, 344); c.lineTo(338, 344); c.closePath();
+      c.fillStyle = "#06070A";
+      c.fill();
       c.strokeStyle = "#E2E8F0";
+      c.lineWidth = 1.8;
+      c.stroke();
+      c.fillStyle = "#F8FAFC";
+      c.font = "800 12px 'Cascadia Code', monospace";
+      c.textAlign = "center";
+      c.fillText("042143", 388, 331);
+      c.fillStyle = "#94A3B8";
+      c.font = "800 10px Inter, sans-serif";
+      c.fillText("MI", 436, 331);
+
+      // Bottom Silver & Electric-Purple Framing Lines + Bold Metallic CHEVROLET Nameplate
+      c.strokeStyle = "#F1F5F9";
       c.lineWidth = 2.2;
       c.beginPath();
-      c.moveTo(14, 72); c.lineTo(54, 44); c.lineTo(222, 44); c.lineTo(246, 56);
-      c.lineTo(554, 56); c.lineTo(578, 44); c.lineTo(746, 44); c.lineTo(786, 72);
+      c.moveTo(10, 376); c.lineTo(54, 404); c.lineTo(290, 404);
+      c.moveTo(510, 404); c.lineTo(746, 404); c.lineTo(790, 376);
       c.stroke();
-      c.strokeStyle = "#9333EA";
-      c.lineWidth = 3;
+      c.strokeStyle = "#A855F7";
+      c.shadowColor = "#9333EA";
+      c.shadowBlur = 8;
+      c.lineWidth = 3.2;
       c.beginPath();
-      c.moveTo(14, 77); c.lineTo(56, 49); c.lineTo(218, 49);
-      c.moveTo(582, 49); c.lineTo(744, 49); c.lineTo(786, 77);
+      c.moveTo(56, 412); c.lineTo(282, 412);
+      c.moveTo(518, 412); c.lineTo(744, 412);
       c.stroke();
+      c.shadowBlur = 0;
 
-      // Bottom Silver & Purple Framing Lines + Center Chrome Badge
-      c.strokeStyle = "#E2E8F0";
-      c.lineWidth = 2;
-      c.beginPath();
-      c.moveTo(14, 386); c.lineTo(56, 412); c.lineTo(295, 412);
-      c.moveTo(505, 412); c.lineTo(744, 412); c.lineTo(786, 386);
-      c.stroke();
-      c.strokeStyle = "#9333EA";
-      c.lineWidth = 3;
-      c.beginPath();
-      c.moveTo(56, 418); c.lineTo(286, 418);
-      c.moveTo(514, 418); c.lineTo(744, 418);
-      c.stroke();
-      // Center purple accent bars
-      c.fillStyle = "#9333EA";
-      c.fillRect(352, 118, 96, 4);
-      c.fillRect(356, 224, 88, 3.5);
-      // Chrome bottom nameplate text
       c.fillStyle = "#F8FAFC";
-      c.font = "900 italic 19px Inter, sans-serif";
+      c.font = "900 italic 21px Inter, sans-serif";
       c.textAlign = "center";
       c.textBaseline = "middle";
-      c.fillText("C H E V R O L E T", W * 0.5, 418);
+      c.fillText("C H E V R O L E T", W * 0.5, 408);
     } else if (bgStyle === "supra_mk4_hood") {
-      // IMAGE 5: Sculpted Dark Charcoal Toyota Supra MK4 3-Pod OEM Cluster Hood
-      c.fillStyle = "#08090B";
+      // IMAGE 5 (1-FOR-1 CLONE): Sculpted Dark-Anthracite Leather/Vinyl Toyota Supra MK4 3-Pod OEM Binnacle + Curved 6-Icon Warning Trough!
+      c.fillStyle = "#060709";
       c.fillRect(0, 0, W, H);
-      this.roundRect(c, 8, 8, W - 16, H - 46, 34);
+      this.roundRect(c, 8, 8, W - 16, H - 46, 36);
       const hg = c.createLinearGradient(0, 8, 0, H - 38);
-      hg.addColorStop(0, "#383B40");
-      hg.addColorStop(0.14, "#232529");
-      hg.addColorStop(0.84, "#17191C");
-      hg.addColorStop(1, "#2A2D32");
+      hg.addColorStop(0, "#464A52");
+      hg.addColorStop(0.10, "#292C31");
+      hg.addColorStop(0.55, "#1E2025");
+      hg.addColorStop(0.90, "#17191D");
+      hg.addColorStop(1, "#2F333A");
       c.fillStyle = hg;
       c.fill();
-      c.strokeStyle = "#111316";
+      c.strokeStyle = "#0A0B0E";
       c.lineWidth = 3;
       c.stroke();
-      // Recessed OEM warning bar trough along bottom center
-      this.roundRect(c, 210, 382, 380, 36, 16);
-      c.fillStyle = "#090B0E";
+
+      // Subtle OEM textured leather/vinyl stipple across the cluster binnacle
+      for (let i = 0; i < 2400; i++) {
+        const sx = 16 + ((i * 191 + (i >> 3) * 17) % (W - 32));
+        const sy = 16 + ((i * 127 + (i >> 2) * 11) % (H - 60));
+        c.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.025)" : "rgba(0,0,0,0.08)";
+        c.fillRect(sx, sy, 1.4, 1.4);
+      }
+
+      // Authentic recessed curved OEM warning-lamp trough beneath center tach (6 crisp OEM tell-tale icons!)
+      this.roundRect(c, 198, 378, 404, 38, 18);
+      c.fillStyle = "#08090C";
       c.fill();
-      c.strokeStyle = "rgba(255,255,255,0.08)";
-      c.lineWidth = 1.5;
+      c.strokeStyle = "rgba(255,255,255,0.12)";
+      c.lineWidth = 1.6;
       c.stroke();
+
+      const wy = 397;
+      // 1. Red Battery
+      c.strokeStyle = "#DC2626"; c.lineWidth = 1.7;
+      c.strokeRect(224, wy - 6, 18, 12);
+      c.fillStyle = "#DC2626"; c.fillRect(227, wy - 9, 4, 3); c.fillRect(235, wy - 9, 4, 3);
+      // 2. Red Oil Can
+      c.strokeStyle = "#DC2626"; c.lineWidth = 1.7;
+      c.beginPath();
+      c.moveTo(254, wy + 4); c.lineTo(270, wy + 4); c.lineTo(278, wy - 3); c.lineTo(272, wy - 3);
+      c.lineTo(268, wy - 1); c.lineTo(258, wy - 1); c.lineTo(254, wy + 4); c.stroke();
+      // 3. Red Brake (!)
+      c.strokeStyle = "#DC2626"; c.lineWidth = 1.8;
+      c.beginPath(); c.arc(348, wy, 7, 0, Math.PI * 2); c.stroke();
+      c.fillStyle = "#DC2626"; c.font = "900 10px Inter, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText("!", 348, wy + 0.5);
+      // 4. Amber Check Engine
+      c.strokeStyle = "#F59E0B"; c.lineWidth = 1.7;
+      c.beginPath();
+      c.moveTo(378, wy - 5); c.lineTo(392, wy - 5); c.lineTo(395, wy - 2); c.lineTo(398, wy - 2);
+      c.lineTo(398, wy + 5); c.lineTo(394, wy + 5); c.lineTo(392, wy + 7); c.lineTo(380, wy + 7);
+      c.lineTo(377, wy + 4); c.lineTo(375, wy + 4); c.lineTo(375, wy - 2); c.closePath(); c.stroke();
+      // 5. Blue High-Beam
+      c.strokeStyle = "#3B82F6"; c.lineWidth = 1.8;
+      c.beginPath(); c.arc(426, wy, 6.5, -Math.PI / 2, Math.PI / 2); c.closePath(); c.stroke();
+      [-3.5, 0, 3.5].forEach((dy) => { c.beginPath(); c.moveTo(414, wy + dy); c.lineTo(421, wy + dy); c.stroke(); });
+      // 6. Amber Low Fuel Pump
+      c.strokeStyle = "#F59E0B"; c.lineWidth = 1.7;
+      c.strokeRect(528, wy - 8, 12, 15);
+      c.strokeRect(530, wy - 6, 8, 5);
+      c.beginPath(); c.moveTo(540, wy - 4); c.lineTo(544, wy - 2); c.lineTo(544, wy + 5); c.lineTo(540, wy + 5); c.stroke();
     } else if (bgStyle === "vfd_80s_glass") {
-      // IMAGE 6: Classic 1980s GM/Supra Tinted Glass Trapezoidal Digital Cluster + Fine Green Grid!
-      c.fillStyle = "#020304";
+      // IMAGE 6 (1-FOR-1 CLONE): Authentic 1980s Smoked Trapezoidal VFD Instrument Glass + Oscilloscope Grid + Crisp OEM Icons, Scale Ruler & Labels!
+      c.fillStyle = "#010203";
       c.fillRect(0, 0, W, H);
-      // Trapezoidal smoked dark instrument glass bezel
       c.save();
       c.beginPath();
-      c.moveTo(118, 12);
-      c.lineTo(W - 118, 12);
-      c.lineTo(W - 18, 165);
-      c.lineTo(W - 18, H - 44);
-      c.lineTo(18, H - 44);
-      c.lineTo(18, 165);
+      c.moveTo(132, 10);
+      c.lineTo(W - 132, 10);
+      c.quadraticCurveTo(W - 102, 10, W - 88, 34);
+      c.lineTo(W - 22, 160);
+      c.quadraticCurveTo(W - 14, 176, W - 14, 198);
+      c.lineTo(W - 14, H - 46);
+      c.lineTo(14, H - 46);
+      c.lineTo(14, 198);
+      c.quadraticCurveTo(14, 176, 22, 160);
+      c.lineTo(88, 34);
+      c.quadraticCurveTo(102, 10, 132, 10);
       c.closePath();
-      const gg = c.createLinearGradient(0, 12, 0, H - 44);
-      gg.addColorStop(0, "#1A2220");
-      gg.addColorStop(0.35, "#0B110F");
-      gg.addColorStop(1, "#070B0A");
+      const gg = c.createLinearGradient(0, 10, 0, H - 46);
+      gg.addColorStop(0, "#1E2624");
+      gg.addColorStop(0.28, "#0E1412");
+      gg.addColorStop(0.85, "#090E0C");
+      gg.addColorStop(1, "#050807");
       c.fillStyle = gg;
       c.fill();
-      c.strokeStyle = "#24302C";
-      c.lineWidth = 2;
+      c.strokeStyle = "#2E3A36";
+      c.lineWidth = 2.2;
       c.stroke();
       c.clip();
-      // Fine green 80s VFD oscilloscope grid
-      c.strokeStyle = "rgba(52, 211, 153, 0.055)";
+
+      // Authentic fine 1980s emerald oscilloscope grid
+      c.strokeStyle = "rgba(52, 211, 153, 0.065)";
       c.lineWidth = 1;
-      for (let gx = 16; gx < W - 16; gx += 14) {
-        c.beginPath(); c.moveTo(gx, 12); c.lineTo(gx, H - 44); c.stroke();
+      for (let gx = 16; gx < W - 16; gx += 13) {
+        c.beginPath(); c.moveTo(gx, 10); c.lineTo(gx, H - 46); c.stroke();
       }
-      for (let gy = 12; gy < H - 44; gy += 14) {
+      for (let gy = 10; gy < H - 46; gy += 13) {
         c.beginPath(); c.moveTo(16, gy); c.lineTo(W - 16, gy); c.stroke();
       }
-      // Crisp OEM white divider hairlines separating Fuel, Center Tach/Speed, Right Vitals, Bottom Odo
-      c.strokeStyle = "rgba(226, 232, 240, 0.32)";
-      c.lineWidth = 1.2;
+
+      // Authentic OEM white divider hairlines & MPH scale ruler under SPEED
+      c.strokeStyle = "rgba(226, 232, 240, 0.55)";
+      c.lineWidth = 1.3;
       c.beginPath();
-      c.moveTo(32, 168); c.lineTo(204, 168);
-      c.moveTo(596, 168); c.lineTo(W - 32, 168);
-      c.moveTo(28, 372); c.lineTo(W - 28, 372);
+      c.moveTo(234, 114); c.lineTo(548, 114); // Under SPEED box
+      c.moveTo(32, 168); c.lineTo(202, 168);  // Above FUEL bars
+      c.moveTo(594, 168); c.lineTo(772, 168); // Above TEMP/OIL/VOLTS bars
+      c.moveTo(24, 372); c.lineTo(W - 24, 372); // Above bottom ODO/TRIP strip
       c.stroke();
+
+      // Crisp OEM white section captions matching Photo 6 exactly!
+      c.fillStyle = "#F1F5F9";
+      c.font = "800 13px Inter, sans-serif";
+      c.textAlign = "right";
+      c.textBaseline = "middle";
+      c.fillText("SPEED", 224, 100);
+      c.fillText("TACH", 206, 336);
+
+      // Graduated MPH reference bar under SPEED ("60   80   100   120   MPH")
+      c.font = "700 10px Inter, sans-serif";
+      c.textAlign = "center";
+      [[272, "60"], [320, "80"], [368, "100"], [416, "120"], [452, "MPH"]].forEach(([x, t]) => {
+        c.fillText(t, x, 125);
+      });
+      // "CRUISE CONT." + circular indicator ring
+      c.font = "700 9.5px Inter, sans-serif";
+      c.textAlign = "right";
+      c.fillText("CRUISE CONT.", 518, 86);
+      c.strokeStyle = "rgba(226,232,240,0.75)";
+      c.lineWidth = 1.4;
+      c.beginPath(); c.arc(536, 86, 11, 0, Math.PI * 2); c.stroke();
+
+      // Left side "FUEL" + white Gas Pump icon + "PERCENTAGE / UNLEADED FUEL ONLY"
+      c.fillStyle = "#F1F5F9";
+      c.font = "800 11px Inter, sans-serif";
+      c.textAlign = "left";
+      c.fillText("FUEL", 72, 152);
+      // White Gas Pump icon
+      c.fillRect(156, 140, 11, 18);
+      c.fillStyle = "#0E1412"; c.fillRect(158, 142, 7, 5);
+      c.strokeStyle = "#F1F5F9"; c.lineWidth = 1.5;
+      c.beginPath(); c.moveTo(167, 144); c.lineTo(171, 146); c.lineTo(171, 155); c.lineTo(167, 155); c.stroke();
+
+      c.fillStyle = "#E2E8F0";
+      c.font = "800 9.5px Inter, sans-serif";
+      c.fillText("PERCENTAGE", 34, 336);
+      c.fillStyle = "#94A3B8";
+      c.font = "700 7.5px Inter, sans-serif";
+      c.fillText("UNLEADED FUEL ONLY", 34, 349);
+
+      // Right side 3 crisp white OEM automotive icons (Thermometer, Oil Can, Battery) above TEMP/OIL/VOLTS!
+      const iy = 151;
+      // 1. Coolant Thermometer icon
+      c.strokeStyle = "#F1F5F9"; c.lineWidth = 1.6;
+      c.beginPath(); c.moveTo(624, iy - 9); c.lineTo(624, iy + 5); c.stroke();
+      c.beginPath(); c.arc(624, iy + 6, 3, 0, Math.PI * 2); c.fillStyle = "#F1F5F9"; c.fill();
+      c.beginPath(); c.moveTo(614, iy + 9); c.quadraticCurveTo(619, iy + 6, 624, iy + 9); c.quadraticCurveTo(629, iy + 12, 634, iy + 9); c.stroke();
+      // 2. Oil Can icon
+      c.beginPath();
+      c.moveTo(672, iy + 6); c.lineTo(690, iy + 6); c.lineTo(698, iy - 2); c.lineTo(692, iy - 2);
+      c.lineTo(687, iy + 1); c.lineTo(677, iy + 1); c.lineTo(672, iy + 6); c.stroke();
+      // 3. Battery icon
+      c.strokeRect(736, iy - 6, 20, 13);
+      c.fillStyle = "#F1F5F9"; c.fillRect(739, iy - 9, 4, 3); c.fillRect(749, iy - 9, 4, 3);
+      c.font = "900 9px Inter, sans-serif"; c.textAlign = "center";
+      c.fillText("-", 741, iy + 1); c.fillText("+", 751, iy + 1);
+
+      // Unified recessed dark glass frame behind the 3 right-hand VFD vertical bars!
+      c.fillStyle = "#040A08";
+      c.fillRect(594, 180, 178, 166);
+      c.strokeStyle = "#223830";
+      c.lineWidth = 1.4;
+      c.strokeRect(594, 180, 178, 166);
       c.restore();
     }
 
@@ -2019,12 +2397,19 @@ class DashCanvasRenderer {
     }
 
     const isLitPill = w.type === "status_pill" && val > 0.5;
+    if (w.type === "status_pill" && w.indicator_style) {
+      this._drawReplicaIndicator(ctx, w, val, accent);
+      ctx.restore();
+      return;
+    }
     if (w.type === "status_pill" && w.popup_only && isLitPill) {
       this._drawPopupOemIndicator(ctx, w, val, accent);
       ctx.restore();
       return;
     }
-    this._drawCardHousing(ctx, w, settings, accent, isLitPill);
+    if (!w.borderless) {
+      this._drawCardHousing(ctx, w, settings, accent, isLitPill);
+    }
 
     if (w.type === "shift_bar") {
       this._drawShiftBar(ctx, w, project.shift_light, sim.values.rpm || 0, now);
@@ -5823,13 +6208,15 @@ class DashCanvasRenderer {
     }
 
     if (hasHeader) {
-      // Glowing top accent stripe (slim & clean on compact cards)
-      ctx.fillStyle = accent;
-      ctx.shadowColor = accent;
-      ctx.shadowBlur = compact ? 4 : 6;
-      this.roundRect(ctx, w.x + 9, w.y + (compact ? 2.5 : 4), Math.min(42, w.w * 0.30), compact ? 2 : 3, 2);
-      ctx.fill();
-      ctx.shadowBlur = 0;
+      if (!w.borderless) {
+        // Glowing top accent stripe (slim & clean on compact cards)
+        ctx.fillStyle = accent;
+        ctx.shadowColor = accent;
+        ctx.shadowBlur = compact ? 4 : 6;
+        this.roundRect(ctx, w.x + 9, w.y + (compact ? 2.5 : 4), Math.min(42, w.w * 0.30), compact ? 2 : 3, 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
 
       ctx.fillStyle = autoMuted;
       ctx.font = `800 ${compact ? 8.5 : 10.5}px Inter, system-ui, sans-serif`;
@@ -7612,7 +7999,334 @@ class DashCanvasRenderer {
     }
   }
 
-  /* ==================== REPLICA 1A: CARBON BEZEL & DIAMOND-PLATE DIAL (IMAGE 1) ==================== */
+  /* ==================== REPLICA SHARED HELPERS: TRUE 7-SEG VFD, OEM ICONS & INDICATORS ==================== */
+  _drawOemIcon(ctx, kind, cx, cy, sz, col) {
+    ctx.save();
+    ctx.strokeStyle = col;
+    ctx.fillStyle = col;
+    ctx.lineWidth = Math.max(1.3, sz * 0.11);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    const s = sz * 0.5;
+    if (kind === "fuel") {
+      ctx.strokeRect(cx - s * 0.65, cy - s * 0.85, s * 1.05, s * 1.65);
+      ctx.strokeRect(cx - s * 0.45, cy - s * 0.65, s * 0.65, s * 0.55);
+      ctx.beginPath();
+      ctx.moveTo(cx + s * 0.4, cy - s * 0.45);
+      ctx.lineTo(cx + s * 0.82, cy - s * 0.15);
+      ctx.lineTo(cx + s * 0.82, cy + s * 0.55);
+      ctx.lineTo(cx + s * 0.4, cy + s * 0.55);
+      ctx.stroke();
+      ctx.fillRect(cx - s * 0.82, cy + s * 0.72, s * 1.4, s * 0.18);
+    } else if (kind === "coolant") {
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - s * 0.88);
+      ctx.lineTo(cx, cy + s * 0.35);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx, cy + s * 0.42, s * 0.24, 0, Math.PI * 2);
+      ctx.fill();
+      for (let t = -0.62; t <= 0.02; t += 0.32) {
+        ctx.beginPath();
+        ctx.moveTo(cx + s * 0.12, cy + s * t);
+        ctx.lineTo(cx + s * 0.48, cy + s * t);
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.moveTo(cx - s * 0.85, cy + s * 0.78);
+      ctx.quadraticCurveTo(cx - s * 0.42, cy + s * 0.52, cx, cy + s * 0.78);
+      ctx.quadraticCurveTo(cx + s * 0.42, cy + s * 1.04, cx + s * 0.85, cy + s * 0.78);
+      ctx.stroke();
+    } else if (kind === "oil") {
+      ctx.beginPath();
+      ctx.moveTo(cx - s * 0.85, cy + s * 0.35);
+      ctx.lineTo(cx + s * 0.25, cy + s * 0.35);
+      ctx.lineTo(cx + s * 0.88, cy - s * 0.32);
+      ctx.lineTo(cx + s * 0.35, cy - s * 0.22);
+      ctx.lineTo(cx + s * 0.12, cy - s * 0.08);
+      ctx.lineTo(cx - s * 0.55, cy - s * 0.08);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx - s * 0.65, cy - s * 0.08);
+      ctx.lineTo(cx - s * 0.95, cy - s * 0.35);
+      ctx.lineTo(cx - s * 0.72, cy - s * 0.5);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx - s * 0.32, cy - s * 0.38);
+      ctx.lineTo(cx + s * 0.05, cy - s * 0.38);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx + s * 0.86, cy + s * 0.08, s * 0.12, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (kind === "battery") {
+      ctx.strokeRect(cx - s * 0.85, cy - s * 0.52, s * 1.7, s * 1.15);
+      ctx.fillRect(cx - s * 0.62, cy - s * 0.78, s * 0.35, s * 0.26);
+      ctx.fillRect(cx + s * 0.27, cy - s * 0.78, s * 0.35, s * 0.26);
+      ctx.font = `900 ${Math.max(8, Math.round(sz * 0.52))}px Inter, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("-", cx - s * 0.42, cy + s * 0.08);
+      ctx.fillText("+", cx + s * 0.42, cy + s * 0.08);
+    }
+    ctx.restore();
+  }
+
+  _drawTrue7Seg(ctx, str, rightX, cy, digitH, litCol = "#6EE7B7", ghostCol = "rgba(52, 211, 153, 0.13)", minDigits = 2) {
+    // Authentic slanted 1980s beveled hexagonal Vacuum Fluorescent Display (VFD) 7-segment renderer!
+    const MAP = {
+      "0": [1,1,1,1,1,1,0], "1": [0,1,1,0,0,0,0], "2": [1,1,0,1,1,0,1],
+      "3": [1,1,1,1,0,0,1], "4": [0,1,1,0,0,1,1], "5": [1,0,1,1,0,1,1],
+      "6": [1,0,1,1,1,1,1], "7": [1,1,1,0,0,0,0], "8": [1,1,1,1,1,1,1],
+      "9": [1,1,1,1,0,1,1], "-": [0,0,0,0,0,0,1], " ": [0,0,0,0,0,0,0],
+    };
+    const dw = digitH * 0.54;
+    const t = Math.max(1.8, digitH * 0.115);
+    const gap = Math.max(3, digitH * 0.14);
+    const halfH = digitH * 0.5;
+    const skew = -0.14;
+
+    const chars = String(str).split("");
+    const nonDotCount = chars.filter(ch => ch !== ".").length;
+    const padCount = Math.max(0, minDigits - nonDotCount);
+    const slots = [];
+    for (let p = 0; p < padCount; p++) slots.push({ ch: " ", isDot: false });
+    chars.forEach(ch => slots.push({ ch, isDot: ch === "." }));
+
+    const dotW = t * 1.4;
+    let totalW = 0;
+    slots.forEach((s, idx) => {
+      totalW += s.isDot ? dotW : dw;
+      if (idx < slots.length - 1) totalW += s.isDot ? gap * 0.45 : gap;
+    });
+
+    const drawSegH = (x0, y0, len, lit) => {
+      const h2 = t * 0.5;
+      ctx.beginPath();
+      ctx.moveTo(x0 + h2, y0);
+      ctx.lineTo(x0 + len - h2, y0);
+      ctx.lineTo(x0 + len, y0 + h2);
+      ctx.lineTo(x0 + len - h2, y0 + t);
+      ctx.lineTo(x0 + h2, y0 + t);
+      ctx.lineTo(x0, y0 + h2);
+      ctx.closePath();
+      if (lit) {
+        ctx.fillStyle = litCol;
+        ctx.shadowColor = litCol;
+        ctx.shadowBlur = Math.max(5, digitH * 0.24);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      } else {
+        ctx.fillStyle = ghostCol;
+        ctx.fill();
+      }
+    };
+    const drawSegV = (x0, y0, len, lit) => {
+      const w2 = t * 0.5;
+      ctx.beginPath();
+      ctx.moveTo(x0 + w2, y0);
+      ctx.lineTo(x0 + t, y0 + w2);
+      ctx.lineTo(x0 + t, y0 + len - w2);
+      ctx.lineTo(x0 + w2, y0 + len);
+      ctx.lineTo(x0, y0 + len - w2);
+      ctx.lineTo(x0, y0 + w2);
+      ctx.closePath();
+      if (lit) {
+        ctx.fillStyle = litCol;
+        ctx.shadowColor = litCol;
+        ctx.shadowBlur = Math.max(5, digitH * 0.24);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      } else {
+        ctx.fillStyle = ghostCol;
+        ctx.fill();
+      }
+    };
+
+    ctx.save();
+    let curX = rightX - totalW;
+    const topY = cy - halfH;
+    slots.forEach((s) => {
+      if (s.isDot) {
+        ctx.save();
+        ctx.translate(curX, topY);
+        ctx.transform(1, 0, skew, 1, -skew * halfH, 0);
+        ctx.fillStyle = litCol;
+        ctx.shadowColor = litCol;
+        ctx.shadowBlur = 6;
+        ctx.fillRect(0, digitH - t * 1.1, t * 1.05, t * 1.05);
+        ctx.shadowBlur = 0;
+        ctx.restore();
+        curX += dotW + gap * 0.45;
+        return;
+      }
+      const bits = MAP[s.ch] || MAP[" "];
+      ctx.save();
+      ctx.translate(curX, topY);
+      ctx.transform(1, 0, skew, 1, -skew * halfH, 0);
+      const hLen = dw - t * 1.1;
+      const vLen = halfH - t * 0.85;
+      const ox = t * 0.55;
+      drawSegH(ox, 0, hLen, bits[0]);
+      drawSegV(dw - t, t * 0.55, vLen, bits[1]);
+      drawSegV(dw - t, halfH + t * 0.25, vLen, bits[2]);
+      drawSegH(ox, digitH - t, hLen, bits[3]);
+      drawSegV(0, halfH + t * 0.25, vLen, bits[4]);
+      drawSegV(0, t * 0.55, vLen, bits[5]);
+      drawSegH(ox, halfH - t * 0.5, hLen, bits[6]);
+      ctx.restore();
+      curX += dw + gap;
+    });
+    ctx.restore();
+  }
+
+  _drawReplicaIndicator(ctx, w, val, accent) {
+    const lit = val > 0.5;
+    const st = w.indicator_style;
+    const isLeft = w.channel === "turn_left" || (w.label || "").includes("◀") || (w.label || "").includes("L");
+    const cx = w.x + w.w / 2;
+    const cy = w.y + w.h / 2;
+
+    ctx.save();
+    if (st === "arrow_3d") {
+      // Photo 1: Glossy 3D bevelled green arrow polygon (floating, no box!)
+      const dir = isLeft ? -1 : 1;
+      const aw = w.w * 0.44, ah = w.h * 0.44;
+      ctx.beginPath();
+      ctx.moveTo(cx + dir * aw, cy);
+      ctx.lineTo(cx, cy - ah);
+      ctx.lineTo(cx, cy - ah * 0.46);
+      ctx.lineTo(cx - dir * aw, cy - ah * 0.46);
+      ctx.lineTo(cx - dir * aw, cy + ah * 0.46);
+      ctx.lineTo(cx, cy + ah * 0.46);
+      ctx.lineTo(cx, cy + ah);
+      ctx.closePath();
+      if (lit) {
+        const g = ctx.createLinearGradient(cx, cy - ah, cx, cy + ah);
+        g.addColorStop(0, "#86EFAC");
+        g.addColorStop(0.45, "#22C55E");
+        g.addColorStop(1, "#15803D");
+        ctx.fillStyle = g;
+        ctx.shadowColor = "#22C55E";
+        ctx.shadowBlur = 12;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = "#DCFCE7";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = "rgba(22, 101, 52, 0.35)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(34, 197, 94, 0.35)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    } else if (st === "arrow_wedge") {
+      // Photo 2: Recessed 1980s Euro triangular green wedge lens!
+      const dir = isLeft ? -1 : 1;
+      const aw = w.w * 0.46, ah = w.h * 0.42;
+      ctx.beginPath();
+      ctx.moveTo(cx + dir * aw, cy);
+      ctx.lineTo(cx - dir * aw, cy - ah);
+      ctx.lineTo(cx - dir * aw, cy + ah);
+      ctx.closePath();
+      ctx.fillStyle = lit ? "#22C55E" : "#14532D";
+      if (lit) { ctx.shadowColor = "#22C55E"; ctx.shadowBlur = 10; }
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = "#090B0E";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    } else if (st === "oem_rect") {
+      // Photo 2: Recessed rectangular backlit OEM lens (glowing cobalt-blue HI BEAM!)
+      this.roundRect(ctx, w.x - 2, w.y - 2, w.w + 4, w.h + 4, 5);
+      ctx.fillStyle = "#111317";
+      ctx.fill();
+      this.roundRect(ctx, w.x, w.y, w.w, w.h, 4);
+      if (lit) {
+        const bg = ctx.createLinearGradient(w.x, w.y, w.x, w.y + w.h);
+        bg.addColorStop(0, "#3B82F6");
+        bg.addColorStop(0.5, "#1D4ED8");
+        bg.addColorStop(1, "#1E40AF");
+        ctx.fillStyle = bg;
+        ctx.shadowColor = "#2563EB";
+        ctx.shadowBlur = 14;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      } else {
+        ctx.fillStyle = "#111827";
+        ctx.fill();
+      }
+      ctx.strokeStyle = lit ? "#93C5FD" : "rgba(255,255,255,0.1)";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.fillStyle = lit ? "#FFFFFF" : "#64748B";
+      ctx.font = "900 10.5px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText((w.label || "HI BEAM").toUpperCase(), cx, cy + 0.5);
+    } else if (st === "arrow_tiny") {
+      // Photo 3A/3B/3C/3D: Sleek crisp glowing neon-green micro-triangle turn indicator
+      const dir = isLeft ? -1 : 1;
+      const s = Math.min(w.w, w.h) * 0.42;
+      ctx.beginPath();
+      ctx.moveTo(cx + dir * s, cy);
+      ctx.lineTo(cx - dir * s * 0.85, cy - s * 0.72);
+      ctx.lineTo(cx - dir * s * 0.85, cy + s * 0.72);
+      ctx.closePath();
+      ctx.fillStyle = lit ? "#4ADE80" : "rgba(74, 222, 128, 0.25)";
+      if (lit) { ctx.shadowColor = "#22C55E"; ctx.shadowBlur = 10; }
+      ctx.fill();
+    } else if (st === "arrow_hollow") {
+      // Photo 4 & Photo 6: Crisp white outlined hollow turn arrow (fills bright emerald when blinking!)
+      const dir = isLeft ? -1 : 1;
+      const aw = w.w * 0.42, ah = w.h * 0.40;
+      ctx.beginPath();
+      ctx.moveTo(cx + dir * aw, cy);
+      ctx.lineTo(cx, cy - ah);
+      ctx.lineTo(cx, cy - ah * 0.44);
+      ctx.lineTo(cx - dir * aw, cy - ah * 0.44);
+      ctx.lineTo(cx - dir * aw, cy + ah * 0.44);
+      ctx.lineTo(cx, cy + ah * 0.44);
+      ctx.lineTo(cx, cy + ah);
+      ctx.closePath();
+      if (lit) {
+        ctx.fillStyle = "#34D399";
+        ctx.shadowColor = "#34D399";
+        ctx.shadowBlur = 12;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+      ctx.strokeStyle = lit ? "#ECFDF5" : "#E2E8F0";
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+    } else if (st === "supra_arrow") {
+      // Photo 5: Recessed dark Supra MK4 rectangular bezel housing with glowing green OEM arrow
+      this.roundRect(ctx, w.x, w.y, w.w, w.h, 8);
+      ctx.fillStyle = "#101216";
+      ctx.fill();
+      ctx.strokeStyle = "#2E333B";
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      const dir = isLeft ? -1 : 1;
+      const aw = w.w * 0.28, ah = w.h * 0.30;
+      ctx.beginPath();
+      ctx.moveTo(cx + dir * aw, cy);
+      ctx.lineTo(cx, cy - ah);
+      ctx.lineTo(cx, cy - ah * 0.45);
+      ctx.lineTo(cx - dir * aw, cy - ah * 0.45);
+      ctx.lineTo(cx - dir * aw, cy + ah * 0.45);
+      ctx.lineTo(cx, cy + ah * 0.45);
+      ctx.lineTo(cx, cy + ah);
+      ctx.closePath();
+      ctx.fillStyle = lit ? "#4ADE80" : "#1B4332";
+      if (lit) { ctx.shadowColor = "#22C55E"; ctx.shadowBlur = 12; }
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /* ==================== REPLICA 1A: CARBON BEZEL & DIAMOND-PLATE DIAL (IMAGE 1 — 1-FOR-1 CLONE) ==================== */
   _drawCarbonDiamondDial(ctx, w, meta, val, accent, settings, sweepFrac = null) {
     const cx = w.x + w.w / 2;
     const cy = w.y + w.h / 2;
@@ -7626,96 +8340,123 @@ class DashCanvasRenderer {
     const sweepA = isMini ? Math.PI * 1.44 : Math.PI * 1.52;
     const curA = startA + pct * sweepA;
 
-    // Carbon-weave outer bezel ring
     ctx.save();
+    // 1. Thick Woven 3K Carbon-Fiber Outer Bezel Ring
     ctx.beginPath();
     ctx.arc(cx, cy, R, 0, Math.PI * 2);
-    const bezG = ctx.createRadialGradient(cx - R * 0.25, cy - R * 0.25, R * 0.75, cx, cy, R);
-    bezG.addColorStop(0, "#64748B");
-    bezG.addColorStop(0.5, "#1E222A");
+    const bezG = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.3, R * 0.72, cx, cy, R);
+    bezG.addColorStop(0, "#71717A");
+    bezG.addColorStop(0.55, "#27272A");
     bezG.addColorStop(1, "#050608");
     ctx.fillStyle = bezG;
     ctx.fill();
-    // Carbon weave hatch ticks on bezel
-    if (!isMini) {
-      for (let i = 0; i < 72; i++) {
-        const a = (i / 72) * Math.PI * 2;
-        ctx.strokeStyle = i % 2 === 0 ? "rgba(255,255,255,0.22)" : "rgba(0,0,0,0.45)";
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(cx + Math.cos(a) * (R - 8), cy + Math.sin(a) * (R - 8));
-        ctx.lineTo(cx + Math.cos(a + 0.04) * (R - 1), cy + Math.sin(a + 0.04) * (R - 1));
-        ctx.stroke();
-      }
-    }
 
-    // Dark recessed dial face
-    const faceR = R - (isMini ? 5 : 10);
-    ctx.beginPath();
-    ctx.arc(cx, cy, faceR, 0, Math.PI * 2);
-    const fg = ctx.createRadialGradient(cx, cy, faceR * 0.1, cx, cy, faceR);
-    fg.addColorStop(0, "#23262D");
-    fg.addColorStop(0.75, "#0B0D11");
-    fg.addColorStop(1, "#040507");
-    ctx.fillStyle = fg;
-    ctx.fill();
-    ctx.strokeStyle = "#475569";
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-
-    // Diamond-plate textured metallic inner disk (only on main dials)
+    // True woven carbon-fiber twill tiles clipped strictly to the outer bezel ring
+    const faceR = R - (isMini ? 6 : 12);
     if (!isMini) {
-      const hubR = faceR * 0.50;
       ctx.save();
       ctx.beginPath();
-      ctx.arc(cx, cy, hubR, 0, Math.PI * 2);
+      ctx.arc(cx, cy, R - 1, 0, Math.PI * 2);
+      ctx.arc(cx, cy, faceR + 1, 0, Math.PI * 2, true);
       ctx.clip();
-      const hg = ctx.createRadialGradient(cx - 10, cy - 10, 4, cx, cy, hubR);
-      hg.addColorStop(0, "#525864");
-      hg.addColorStop(0.6, "#323740");
-      hg.addColorStop(1, "#181B21");
-      ctx.fillStyle = hg;
-      ctx.fillRect(cx - hubR, cy - hubR, hubR * 2, hubR * 2);
-      // Diamond tread bumps
-      ctx.strokeStyle = "rgba(255,255,255,0.22)";
-      ctx.lineWidth = 1.3;
-      for (let gx = cx - hubR; gx < cx + hubR; gx += 10) {
-        for (let gy = cy - hubR; gy < cy + hubR; gy += 10) {
-          const odd = ((Math.round(gx / 10) + Math.round(gy / 10)) % 2) === 0;
-          ctx.beginPath();
-          if (odd) { ctx.moveTo(gx - 3, gy - 2); ctx.lineTo(gx + 3, gy + 2); }
-          else { ctx.moveTo(gx + 3, gy - 2); ctx.lineTo(gx - 3, gy + 2); }
-          ctx.stroke();
+      for (let gx = cx - R; gx < cx + R; gx += 6) {
+        for (let gy = cy - R; gy < cy + R; gy += 6) {
+          const b = ((Math.floor(gx / 6) + Math.floor(gy / 6)) % 4);
+          ctx.fillStyle = b === 0 ? "rgba(255,255,255,0.28)" : b === 1 ? "rgba(180,190,205,0.12)" : "rgba(0,0,0,0.48)";
+          ctx.fillRect(gx, gy, 5, 5);
         }
       }
       ctx.restore();
-      ctx.beginPath();
-      ctx.arc(cx, cy, hubR, 0, Math.PI * 2);
-      ctx.strokeStyle = "#94A3B8";
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
     }
-
-    // Thin crimson red perimeter track arc
     ctx.beginPath();
-    ctx.arc(cx, cy, faceR - 4, startA, startA + sweepA);
-    ctx.strokeStyle = w.color || "#EF4444";
-    ctx.lineWidth = isMini ? 1.5 : 2.2;
+    ctx.arc(cx, cy, R - 0.5, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(255,255,255,0.22)";
+    ctx.lineWidth = 1.2;
     ctx.stroke();
 
-    // Ticks & Numerals
+    // 2. Dark Brushed Recessed Dial Face
+    ctx.beginPath();
+    ctx.arc(cx, cy, faceR, 0, Math.PI * 2);
+    const fg = ctx.createRadialGradient(cx, cy, faceR * 0.12, cx, cy, faceR);
+    fg.addColorStop(0, "#2A2E37");
+    fg.addColorStop(0.55, "#15181E");
+    fg.addColorStop(0.88, "#0A0C10");
+    fg.addColorStop(1, "#040507");
+    ctx.fillStyle = fg;
+    ctx.fill();
+    ctx.strokeStyle = "#64748B";
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
+
+    // Subtle metallic step ring & crimson red hairline perimeter arc
+    ctx.beginPath();
+    ctx.arc(cx, cy, faceR - (isMini ? 3 : 5), startA, startA + sweepA);
+    ctx.strokeStyle = w.color || "#EF4444";
+    ctx.lineWidth = isMini ? 1.8 : 2.2;
+    ctx.stroke();
+
+    // 3. Raised 3D Metallic Diamond-Plate Center Hub (BOTH main & mini dials!)
+    const hubR = faceR * (isMini ? 0.50 : 0.49);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, hubR, 0, Math.PI * 2);
+    ctx.clip();
+    const hg = ctx.createRadialGradient(cx - hubR * 0.25, cy - hubR * 0.25, 4, cx, cy, hubR);
+    hg.addColorStop(0, "#717682");
+    hg.addColorStop(0.55, "#424752");
+    hg.addColorStop(1, "#1C1F26");
+    ctx.fillStyle = hg;
+    ctx.fillRect(cx - hubR, cy - hubR, hubR * 2, hubR * 2);
+    // Authentic orthogonal raised metallic diamond-plate lozenges (shadow + specular highlight!)
+    const step = isMini ? 7 : 9;
+    for (let gx = cx - hubR - step; gx < cx + hubR + step; gx += step) {
+      for (let gy = cy - hubR - step; gy < cy + hubR + step; gy += step) {
+        const odd = ((Math.round(gx / step) + Math.round(gy / step)) % 2) === 0;
+        ctx.save();
+        ctx.translate(gx, gy);
+        ctx.rotate(odd ? Math.PI / 4 : -Math.PI / 4);
+        ctx.fillStyle = "rgba(0,0,0,0.45)";
+        ctx.beginPath(); ctx.ellipse(0.8, 1.0, step * 0.34, step * 0.13, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.34)";
+        ctx.beginPath(); ctx.ellipse(0, 0, step * 0.32, step * 0.12, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+    ctx.beginPath();
+    ctx.arc(cx, cy, hubR, 0, Math.PI * 2);
+    ctx.strokeStyle = "#CBD5E1";
+    ctx.lineWidth = isMini ? 1.1 : 1.5;
+    ctx.stroke();
+
+    // Heavy dark metallic lower spoke bridge (matches Photo 1's iconic diagonal hub arm!)
+    if (!isMini) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(w.channel === "rpm" ? Math.PI * 0.65 : Math.PI * 0.35);
+      ctx.fillStyle = "#181B21";
+      ctx.fillRect(0, -10, faceR * 0.92, 20);
+      ctx.strokeStyle = "#3F4552";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(0, -10, faceR * 0.92, 20);
+      ctx.restore();
+    }
+
+    // 4. Crisp Ticks, Double-Line Accent & Dual-Scale Speedo (MPH + inner km/h!)
     const isRpm = w.channel === "rpm";
+    const isSpd = w.channel === "vss";
     const steps = isMini ? 4 : (isRpm ? 9 : 8);
     const redFrac = Math.max(0, Math.min(1, (redline - min) / Math.max(0.001, max - min)));
     for (let i = 0; i <= steps * 4; i++) {
       const f = i / (steps * 4);
       const a = startA + f * sweepA;
       const major = i % 4 === 0;
-      const inRed = isMini ? (w.channel === "fuel_level" ? f < 0.2 : f > 0.78) : (f >= redFrac);
-      const r1 = faceR - (major ? (isMini ? 11 : 17) : (isMini ? 7 : 10));
-      const r2 = faceR - 4;
-      ctx.strokeStyle = inRed ? "#EF4444" : (major ? "#FFFFFF" : "rgba(226,232,240,0.45)");
-      ctx.lineWidth = major ? (isMini ? 2 : 2.6) : 1;
+      const half = i % 2 === 0;
+      const inRed = isMini ? (w.channel === "fuel_level" ? f <= 0.22 : f >= 0.78) : (isRpm && f >= redFrac);
+      const r1 = faceR - (major ? (isMini ? 11 : 19) : half ? (isMini ? 8 : 13) : (isMini ? 6 : 9));
+      const r2 = faceR - (isMini ? 3 : 5);
+      ctx.strokeStyle = inRed ? "#EF4444" : (major ? "#FFFFFF" : "rgba(226,232,240,0.52)");
+      ctx.lineWidth = major ? (isMini ? 2.1 : 2.8) : 1.1;
       ctx.beginPath();
       ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
       ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
@@ -7731,55 +8472,79 @@ class DashCanvasRenderer {
           txt = isRpm ? String(Math.round(vNum / 1000)) : String(Math.round(vNum));
         }
         if (txt) {
-          const lr = faceR - (isMini ? 19 : 31);
+          const lr = faceR - (isMini ? 18 : 33);
           ctx.fillStyle = inRed ? "#EF4444" : "#FFFFFF";
-          ctx.font = `900 italic ${isMini ? 10 : (isRpm ? 17 : 13.5)}px Inter, sans-serif`;
+          ctx.font = `900 italic ${isMini ? 10 : (isRpm ? 18.5 : 14)}px Inter, sans-serif`;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           ctx.fillText(txt, cx + Math.cos(a) * lr, cy + Math.sin(a) * lr);
         }
+        // Inner km/h secondary scale on Speedometer (exact Photo 1 detail!)
+        if (isSpd && !isMini && vNum > 0) {
+          const kmh = Math.round(vNum * 1.6);
+          const klr = faceR - 51;
+          ctx.fillStyle = "#94A3B8";
+          ctx.font = "700 italic 9px Inter, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(String(kmh), cx + Math.cos(a) * klr, cy + Math.sin(a) * klr);
+        }
       }
     }
 
-    // Mini label or icon at bottom
-    ctx.fillStyle = "#CBD5E1";
-    ctx.font = `800 ${isMini ? 9 : 11}px Inter, sans-serif`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText((w.label || (isRpm ? "x1000" : "MPH")).toUpperCase(), cx, cy + faceR * 0.64);
+    // Bottom icon (Gas Pump / Coolant Thermometer on mini dials, "x1000" on Tach)
+    if (isMini) {
+      this._drawOemIcon(ctx, w.channel === "fuel_level" ? "fuel" : "coolant", cx, cy + faceR * 0.64, 15, "#F8FAFC");
+    } else if (isRpm) {
+      ctx.fillStyle = "#CBD5E1";
+      ctx.font = "800 10px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("x1000", cx - faceR * 0.62, cy + faceR * 0.14);
+    }
 
-    // Glowing Tapered Orange-Red Needle
+    // 5. Faceted 3D Sculpted Crimson-Orange Needle
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(curA);
+    const nLen = faceR - (isMini ? 7 : 10);
+    ctx.fillStyle = "rgba(0,0,0,0.55)";
     ctx.beginPath();
-    ctx.moveTo(-faceR * 0.14, -4);
-    ctx.lineTo(faceR - 8, 0);
-    ctx.lineTo(-faceR * 0.14, 4);
-    ctx.closePath();
-    ctx.fillStyle = w.needle_color || "#FF3B1F";
-    ctx.shadowColor = "#FF3B1F";
-    ctx.shadowBlur = 10;
-    ctx.fill();
+    ctx.moveTo(0, -4.5); ctx.lineTo(nLen, 2); ctx.lineTo(0, 5.5); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#FF6B35";
+    ctx.beginPath();
+    ctx.moveTo(0, -(isMini ? 3 : 4.6)); ctx.lineTo(nLen, 0); ctx.lineTo(0, 0); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = w.needle_color || "#DC2626";
+    ctx.beginPath();
+    ctx.moveTo(0, 0); ctx.lineTo(nLen, 0); ctx.lineTo(0, (isMini ? 3 : 4.6)); ctx.closePath(); ctx.fill();
     ctx.restore();
 
-    // Brushed Conical Metallic Center Cap
-    const capR = isMini ? 9 : 17;
+    // 6. Machined Conical Radial-Brushed Gunmetal Center Cap
+    const capR = isMini ? 10 : 19;
+    ctx.save();
     ctx.beginPath();
     ctx.arc(cx, cy, capR, 0, Math.PI * 2);
-    const cg = ctx.createRadialGradient(cx - 4, cy - 4, 2, cx, cy, capR);
-    cg.addColorStop(0, "#94A3B8");
-    cg.addColorStop(0.55, "#1E293B");
-    cg.addColorStop(1, "#020617");
-    ctx.fillStyle = cg;
-    ctx.fill();
+    ctx.clip();
+    for (let k = 0; k < 12; k++) {
+      const a0 = (k / 12) * Math.PI * 2;
+      const a1 = ((k + 1) / 12) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, capR, a0, a1);
+      ctx.closePath();
+      ctx.fillStyle = (k % 3 === 0) ? "#64748B" : (k % 3 === 1) ? "#27303C" : "#11161D";
+      ctx.fill();
+    }
+    ctx.restore();
+    ctx.beginPath();
+    ctx.arc(cx, cy, capR, 0, Math.PI * 2);
     ctx.strokeStyle = "#475569";
-    ctx.lineWidth = 1.2;
+    ctx.lineWidth = 1.4;
     ctx.stroke();
     ctx.restore();
   }
 
-  /* ==================== REPLICA 1B: SLEEK SEGMENTED RED LED BAR ROW (IMAGE 1) ==================== */
+  /* ==================== REPLICA 1B: SLEEK SEGMENTED RED LED BAR ROW (IMAGE 1 — 1-FOR-1 CLONE) ==================== */
   _drawLedBarSlim(ctx, w, meta, val, accent) {
     const min = w.min ?? meta.min ?? 0;
     const max = w.max ?? meta.max ?? 100;
@@ -7787,43 +8552,53 @@ class DashCanvasRenderer {
     const col = w.color || "#EF4444";
 
     ctx.save();
-    // Top text row: Label (left) · Live Value (center-right) · Unit (far right)
-    const ty = w.y + Math.min(13, w.h * 0.34);
+    // Subtle dark backing strip behind label/value row so dots never interfere with crisp text
+    ctx.fillStyle = "rgba(0, 0, 0, 0.58)";
+    ctx.fillRect(w.x, w.y, w.w, Math.max(18, w.h * 0.48));
+    const ty = w.y + Math.min(10, w.h * 0.26);
     ctx.textBaseline = "middle";
-    ctx.font = "800 10.5px Inter, sans-serif";
+    ctx.font = "700 10.5px Inter, sans-serif";
     ctx.fillStyle = "#CBD5E1";
     ctx.textAlign = "left";
-    ctx.fillText((w.label || meta.short).toUpperCase(), w.x + 2, ty);
+    ctx.fillText(w.label || meta.short, w.x + 2, ty);
 
-    ctx.font = "900 13px 'Cascadia Code', Consolas, monospace";
+    ctx.font = "900 13.5px 'Cascadia Code', Consolas, monospace";
     ctx.fillStyle = "#FFFFFF";
-    ctx.textAlign = "right";
-    ctx.fillText(this.fmtValue(w.channel, val), w.x + w.w - 30, ty);
+    ctx.textAlign = "left";
+    ctx.fillText(this.fmtValue(w.channel, val), w.x + w.w * 0.50, ty);
 
-    ctx.font = "700 9.5px Inter, sans-serif";
+    ctx.font = "700 10px Inter, sans-serif";
     ctx.fillStyle = "#94A3B8";
     ctx.textAlign = "right";
-    ctx.fillText(meta.unit || "", w.x + w.w - 2, ty);
+    const uStr = w.channel === "afr1" ? "" : (meta.unit || "");
+    if (uStr) ctx.fillText(uStr, w.x + w.w - 2, ty);
 
-    // Segmented horizontal LED bar below text
-    const segs = 22;
-    const barY = w.y + Math.max(18, w.h * 0.56);
-    const barH = Math.max(7, w.h - (barY - w.y) - 3);
-    const gap = 2.2;
+    const segs = 24;
+    const barY = w.y + Math.max(19, w.h * 0.52);
+    const barH = Math.max(9, w.h - (barY - w.y) - 3);
+    const gap = 1.8;
     const sw = (w.w - 4 - gap * (segs - 1)) / segs;
     const lit = Math.round(pct * segs);
     for (let i = 0; i < segs; i++) {
       const sx = w.x + 2 + i * (sw + gap);
       const on = i < lit;
-      ctx.fillStyle = on ? col : "#262A32";
-      if (on) { ctx.shadowColor = col; ctx.shadowBlur = 6; }
-      ctx.fillRect(sx, barY, sw, barH);
-      ctx.shadowBlur = 0;
+      if (on) {
+        ctx.fillStyle = col;
+        ctx.shadowColor = col;
+        ctx.shadowBlur = 6;
+        ctx.fillRect(sx, barY, sw, barH);
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "rgba(255,255,255,0.28)";
+        ctx.fillRect(sx, barY, sw, 2);
+      } else {
+        ctx.fillStyle = "#292D36";
+        ctx.fillRect(sx, barY, sw, barH);
+      }
     }
     ctx.restore();
   }
 
-  /* ==================== REPLICA 2: CLASSIC 80s EURO MATTE-BLACK AMBER-NEEDLE DIAL (IMAGE 2) ==================== */
+  /* ==================== REPLICA 2: CLASSIC 80s EURO MATTE-BLACK AMBER-NEEDLE DIAL (IMAGE 2 — 1-FOR-1 CLONE) ==================== */
   _drawEuroAnalogDial(ctx, w, meta, val, sim, accent, settings, sweepFrac = null) {
     const cx = w.x + w.w / 2;
     const cy = w.y + w.h / 2;
@@ -7831,89 +8606,113 @@ class DashCanvasRenderer {
     const isMini = R < 76;
     const min = w.min ?? meta.min ?? 0;
     const max = w.max ?? meta.max ?? 100;
-    const redline = w.redline ?? max * 0.86;
+    const redline = w.redline ?? max * 0.80;
     const pct = sweepFrac != null ? sweepFrac : Math.max(0, Math.min(1, (val - min) / Math.max(0.001, max - min)));
-    const startA = isMini ? Math.PI * 1.12 : Math.PI * 0.78;
-    const sweepA = isMini ? Math.PI * 0.76 : Math.PI * 1.44;
+    const startA = isMini ? Math.PI * 1.15 : Math.PI * 0.78;
+    const sweepA = isMini ? Math.PI * 0.70 : Math.PI * 1.44;
     const curA = startA + pct * sweepA;
 
     ctx.save();
-    // Deep recessed matte-black circular bezel
     ctx.beginPath();
     ctx.arc(cx, cy, R, 0, Math.PI * 2);
-    ctx.fillStyle = "#111316";
+    const rg = ctx.createLinearGradient(cx, cy - R, cx, cy + R);
+    rg.addColorStop(0, "#121417");
+    rg.addColorStop(0.5, "#1E2126");
+    rg.addColorStop(1, "#3A3F47");
+    ctx.fillStyle = rg;
     ctx.fill();
-    ctx.strokeStyle = "#3A3F47";
-    ctx.lineWidth = 2.2;
-    ctx.stroke();
 
+    const faceR = R - (isMini ? 4 : 6);
     ctx.beginPath();
-    ctx.arc(cx, cy, R - 4, 0, Math.PI * 2);
-    ctx.fillStyle = "#0D0F12";
+    ctx.arc(cx, cy, faceR, 0, Math.PI * 2);
+    const fg = ctx.createRadialGradient(cx, cy - faceR * 0.2, 4, cx, cy, faceR);
+    fg.addColorStop(0, "#16181C");
+    fg.addColorStop(1, "#0B0D10");
+    ctx.fillStyle = fg;
     ctx.fill();
+    ctx.strokeStyle = "#040506";
+    ctx.lineWidth = 2;
+    ctx.stroke();
 
     const isRpm = w.channel === "rpm";
     const isSpd = w.channel === "vss";
-    const faceR = R - 6;
 
     if (isMini) {
-      // Authentic 80s Euro Mini Corner Pod (top arc, bright amber needle, red danger block)
       const segs = 16;
       for (let i = 0; i <= segs; i++) {
         const f = i / segs;
         const a = startA + f * sweepA;
         const major = i % 4 === 0;
-        const inRed = (w.channel === "fuel_level" || w.channel === "oil_psi") ? f <= 0.14 : (w.channel === "batt" ? (f <= 0.14 || f >= 0.86) : f >= 0.86);
+        const inRed = (w.channel === "fuel_level" || w.channel === "oil_psi")
+          ? f <= 0.12
+          : (w.channel === "batt" ? (f <= 0.12 || f >= 0.88) : f >= 0.88);
         ctx.strokeStyle = inRed ? "#EF4444" : "#F8FAFC";
-        ctx.lineWidth = inRed ? 3.4 : (major ? 2.2 : 1.3);
+        ctx.lineWidth = inRed ? 4.2 : (major ? 2.4 : 1.4);
         ctx.beginPath();
-        ctx.moveTo(cx + Math.cos(a) * (faceR - (major ? 12 : 8)), cy + Math.sin(a) * (faceR - (major ? 12 : 8)));
-        ctx.lineTo(cx + Math.cos(a) * (faceR - 2), cy + Math.sin(a) * (faceR - 2));
+        ctx.moveTo(cx + Math.cos(a) * (faceR - (major ? 14 : 10)), cy + Math.sin(a) * (faceR - (major ? 14 : 10)));
+        ctx.lineTo(cx + Math.cos(a) * (faceR - 3), cy + Math.sin(a) * (faceR - 3));
         ctx.stroke();
       }
-      // Corner E/F, C/H, 0/80, 10/16 labels
-      ctx.fillStyle = "#E2E8F0";
-      ctx.font = "800 12px Inter, sans-serif";
+
+      if (w.channel === "clt") {
+        this._drawOemIcon(ctx, "coolant", cx, cy - faceR * 0.28, 15, val > 210 ? "#EF4444" : "rgba(239, 68, 68, 0.45)");
+      }
+
+      const divY = cy + 2;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(cx - faceR, cy - faceR, faceR * 2, faceR + 2);
+      ctx.clip();
+      const pivotY = cy + faceR * 0.34;
+      ctx.translate(cx, pivotY);
+      ctx.rotate(curA);
+      ctx.fillStyle = w.needle_color || "#FBBF24";
+      ctx.beginPath();
+      ctx.moveTo(0, -2.2);
+      ctx.lineTo(faceR * 1.12, -0.7);
+      ctx.lineTo(faceR * 1.12, 0.7);
+      ctx.lineTo(0, 2.2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.32)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(cx - faceR * 0.88, divY);
+      ctx.lineTo(cx + faceR * 0.88, divY);
+      ctx.stroke();
+
+      ctx.fillStyle = "#F1F5F9";
+      ctx.font = "800 13px Inter, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       const loTxt = w.channel === "fuel_level" ? "E" : w.channel === "clt" ? "C" : String(Math.round(min));
       const hiTxt = w.channel === "fuel_level" ? "F" : w.channel === "clt" ? "H" : String(Math.round(max));
-      ctx.fillText(loTxt, cx - faceR * 0.64, cy + 4);
-      ctx.fillText(hiTxt, cx + faceR * 0.64, cy + 4);
-      ctx.font = "800 13px Inter, sans-serif";
-      ctx.fillText((w.label || meta.short).toUpperCase(), cx, cy + 6);
-      ctx.fillStyle = "#94A3B8";
-      ctx.font = "700 11px 'Cascadia Code', monospace";
-      ctx.fillText(`${this.fmtValue(w.channel, val)} ${meta.unit || ""}`.trim(), cx, cy + faceR * 0.44);
+      ctx.fillText(loTxt, cx - faceR * 0.68, divY + 14);
+      ctx.fillText(hiTxt, cx + faceR * 0.68, divY + 14);
+      ctx.font = "700 13.5px Inter, sans-serif";
+      ctx.fillText((w.label || meta.short).toUpperCase(), cx, divY + 14);
 
-      // Amber-yellow thin needle pivoting from bottom-center
-      const pivotY = cy + faceR * 0.36;
-      ctx.save();
-      ctx.translate(cx, pivotY);
-      ctx.rotate(curA);
-      ctx.strokeStyle = w.needle_color || "#FBBF24";
-      ctx.lineWidth = 2.8;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(faceR * 0.94, 0);
-      ctx.stroke();
-      ctx.restore();
+      const iconKind = w.channel === "fuel_level" ? "fuel" : w.channel === "clt" ? "coolant" : w.channel === "oil_psi" ? "oil" : "battery";
+      this._drawOemIcon(ctx, iconKind, cx, divY + 38, 18, "#E2E8F0");
       ctx.restore();
       return;
     }
 
-    // Main Euro Big Tach / Speedo with high-density white tick marks
-    const majors = isRpm ? 8 : 10;
+    const majors = 8;
+    const subPerMajor = 10;
+    const totalTicks = majors * subPerMajor;
     const redFrac = Math.max(0, Math.min(1, (redline - min) / Math.max(0.001, max - min)));
-    for (let i = 0; i <= majors * 5; i++) {
-      const f = i / (majors * 5);
+    for (let i = 0; i <= totalTicks; i++) {
+      const f = i / totalTicks;
       const a = startA + f * sweepA;
-      const major = i % 5 === 0;
+      const major = i % subPerMajor === 0;
+      const mid = i % (subPerMajor / 2) === 0;
       const inRed = isRpm && f >= redFrac;
       ctx.strokeStyle = inRed ? "#EF4444" : "#F8FAFC";
-      ctx.lineWidth = major ? 2.4 : 1.1;
-      const r1 = faceR - (major ? 16 : 9);
+      ctx.lineWidth = major ? 2.4 : mid ? 1.6 : 0.95;
+      const r1 = faceR - (major ? 16 : mid ? 12 : 8.5);
       ctx.beginPath();
       ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
       ctx.lineTo(cx + Math.cos(a) * (faceR - 2), cy + Math.sin(a) * (faceR - 2));
@@ -7922,72 +8721,91 @@ class DashCanvasRenderer {
       if (major) {
         const vNum = min + f * (max - min);
         const txt = isRpm ? String(Math.round(vNum / 100)) : String(Math.round(vNum));
-        const lr = faceR - 30;
+        const lr = faceR - 32;
         ctx.fillStyle = "#F8FAFC";
-        ctx.font = "700 15px Inter, sans-serif";
+        ctx.font = "600 15.5px Inter, sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(txt, cx + Math.cos(a) * lr, cy + Math.sin(a) * lr);
       }
     }
 
-    // Mechanical rolling Odometer & Trip windows on Speedo
     if (isSpd) {
-      const drawDrum = (dy, str) => {
-        const dw = str.length * 11 + 8;
-        ctx.fillStyle = "#040507";
-        ctx.fillRect(cx - dw / 2, dy - 8, dw, 16);
+      const drawDrum = (dy, str, hasTenth) => {
+        const chars = str.split("");
+        const cellW = 13;
+        const dw = chars.length * cellW;
+        const x0 = cx - dw / 2;
+        ctx.fillStyle = "#030406";
+        ctx.fillRect(x0 - 2, dy - 9, dw + 4, 18);
+        chars.forEach((ch, idx) => {
+          const rx = x0 + idx * cellW;
+          const isTenth = hasTenth && idx === chars.length - 1;
+          const cg = ctx.createLinearGradient(rx, dy - 8, rx, dy + 8);
+          if (isTenth) {
+            cg.addColorStop(0, "#94A3B8"); cg.addColorStop(0.5, "#F8FAFC"); cg.addColorStop(1, "#64748B");
+          } else {
+            cg.addColorStop(0, "#050608"); cg.addColorStop(0.5, "#1E2228"); cg.addColorStop(1, "#050608");
+          }
+          ctx.fillStyle = cg;
+          ctx.fillRect(rx + 0.6, dy - 8, cellW - 1.2, 16);
+          ctx.fillStyle = isTenth ? "#0F172A" : "#F8FAFC";
+          ctx.font = "800 11px 'Cascadia Code', monospace";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(ch, rx + cellW / 2, dy + 0.5);
+        });
         ctx.strokeStyle = "#334155";
         ctx.lineWidth = 1;
-        ctx.strokeRect(cx - dw / 2, dy - 8, dw, 16);
-        ctx.fillStyle = "#F8FAFC";
-        ctx.font = "800 11px 'Cascadia Code', monospace";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(str, cx, dy);
+        ctx.strokeRect(x0 - 2, dy - 9, dw + 4, 18);
       };
-      drawDrum(cy - 26, "042143");
-      drawDrum(cy + 30, (sim.values.trip_miles || 42.8).toFixed(1).padStart(5, "0"));
+      drawDrum(cy - 28, "915600", false);
+      drawDrum(cy + 30, (sim.values.trip_miles || 6435.4).toFixed(1).replace(".", ""), true);
     }
 
-    // Crisp bottom label ("RPM x100 ELECTRONIC" / "MPH ELECTRONIC")
     ctx.fillStyle = "#E2E8F0";
-    ctx.font = "700 11px Inter, sans-serif";
+    ctx.font = "600 11.5px Inter, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(isRpm ? "RPM ×100" : "MPH", cx, cy + faceR * 0.56);
     ctx.fillStyle = "#94A3B8";
-    ctx.font = "700 8px Inter, sans-serif";
-    ctx.fillText("ELECTRONIC", cx, cy + faceR * 0.68);
+    ctx.font = "700 7.5px Inter, sans-serif";
+    ctx.fillText("ELECTRONIC", cx, cy + faceR * 0.67);
 
-    // Classic Bright Amber-Yellow Thin Needle
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(curA);
-    ctx.strokeStyle = w.needle_color || "#FBBF24";
-    ctx.lineWidth = 3.2;
-    ctx.lineCap = "round";
+    ctx.fillStyle = "rgba(0,0,0,0.45)";
+    ctx.fillRect(-24, 1, faceR + 18, 3);
+    const ng = ctx.createLinearGradient(-22, 0, faceR - 4, 0);
+    ng.addColorStop(0, "#D97706");
+    ng.addColorStop(0.5, w.needle_color || "#FBBF24");
+    ng.addColorStop(1, "#FEF08A");
+    ctx.fillStyle = ng;
     ctx.beginPath();
-    ctx.moveTo(-22, 0);
-    ctx.lineTo(faceR - 6, 0);
-    ctx.stroke();
+    ctx.moveTo(-24, -2.4);
+    ctx.lineTo(faceR - 5, -0.9);
+    ctx.lineTo(faceR - 5, 0.9);
+    ctx.lineTo(-24, 2.4);
+    ctx.closePath();
+    ctx.fill();
     ctx.restore();
 
-    // Matte black center hub
     ctx.beginPath();
-    ctx.arc(cx, cy, 13, 0, Math.PI * 2);
-    ctx.fillStyle = "#181B20";
+    ctx.arc(cx, cy, 14, 0, Math.PI * 2);
+    ctx.fillStyle = "#171A1F";
     ctx.fill();
-    ctx.strokeStyle = "#090B0E";
+    ctx.strokeStyle = "#080A0C";
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.restore();
   }
 
-  /* ==================== REPLICA 3A/3D: VICE CITY NEON / PASTEL BEACH DIAL (IMAGE 3) ==================== */
+  /* ==================== REPLICA 3A/3C/3D: VICE CITY NEON / OCEAN DRIVE / PASTEL BEACH DIAL (IMAGE 3 — 1-FOR-1 CLONE) ==================== */
   _drawViceNeonDial(ctx, w, meta, val, sim, accent, settings, sweepFrac = null) {
     const cx = w.x + w.w / 2;
     const cy = w.y + w.h / 2;
     const R = Math.min(w.w, w.h) / 2 - 3;
+    const isMini = R < 54;
     const isLight = (w.bg_color || "").toUpperCase().startsWith("#F") || (w.bg_color || "").toUpperCase() === "#FFFFFF";
     const outerCol = w.color || "#EC4899";
     const innerCol = w.bezel_color || "#22D3EE";
@@ -8000,33 +8818,74 @@ class DashCanvasRenderer {
     const curA = startA + pct * sweepA;
 
     ctx.save();
-    // Outer Dial Face (Dark Translucent Neon OR Bright Pearl-White Beach Day)
     ctx.beginPath();
     ctx.arc(cx, cy, R, 0, Math.PI * 2);
-    ctx.fillStyle = isLight ? "rgba(255, 255, 255, 0.94)" : "rgba(10, 6, 24, 0.88)";
-    ctx.fill();
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = outerCol;
-    if (!isLight) { ctx.shadowColor = outerCol; ctx.shadowBlur = 16; }
-    ctx.stroke();
-    ctx.shadowBlur = 0;
+    if (isLight) {
+      ctx.fillStyle = "#FFFFFF";
+      ctx.shadowColor = "rgba(244, 114, 182, 0.45)";
+      ctx.shadowBlur = 12;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.lineWidth = 4.5;
+      ctx.strokeStyle = outerCol;
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = "rgba(8, 5, 22, 0.90)";
+      ctx.fill();
+      ctx.lineWidth = isMini ? 2.2 : 4.2;
+      ctx.strokeStyle = outerCol;
+      ctx.shadowColor = outerCol;
+      ctx.shadowBlur = isMini ? 8 : 18;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R - (isMini ? 4 : 6.5), 0, Math.PI * 2);
+      ctx.strokeStyle = innerCol;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
 
-    // Inner glowing cyan/teal ring
+    if (isMini) {
+      for (let i = 0; i <= 12; i++) {
+        const a = startA + (i / 12) * sweepA;
+        const maj = i % 3 === 0;
+        ctx.strokeStyle = i >= 10 ? "#F43F5E" : "#67E8F9";
+        ctx.lineWidth = maj ? 1.8 : 0.9;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * (R - (maj ? 9 : 6)), cy + Math.sin(a) * (R - (maj ? 9 : 6)));
+        ctx.lineTo(cx + Math.cos(a) * (R - 3), cy + Math.sin(a) * (R - 3));
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#67E8F9";
+      ctx.font = "800 8px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText((w.label || meta.short).toUpperCase(), cx, cy + R * 0.48);
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(curA);
+      ctx.strokeStyle = "#F472B6";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-4, 0); ctx.lineTo(R - 8, 0); ctx.stroke();
+      ctx.restore();
+      ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI * 2); ctx.fillStyle = "#22D3EE"; ctx.fill();
+      ctx.restore();
+      return;
+    }
+
     ctx.beginPath();
-    ctx.arc(cx, cy, R * 0.64, 0, Math.PI * 2);
-    ctx.strokeStyle = isLight ? "#67E8F9" : innerCol;
+    ctx.arc(cx, cy, R * 0.62, 0, Math.PI * 2);
+    ctx.strokeStyle = isLight ? "#99F6E4" : innerCol;
     ctx.lineWidth = 1.8;
     ctx.stroke();
 
-    // Redline wedge on Beach Day / Neon dial
     const redFrac = Math.max(0, Math.min(1, (redline - min) / Math.max(0.001, max - min)));
     ctx.beginPath();
-    ctx.arc(cx, cy, R - 10, startA + redFrac * sweepA, startA + sweepA);
+    ctx.arc(cx, cy, R - 13, startA + redFrac * sweepA, startA + sweepA);
     ctx.strokeStyle = "#F43F5E";
-    ctx.lineWidth = 7;
+    ctx.lineWidth = 11;
     ctx.stroke();
 
-    // Ticks & Numerals
     const isRpm = w.channel === "rpm";
     const majors = 8;
     for (let i = 0; i <= majors * 4; i++) {
@@ -8034,42 +8893,45 @@ class DashCanvasRenderer {
       const a = startA + f * sweepA;
       const major = i % 4 === 0;
       const inRed = f >= redFrac;
-      ctx.strokeStyle = inRed ? "#F43F5E" : (isLight ? "#0F172A" : (major ? "#FFFFFF" : "rgba(244,114,182,0.55)"));
+      ctx.strokeStyle = inRed ? "#F43F5E" : (isLight ? "#1E293B" : (major ? "#FFFFFF" : "rgba(244,114,182,0.58)"));
       ctx.lineWidth = major ? 2.4 : 1;
-      const r1 = R - (major ? 16 : 10);
+      const r1 = R - (major ? 18 : 11);
       ctx.beginPath();
       ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
-      ctx.lineTo(cx + Math.cos(a) * (R - 5), cy + Math.sin(a) * (R - 5));
+      ctx.lineTo(cx + Math.cos(a) * (R - 6), cy + Math.sin(a) * (R - 6));
       ctx.stroke();
 
       if (major) {
         const vNum = min + f * (max - min);
         const txt = isRpm ? String(Math.round(vNum / 1000)) : String(Math.round(vNum));
-        const lr = R - 28;
+        const lr = R - 30;
         ctx.fillStyle = inRed ? "#F43F5E" : (isLight ? "#0F172A" : "#F8FAFC");
-        ctx.font = `900 ${isRpm ? 15 : 12.5}px Inter, sans-serif`;
+        ctx.font = `900 ${isRpm ? 15.5 : 13}px Inter, sans-serif`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(txt, cx + Math.cos(a) * lr, cy + Math.sin(a) * lr);
       }
     }
 
-    // Center subtitle
     ctx.fillStyle = isLight ? "#64748B" : "#67E8F9";
     ctx.font = "800 9.5px Inter, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(isRpm ? "×1000 RPM" : "MPH", cx, cy - R * 0.28);
 
-    // Embedded Dual Mini Digital Windows at Bottom of Dial (Exact Image 3 signature!)
-    const boxW = R * 0.98;
+    const boxW = R * 0.88;
     const boxH = 34;
     const bx = cx - boxW / 2;
-    const by = cy + R * 0.34;
+    const by = cy + R * 0.38;
     this.roundRect(ctx, bx, by, boxW, boxH, 6);
-    ctx.fillStyle = isLight ? "rgba(241, 245, 249, 0.95)" : "rgba(6, 12, 28, 0.92)";
+    ctx.fillStyle = isLight ? "rgba(241, 245, 249, 0.96)" : "rgba(5, 10, 26, 0.94)";
     ctx.fill();
     ctx.strokeStyle = isLight ? "#CBD5E1" : innerCol;
-    ctx.lineWidth = 1.2;
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx, by + 4); ctx.lineTo(cx, by + boxH - 4);
+    ctx.strokeStyle = isLight ? "#CBD5E1" : "rgba(34, 211, 238, 0.45)";
+    ctx.lineWidth = 1;
     ctx.stroke();
 
     const chA = isRpm ? "boost_psi" : "oil_psi";
@@ -8083,21 +8945,20 @@ class DashCanvasRenderer {
     ctx.textBaseline = "middle";
     ctx.font = "800 8px Inter, sans-serif";
     ctx.fillStyle = isLight ? "#0284C7" : "#22D3EE";
-    ctx.fillText(lblA, bx + boxW * 0.25, by + 9);
-    ctx.fillText(lblB, bx + boxW * 0.75, by + 9);
-    ctx.font = "900 13px 'Cascadia Code', monospace";
+    ctx.fillText(lblA, bx + boxW * 0.25, by + 9.5);
+    ctx.fillText(lblB, bx + boxW * 0.75, by + 9.5);
+    ctx.font = "900 13.5px 'Cascadia Code', monospace";
     ctx.fillStyle = isLight ? "#0F172A" : "#FFFFFF";
-    ctx.fillText(vA, bx + boxW * 0.25, by + 23);
-    ctx.fillText(vB, bx + boxW * 0.75, by + 23);
+    ctx.fillText(vA, bx + boxW * 0.25, by + 24);
+    ctx.fillText(vB, bx + boxW * 0.75, by + 24);
 
-    // Tapered Vice Needle
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(curA);
     ctx.beginPath();
-    ctx.moveTo(-12, -3);
+    ctx.moveTo(-12, -2.8);
     ctx.lineTo(R - 14, 0);
-    ctx.lineTo(-12, 3);
+    ctx.lineTo(-12, 2.8);
     ctx.closePath();
     ctx.fillStyle = w.needle_color || (isLight ? "#EC4899" : "#FFFFFF");
     if (!isLight) { ctx.shadowColor = outerCol; ctx.shadowBlur = 10; }
@@ -8105,9 +8966,12 @@ class DashCanvasRenderer {
     ctx.restore();
 
     ctx.beginPath();
-    ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+    ctx.arc(cx, cy, 8.5, 0, Math.PI * 2);
     ctx.fillStyle = isLight ? "#334155" : outerCol;
     ctx.fill();
+    ctx.strokeStyle = "#FFFFFF";
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
     ctx.restore();
   }
 
@@ -8118,7 +8982,7 @@ class DashCanvasRenderer {
     const col = w.color || "#FACC15";
     const cy = w.y + w.h / 2;
     const step = w.w / 5;
-    const r = Math.min(w.h * 0.42, step * 0.36);
+    const r = Math.min(w.h * 0.44, step * 0.38);
 
     ctx.save();
     for (let i = 0; i < 5; i++) {
@@ -8139,8 +9003,8 @@ class DashCanvasRenderer {
         ctx.fill();
         ctx.shadowBlur = 0;
       } else {
-        ctx.strokeStyle = "rgba(148,163,184,0.65)";
-        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = "rgba(148,163,184,0.72)";
+        ctx.lineWidth = 1.7;
         ctx.stroke();
       }
     }
@@ -8153,6 +9017,7 @@ class DashCanvasRenderer {
     const max = w.max ?? meta.max ?? 100;
     const pct = Math.max(0, Math.min(1, (val - min) / Math.max(0.001, max - min)));
     const col = w.color || "#22D3EE";
+    const isLight = (settings.bg_style === "vice_beach_day");
     const cx = w.x + w.w / 2;
     const barW = Math.min(14, w.w - 8);
     const topY = w.y + 18;
@@ -8161,21 +9026,20 @@ class DashCanvasRenderer {
 
     ctx.save();
     this.roundRect(ctx, cx - barW / 2, topY, barW, barH, barW / 2);
-    ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
+    ctx.fillStyle = isLight ? "rgba(255, 255, 255, 0.90)" : "rgba(12, 8, 28, 0.80)";
     ctx.fill();
-    ctx.strokeStyle = col;
-    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = isLight ? "#475569" : col;
+    ctx.lineWidth = 1.5;
     ctx.stroke();
 
     const fillH = Math.max(4, barH * pct);
     this.roundRect(ctx, cx - barW / 2 + 2, botY - fillH + 2, barW - 4, Math.max(2, fillH - 4), barW / 2);
     ctx.fillStyle = col;
-    ctx.shadowColor = col;
-    ctx.shadowBlur = 8;
+    if (!isLight) { ctx.shadowColor = col; ctx.shadowBlur = 8; }
     ctx.fill();
     ctx.shadowBlur = 0;
 
-    ctx.fillStyle = settings.theme_text || "#FFFFFF";
+    ctx.fillStyle = isLight ? "#0F172A" : "#FFFFFF";
     ctx.font = "900 9px Inter, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -8184,7 +9048,7 @@ class DashCanvasRenderer {
     ctx.restore();
   }
 
-  /* ==================== REPLICA 3E: VICE HEAT LEVEL TACTICAL RADAR + GREEN RPM ARC (IMAGE 3B) ==================== */
+  /* ==================== REPLICA 3E: VICE HEAT LEVEL TACTICAL RADAR + GREEN RPM ARC (IMAGE 3B — 1-FOR-1 CLONE) ==================== */
   _drawViceRadarRpm(ctx, w, sim, accent, sweepFrac = null) {
     const cx = w.x + w.w / 2;
     const cy = w.y + w.h / 2;
@@ -8193,46 +9057,51 @@ class DashCanvasRenderer {
     const pct = sweepFrac != null ? sweepFrac : Math.max(0, Math.min(1, rpm / 8000));
 
     ctx.save();
-    // Tactical night-city mini-map circle inside the RPM ring
     const mapR = R - 18;
     ctx.save();
     ctx.beginPath();
     ctx.arc(cx, cy, mapR, 0, Math.PI * 2);
-    ctx.fillStyle = "#162033";
+    ctx.fillStyle = "#162236";
     ctx.fill();
     ctx.clip();
-    // Bay water on right side
-    ctx.fillStyle = "#0C3B5E";
+    ctx.fillStyle = "#0E4B68";
     ctx.beginPath();
-    ctx.moveTo(cx + mapR * 0.15, cy - mapR);
-    ctx.quadraticCurveTo(cx + mapR * 0.05, cy, cx + mapR * 0.35, cy + mapR);
+    ctx.moveTo(cx + mapR * 0.16, cy - mapR);
+    ctx.quadraticCurveTo(cx + mapR * 0.04, cy - mapR * 0.1, cx + mapR * 0.34, cy + mapR * 0.55);
+    ctx.quadraticCurveTo(cx + mapR * 0.15, cy + mapR * 0.85, cx + mapR * 0.45, cy + mapR);
     ctx.lineTo(cx + mapR, cy + mapR);
     ctx.lineTo(cx + mapR, cy - mapR);
     ctx.closePath();
     ctx.fill();
-    // City street grid
     ctx.strokeStyle = "rgba(148,163,184,0.22)";
     ctx.lineWidth = 1;
-    for (let g = -mapR; g <= mapR; g += 16) {
+    for (let g = -mapR; g <= mapR; g += 14) {
       ctx.beginPath(); ctx.moveTo(cx + g, cy - mapR); ctx.lineTo(cx + g, cy + mapR); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(cx - mapR, cy + g); ctx.lineTo(cx + mapR, cy + g); ctx.stroke();
     }
-    // Glowing gold route line & player arrow
     ctx.strokeStyle = "#F59E0B";
-    ctx.lineWidth = 2.6;
+    ctx.lineWidth = 2.8;
     ctx.beginPath();
-    ctx.moveTo(cx - 46, cy + 40);
-    ctx.lineTo(cx - 6, cy - 8);
-    ctx.lineTo(cx + 22, cy - 86);
+    ctx.moveTo(cx - 56, cy + 44);
+    ctx.lineTo(cx - 8, cy - 4);
+    ctx.lineTo(cx + 18, cy - 92);
     ctx.stroke();
+    ctx.fillStyle = "#FACC15"; ctx.beginPath(); ctx.arc(cx - 38, cy - 26, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#38BDF8"; ctx.fillRect(cx - 48, cy + 28, 7, 7);
+    ctx.fillStyle = "#EC4899"; ctx.beginPath(); ctx.arc(cx + 22, cy + 36, 4.5, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "#FFFFFF";
     ctx.beginPath();
-    ctx.moveTo(cx, cy - 9); ctx.lineTo(cx + 7, cy + 7); ctx.lineTo(cx, cy + 3); ctx.lineTo(cx - 7, cy + 7);
+    ctx.moveTo(cx, cy - 10); ctx.lineTo(cx + 7, cy + 7); ctx.lineTo(cx, cy + 3); ctx.lineTo(cx - 7, cy + 7);
     ctx.closePath();
     ctx.fill();
     ctx.restore();
 
-    // Segmented Bright Green Outer RPM Arc
+    ctx.beginPath();
+    ctx.arc(cx, cy, mapR, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(148,163,184,0.35)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
     const segs = 28;
     const startA = Math.PI * 0.68;
     const sweepA = Math.PI * 1.64;
@@ -8245,7 +9114,7 @@ class DashCanvasRenderer {
       ctx.beginPath();
       ctx.arc(cx, cy, R - 7, a0, a1);
       ctx.strokeStyle = on ? segCol : "rgba(51, 65, 85, 0.45)";
-      ctx.lineWidth = 10;
+      ctx.lineWidth = 11;
       if (on) { ctx.shadowColor = segCol; ctx.shadowBlur = 10; }
       ctx.stroke();
       ctx.shadowBlur = 0;
@@ -8253,7 +9122,7 @@ class DashCanvasRenderer {
     ctx.restore();
   }
 
-  /* ==================== REPLICA 4A: BRUSHED SILVER & PURPLE RING BOWTIE DIAL (IMAGE 4) ==================== */
+  /* ==================== REPLICA 4A: BRUSHED SILVER & PURPLE RING BOWTIE DIAL (IMAGE 4 — 1-FOR-1 CLONE) ==================== */
   _drawSilverPurpleDial(ctx, w, meta, val, accent, settings, sweepFrac = null) {
     const cx = w.x + w.w / 2;
     const cy = w.y + w.h / 2;
@@ -8268,7 +9137,6 @@ class DashCanvasRenderer {
     const ringCol = w.color || "#9333EA";
 
     ctx.save();
-    // Outer crisp white + electric purple double ring
     ctx.beginPath();
     ctx.arc(cx, cy, R, 0, Math.PI * 2);
     ctx.fillStyle = "#F8FAFC";
@@ -8278,30 +9146,59 @@ class DashCanvasRenderer {
     ctx.fillStyle = ringCol;
     ctx.fill();
 
-    // Sunburst Brushed Silver Metallic Face
-    const faceR = R - 8;
+    const faceR = R - 8.5;
+    ctx.save();
     ctx.beginPath();
     ctx.arc(cx, cy, faceR, 0, Math.PI * 2);
-    const sg = ctx.createLinearGradient(cx - faceR, cy - faceR, cx + faceR, cy + faceR);
-    sg.addColorStop(0, "#FFFFFF");
-    sg.addColorStop(0.28, "#CBD5E1");
-    sg.addColorStop(0.50, "#F8FAFC");
-    sg.addColorStop(0.75, "#CBD5E1");
-    sg.addColorStop(1, "#FFFFFF");
-    ctx.fillStyle = sg;
-    ctx.fill();
+    ctx.clip();
+    const wedgeCols = ["#FFFFFF", "#E2E8F0", "#CBD5E1", "#E2E8F0", "#FFFFFF", "#F1F5F9", "#CBD5E1", "#E2E8F0"];
+    for (let k = 0; k < 16; k++) {
+      const a0 = (k / 16) * Math.PI * 2 - 0.35;
+      const a1 = ((k + 1.05) / 16) * Math.PI * 2 - 0.35;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, faceR + 2, a0, a1);
+      ctx.closePath();
+      ctx.fillStyle = wedgeCols[k % wedgeCols.length];
+      ctx.fill();
+    }
+    const rad = ctx.createRadialGradient(cx, cy, 4, cx, cy, faceR);
+    rad.addColorStop(0, "rgba(255,255,255,0.65)");
+    rad.addColorStop(0.55, "rgba(255,255,255,0.08)");
+    rad.addColorStop(1, "rgba(100,116,139,0.28)");
+    ctx.fillStyle = rad;
+    ctx.fillRect(cx - faceR, cy - faceR, faceR * 2, faceR * 2);
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, faceR, 0, Math.PI * 2);
+    ctx.strokeStyle = "#334155";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
 
     const isRpm = w.channel === "rpm";
     const majors = 7;
     const redFrac = Math.max(0, Math.min(1, (redline - min) / Math.max(0.001, max - min)));
+
+    if (isRpm) {
+      for (let r = 0; r < 6; r++) {
+        const ra0 = startA + (redFrac + (r / 6) * (1 - redFrac)) * sweepA;
+        const ra1 = startA + (redFrac + ((r + 0.78) / 6) * (1 - redFrac)) * sweepA;
+        ctx.beginPath();
+        ctx.arc(cx, cy, faceR - 9, ra0, ra1);
+        ctx.strokeStyle = "#DC2626";
+        ctx.lineWidth = 9;
+        ctx.stroke();
+      }
+    }
 
     for (let i = 0; i <= majors * 5; i++) {
       const f = i / (majors * 5);
       const a = startA + f * sweepA;
       const major = i % 5 === 0;
       const inRed = isRpm && f >= redFrac;
-      ctx.strokeStyle = inRed ? "#DC2626" : "#0F172A";
-      ctx.lineWidth = inRed ? 3.2 : (major ? 2.8 : 1.2);
+      ctx.strokeStyle = inRed ? "#DC2626" : "#090B0E";
+      ctx.lineWidth = major ? 3.0 : 1.3;
       const r1 = faceR - (major ? 14 : 8);
       ctx.beginPath();
       ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
@@ -8312,46 +9209,45 @@ class DashCanvasRenderer {
         const vNum = min + f * (max - min);
         const txt = isRpm ? String(Math.round(vNum / 1000)) : String(Math.round(vNum));
         const lr = faceR - 29;
-        ctx.fillStyle = "#0F172A";
-        ctx.font = `900 italic ${isRpm ? 19 : 15}px Inter, sans-serif`;
+        ctx.fillStyle = "#090B0E";
+        ctx.font = `900 italic ${isRpm ? 20 : 16}px Inter, sans-serif`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(txt, cx + Math.cos(a) * lr, cy + Math.sin(a) * lr);
       }
     }
 
-    // Classic outlined Bowtie emblem on Tachometer face
     if (isRpm) {
       ctx.save();
-      ctx.translate(cx, cy - faceR * 0.30);
-      ctx.strokeStyle = "#0F172A";
-      ctx.lineWidth = 2.2;
+      ctx.translate(cx, cy - faceR * 0.28);
+      ctx.strokeStyle = "#090B0E";
+      ctx.lineWidth = 2.4;
       ctx.beginPath();
-      ctx.moveTo(-20, -4); ctx.lineTo(-8, -4); ctx.lineTo(-6, -8); ctx.lineTo(8, -8);
-      ctx.lineTo(6, -4); ctx.lineTo(20, -4); ctx.lineTo(17, 4); ctx.lineTo(6, 4);
-      ctx.lineTo(4, 8); ctx.lineTo(-10, 8); ctx.lineTo(-8, 4); ctx.lineTo(-23, 4);
+      ctx.moveTo(-21, -4); ctx.lineTo(-8, -4); ctx.lineTo(-6, -8.5); ctx.lineTo(8, -8.5);
+      ctx.lineTo(6, -4); ctx.lineTo(22, -4); ctx.lineTo(18, 4); ctx.lineTo(6, 4);
+      ctx.lineTo(4, 8.5); ctx.lineTo(-10, 8.5); ctx.lineTo(-8, 4); ctx.lineTo(-24, 4);
       ctx.closePath();
       ctx.stroke();
       ctx.restore();
     }
 
-    // Center bottom label
-    ctx.fillStyle = "#0F172A";
-    ctx.font = "900 italic 13px Inter, sans-serif";
+    ctx.fillStyle = "#090B0E";
+    ctx.font = "900 italic 13.5px Inter, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(isRpm ? "RPM" : "MPH", cx, cy + faceR * 0.56);
+    ctx.fillText(isRpm ? "RPM" : "MPH", cx, cy + faceR * 0.54);
     if (isRpm) {
       ctx.font = "800 9.5px Inter, sans-serif";
-      ctx.fillText("x1000", cx, cy + faceR * 0.70);
+      ctx.fillText("x1000", cx, cy + faceR * 0.68);
     }
 
-    // Bold Black/Purple Needle
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(curA);
+    ctx.fillStyle = "rgba(0,0,0,0.28)";
+    ctx.beginPath(); ctx.moveTo(-14, -3); ctx.lineTo(faceR - 10, 2); ctx.lineTo(-14, 5); ctx.closePath(); ctx.fill();
     ctx.beginPath();
     ctx.moveTo(-14, -4);
-    ctx.lineTo(faceR - 12, 0);
+    ctx.lineTo(faceR - 11, 0);
     ctx.lineTo(-14, 4);
     ctx.closePath();
     ctx.fillStyle = w.needle_color || "#7E22CE";
@@ -8362,29 +9258,25 @@ class DashCanvasRenderer {
     ctx.restore();
 
     ctx.beginPath();
-    ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+    ctx.arc(cx, cy, 10.5, 0, Math.PI * 2);
     ctx.fillStyle = "#0F172A";
     ctx.fill();
     ctx.strokeStyle = ringCol;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2.2;
     ctx.stroke();
     ctx.restore();
   }
 
-  /* ==================== REPLICA 4B: OCTAGONAL BRUSHED-SILVER PURPLE-RIM POD (IMAGE 4) ==================== */
+  /* ==================== REPLICA 4B: OCTAGONAL BRUSHED-SILVER PURPLE-RIM POD WITH OEM ICONS (IMAGE 4 — 1-FOR-1 CLONE) ==================== */
   _drawSilverHexPod(ctx, w, meta, val, accent) {
     const x = w.x + 2, y = w.y + 2, bw = w.w - 4, bh = w.h - 4;
-    const cut = Math.min(18, bw * 0.2, bh * 0.2);
+    const cut = Math.min(20, bw * 0.21, bh * 0.21);
     const traceOct = (ox, oy, ow, oh, c) => {
       ctx.beginPath();
-      ctx.moveTo(ox + c, oy);
-      ctx.lineTo(ox + ow - c, oy);
-      ctx.lineTo(ox + ow, oy + c);
-      ctx.lineTo(ox + ow, oy + oh - c);
-      ctx.lineTo(ox + ow - c, oy + oh);
-      ctx.lineTo(ox + c, oy + oh);
-      ctx.lineTo(ox, oy + oh - c);
-      ctx.lineTo(ox, oy + c);
+      ctx.moveTo(ox + c, oy); ctx.lineTo(ox + ow - c, oy);
+      ctx.lineTo(ox + ow, oy + c); ctx.lineTo(ox + ow, oy + oh - c);
+      ctx.lineTo(ox + ow - c, oy + oh); ctx.lineTo(ox + c, oy + oh);
+      ctx.lineTo(ox, oy + oh - c); ctx.lineTo(ox, oy + c);
       ctx.closePath();
     };
     ctx.save();
@@ -8394,32 +9286,44 @@ class DashCanvasRenderer {
     traceOct(x + 2.5, y + 2.5, bw - 5, bh - 5, cut - 1);
     ctx.fillStyle = w.color || "#9333EA";
     ctx.fill();
-    traceOct(x + 6, y + 6, bw - 12, bh - 12, cut - 3);
-    const sg = ctx.createLinearGradient(x, y, x + bw, y + bh);
-    sg.addColorStop(0, "#FFFFFF");
-    sg.addColorStop(0.5, "#CBD5E1");
-    sg.addColorStop(1, "#F8FAFC");
-    ctx.fillStyle = sg;
-    ctx.fill();
 
-    const cx = w.x + w.w / 2;
+    ctx.save();
+    traceOct(x + 6, y + 6, bw - 12, bh - 12, cut - 3);
+    ctx.clip();
+    const cx = w.x + w.w / 2, cy = w.y + w.h / 2;
+    const wedgeCols = ["#FFFFFF", "#E2E8F0", "#CBD5E1", "#F1F5F9"];
+    for (let k = 0; k < 12; k++) {
+      const a0 = (k / 12) * Math.PI * 2;
+      const a1 = ((k + 1.05) / 12) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, Math.max(bw, bh), a0, a1);
+      ctx.closePath();
+      ctx.fillStyle = wedgeCols[k % wedgeCols.length];
+      ctx.fill();
+    }
+    ctx.restore();
+
+    const iconKind = w.channel === "oil_psi" ? "oil" : w.channel === "clt" ? "coolant" : w.channel === "batt" ? "battery" : "fuel";
+    this._drawOemIcon(ctx, iconKind, cx, y + bh * 0.20, 17, "#090B0E");
+
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillStyle = "#0F172A";
-    ctx.font = "900 10.5px Inter, sans-serif";
-    ctx.fillText((w.label || meta.short).toUpperCase(), cx, y + bh * 0.26);
+    ctx.fillStyle = "#090B0E";
+    ctx.font = "900 10px Inter, sans-serif";
+    ctx.fillText((w.label || meta.short).toUpperCase(), cx, y + bh * 0.37);
 
-    ctx.font = "900 22px 'Cascadia Code', monospace";
-    ctx.fillStyle = "#581C87";
-    ctx.fillText(this.fmtValue(w.channel, val), cx, y + bh * 0.56);
+    ctx.font = "900 21px 'Cascadia Code', monospace";
+    ctx.fillStyle = "#4C1D95";
+    ctx.fillText(this.fmtValue(w.channel, val), cx, y + bh * 0.62);
 
     ctx.font = "900 10px Inter, sans-serif";
-    ctx.fillStyle = "#334155";
-    ctx.fillText(meta.unit || "", cx, y + bh * 0.80);
+    ctx.fillStyle = "#1E293B";
+    ctx.fillText(meta.unit || "", cx, y + bh * 0.83);
     ctx.restore();
   }
 
-  /* ==================== REPLICA 5A: TOYOTA SUPRA MK4 DEEP-DISH OEM DIAL (IMAGE 5) ==================== */
+  /* ==================== REPLICA 5A: TOYOTA SUPRA MK4 DEEP-DISH OEM DIAL (IMAGE 5 — 1-FOR-1 CLONE) ==================== */
   _drawSupraCenterDial(ctx, w, meta, val, sim, accent, settings, sweepFrac = null) {
     const cx = w.x + w.w / 2;
     const cy = w.y + w.h / 2;
@@ -8433,36 +9337,42 @@ class DashCanvasRenderer {
     const curA = startA + pct * sweepA;
 
     ctx.save();
-    // Molded dark sculptural OEM Supra bezel ring
     ctx.beginPath();
     ctx.arc(cx, cy, R, 0, Math.PI * 2);
     const bg = ctx.createLinearGradient(cx, cy - R, cx, cy + R);
-    bg.addColorStop(0, "#474C54");
-    bg.addColorStop(0.5, "#1E2126");
-    bg.addColorStop(1, "#3B4048");
+    bg.addColorStop(0, "#5B606A");
+    bg.addColorStop(0.22, "#282B31");
+    bg.addColorStop(0.78, "#181A1F");
+    bg.addColorStop(1, "#484D56");
     ctx.fillStyle = bg;
     ctx.fill();
-    ctx.strokeStyle = "#090A0C";
-    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "#08090B";
+    ctx.lineWidth = 2.6;
     ctx.stroke();
 
-    const faceR = R - 8;
+    const faceR = R - 10;
     ctx.beginPath();
     ctx.arc(cx, cy, faceR, 0, Math.PI * 2);
-    ctx.fillStyle = "#0F1115";
+    const fg = ctx.createRadialGradient(cx, cy - faceR * 0.2, 6, cx, cy, faceR);
+    fg.addColorStop(0, "#1C1F24");
+    fg.addColorStop(0.82, "#111317");
+    fg.addColorStop(1, "#080A0D");
+    ctx.fillStyle = fg;
     ctx.fill();
+    ctx.strokeStyle = "rgba(0,0,0,0.85)";
+    ctx.lineWidth = 3;
+    ctx.stroke();
 
     const isRpm = w.channel === "rpm";
     const isSpd = w.channel === "vss";
     const majors = isRpm ? 8 : 9;
     const redFrac = Math.max(0, Math.min(1, (redline - min) / Math.max(0.001, max - min)));
 
-    // Redline curved bar on Tach
     if (isRpm) {
       ctx.beginPath();
-      ctx.arc(cx, cy, faceR - 8, startA + redFrac * sweepA, startA + sweepA);
+      ctx.arc(cx, cy, faceR - 9, startA + redFrac * sweepA, startA + sweepA);
       ctx.strokeStyle = "#DC2626";
-      ctx.lineWidth = 6.5;
+      ctx.lineWidth = 7;
       ctx.stroke();
     }
 
@@ -8471,7 +9381,7 @@ class DashCanvasRenderer {
       const a = startA + f * sweepA;
       const major = i % 4 === 0;
       const r1 = faceR - (major ? 14 : 9);
-      ctx.strokeStyle = (isRpm && f >= redFrac) ? "#EF4444" : (major ? "#E2E8F0" : "rgba(226,232,240,0.45)");
+      ctx.strokeStyle = (isRpm && f >= redFrac) ? "#EF4444" : (major ? "#E2E8F0" : "rgba(226,232,240,0.48)");
       ctx.lineWidth = major ? 2.2 : 1;
       ctx.beginPath();
       ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
@@ -8481,61 +9391,82 @@ class DashCanvasRenderer {
       if (major) {
         const vNum = min + f * (max - min);
         const txt = isRpm ? String(Math.round(vNum / 1000)) : String(Math.round(vNum));
-        const lr = faceR - 28;
-        ctx.fillStyle = "#E2E8F0";
-        ctx.font = `700 ${isRpm ? 16 : 13}px Inter, sans-serif`;
+        const lr = faceR - 27;
+        ctx.fillStyle = "#E5E7EB";
+        ctx.font = `600 ${isRpm ? 17 : 13.5}px Inter, sans-serif`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(txt, cx + Math.cos(a) * lr, cy + Math.sin(a) * lr);
       }
     }
 
-    ctx.fillStyle = "#CBD5E1";
-    ctx.font = "700 11px Inter, sans-serif";
+    if (isSpd) {
+      for (let k = 20; k <= 280; k += 20) {
+        const kf = (k / 1.60934) / max;
+        if (kf > 1.02) break;
+        const ka = startA + kf * sweepA;
+        const klr = faceR - 46;
+        ctx.fillStyle = "rgba(180, 165, 130, 0.72)";
+        ctx.font = "600 8.5px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(String(k), cx + Math.cos(ka) * klr, cy + Math.sin(ka) * klr);
+      }
+      ctx.fillStyle = "rgba(180, 165, 130, 0.75)";
+      ctx.font = "700 8.5px Inter, sans-serif";
+      ctx.fillText("km/h", cx, cy - faceR * 0.25);
+    }
+
+    ctx.fillStyle = "#D1D5DB";
+    ctx.font = "600 11.5px Inter, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(isRpm ? "×1000 RPM" : "MPH", cx, cy + faceR * 0.34);
 
-    // Classic green LCD Odometer window on Speedo
     if (isSpd) {
-      this.roundRect(ctx, cx - 40, cy + faceR * 0.48, 80, 18, 3);
-      ctx.fillStyle = "#4D6B48";
+      this.roundRect(ctx, cx - 42, cy + faceR * 0.48, 84, 20, 3);
+      const lg = ctx.createLinearGradient(cx, cy + faceR * 0.48, cx, cy + faceR * 0.48 + 20);
+      lg.addColorStop(0, "#5C784E");
+      lg.addColorStop(1, "#48633C");
+      ctx.fillStyle = lg;
       ctx.fill();
-      ctx.strokeStyle = "#1E293B";
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "#1E2228";
+      ctx.lineWidth = 1.8;
       ctx.stroke();
-      ctx.fillStyle = "#0F1B0E";
-      ctx.font = "800 11px 'Cascadia Code', monospace";
+      ctx.fillStyle = "#101B0E";
+      ctx.font = "800 12px 'Cascadia Code', monospace";
       ctx.textAlign = "right";
       ctx.textBaseline = "middle";
-      ctx.fillText("042143", cx + 34, cy + faceR * 0.48 + 9);
+      ctx.fillText("042143", cx + 36, cy + faceR * 0.48 + 10.5);
     }
 
-    // Razor-thin Glowing Supra Orange Needle
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(curA);
-    ctx.strokeStyle = w.needle_color || "#FF5A1F";
-    ctx.lineWidth = 3.2;
-    ctx.lineCap = "round";
-    ctx.shadowColor = "#FF5A1F";
-    ctx.shadowBlur = 10;
+    ctx.fillStyle = "rgba(0,0,0,0.45)";
+    ctx.fillRect(-16, 1, faceR + 6, 3);
+    ctx.fillStyle = w.needle_color || "#FF511A";
+    ctx.shadowColor = "#FF511A";
+    ctx.shadowBlur = 8;
     ctx.beginPath();
-    ctx.moveTo(-18, 0);
-    ctx.lineTo(faceR - 8, 0);
-    ctx.stroke();
+    ctx.moveTo(-18, -2.5);
+    ctx.lineTo(faceR - 7, -0.8);
+    ctx.lineTo(faceR - 7, 0.8);
+    ctx.lineTo(-18, 2.5);
+    ctx.closePath();
+    ctx.fill();
     ctx.restore();
 
     ctx.beginPath();
-    ctx.arc(cx, cy, 13, 0, Math.PI * 2);
-    ctx.fillStyle = "#16181C";
+    ctx.arc(cx, cy, 13.5, 0, Math.PI * 2);
+    ctx.fillStyle = "#15171B";
     ctx.fill();
-    ctx.strokeStyle = "#33373E";
+    ctx.strokeStyle = "#32363E";
     ctx.lineWidth = 1.5;
     ctx.stroke();
     ctx.restore();
   }
 
-  /* ==================== REPLICA 5B: SUPRA MK4 LEFT DUAL-ARC POD (FUEL + TEMP) (IMAGE 5) ==================== */
+  /* ==================== REPLICA 5B: SUPRA MK4 LEFT DUAL-ARC POD (FUEL + TEMP) (IMAGE 5 — 1-FOR-1 CLONE) ==================== */
   _drawSupraDualPod(ctx, w, sim, accent, sweepFrac = null) {
     const cx = w.x + w.w / 2;
     const cy = w.y + w.h / 2;
@@ -8544,90 +9475,102 @@ class DashCanvasRenderer {
     const cltPct = sweepFrac != null ? sweepFrac : Math.max(0, Math.min(1, ((sim.values.clt || 185) - 100) / 150));
 
     ctx.save();
-    // Sculpted dark bezel
     ctx.beginPath();
     ctx.arc(cx, cy, R, 0, Math.PI * 2);
     const bg = ctx.createLinearGradient(cx, cy - R, cx, cy + R);
-    bg.addColorStop(0, "#474C54");
-    bg.addColorStop(0.5, "#1E2126");
-    bg.addColorStop(1, "#3B4048");
+    bg.addColorStop(0, "#5B606A");
+    bg.addColorStop(0.22, "#282B31");
+    bg.addColorStop(0.78, "#181A1F");
+    bg.addColorStop(1, "#484D56");
     ctx.fillStyle = bg;
     ctx.fill();
-    ctx.strokeStyle = "#090A0C";
-    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "#08090B";
+    ctx.lineWidth = 2.6;
     ctx.stroke();
 
-    const faceR = R - 8;
+    const faceR = R - 10;
     ctx.beginPath();
     ctx.arc(cx, cy, faceR, 0, Math.PI * 2);
-    ctx.fillStyle = "#0F1115";
+    const fg = ctx.createRadialGradient(cx, cy - faceR * 0.2, 6, cx, cy, faceR);
+    fg.addColorStop(0, "#1C1F24");
+    fg.addColorStop(1, "#0B0D10");
+    ctx.fillStyle = fg;
     ctx.fill();
 
-    // Top-right FUEL sub-gauge (pivot near center-left-top)
-    const fx = cx - faceR * 0.04, fy = cy - faceR * 0.08, fr = faceR * 0.72;
-    const fStart = -Math.PI * 0.02, fEnd = -Math.PI * 0.48;
-    ctx.strokeStyle = "#86EFAC";
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.arc(fx, fy, fr, fEnd, fStart);
-    ctx.stroke();
-    ctx.fillStyle = "#CBD5E1";
-    ctx.font = "800 12px Inter, sans-serif";
+    const fx = cx - faceR * 0.04, fy = cy - faceR * 0.04, fr = faceR * 0.72;
+    const fStart = -Math.PI * 0.02, fEnd = -Math.PI * 0.46;
+    ctx.strokeStyle = "#D1FAE5";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(fx, fy, fr, fEnd, fStart); ctx.stroke();
+    for (let i = 0; i <= 4; i++) {
+      const a = fStart + (i / 4) * (fEnd - fStart);
+      ctx.beginPath();
+      ctx.moveTo(fx + Math.cos(a) * (fr - 5), fy + Math.sin(a) * (fr - 5));
+      ctx.lineTo(fx + Math.cos(a) * (fr + 1), fy + Math.sin(a) * (fr + 1));
+      ctx.stroke();
+    }
+    ctx.fillStyle = "#E5E7EB";
+    ctx.font = "600 13px Inter, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("F", fx + Math.cos(fEnd) * (fr + 12), fy + Math.sin(fEnd) * (fr + 12));
+    ctx.textBaseline = "middle";
+    ctx.fillText("F", fx + Math.cos(fEnd) * (fr + 13), fy + Math.sin(fEnd) * (fr + 13));
     ctx.fillText("E", fx + Math.cos(fStart) * (fr + 11), fy + Math.sin(fStart) * (fr + 11));
-    ctx.fillStyle = "#94A3B8";
-    ctx.font = "800 10px Inter, sans-serif";
-    ctx.fillText("FUEL", cx - faceR * 0.34, cy - faceR * 0.36);
+    this._drawOemIcon(ctx, "fuel", cx - faceR * 0.34, cy - faceR * 0.38, 16, "#D1FAE5");
 
     const fAng = fStart + fuelPct * (fEnd - fStart);
     ctx.save();
     ctx.translate(fx, fy);
     ctx.rotate(fAng);
-    ctx.strokeStyle = "#FF5A1F";
+    ctx.strokeStyle = "#FF511A";
     ctx.lineWidth = 2.8;
-    ctx.shadowColor = "#FF5A1F";
-    ctx.shadowBlur = 8;
+    ctx.lineCap = "round";
+    ctx.shadowColor = "#FF511A";
+    ctx.shadowBlur = 7;
     ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(fr - 4, 0); ctx.stroke();
     ctx.restore();
-    ctx.beginPath(); ctx.arc(fx, fy, 7, 0, Math.PI * 2); ctx.fillStyle = "#1E2228"; ctx.fill();
+    ctx.beginPath(); ctx.arc(fx, fy, 8, 0, Math.PI * 2); ctx.fillStyle = "#181B20"; ctx.fill();
+    ctx.strokeStyle = "#333842"; ctx.lineWidth = 1.2; ctx.stroke();
 
-    // Bottom-left COOLANT TEMP sub-gauge
-    const tx = cx - faceR * 0.24, ty = cy + faceR * 0.56, tr = faceR * 0.62;
-    const tStart = -Math.PI * 0.08, tEnd = -Math.PI * 0.56;
-    ctx.strokeStyle = "#86EFAC";
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.arc(tx, ty, tr, tEnd, tStart);
-    ctx.stroke();
+    const tx = cx - faceR * 0.28, ty = cy + faceR * 0.56, tr = faceR * 0.60;
+    const tStart = -Math.PI * 0.08, tEnd = -Math.PI * 0.54;
+    ctx.strokeStyle = "#D1FAE5";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(tx, ty, tr, tEnd, tStart); ctx.stroke();
     ctx.strokeStyle = "#EF4444";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(tx, ty, tr, tEnd, tEnd + 0.14);
-    ctx.stroke();
-    ctx.fillStyle = "#CBD5E1";
-    ctx.font = "800 12px Inter, sans-serif";
+    ctx.lineWidth = 3.2;
+    ctx.beginPath(); ctx.arc(tx, ty, tr, tEnd, tEnd + 0.14); ctx.stroke();
+    for (let i = 0; i <= 4; i++) {
+      const a = tStart + (i / 4) * (tEnd - tStart);
+      ctx.beginPath();
+      ctx.moveTo(tx + Math.cos(a) * (tr - 5), ty + Math.sin(a) * (tr - 5));
+      ctx.lineTo(tx + Math.cos(a) * (tr + 1), ty + Math.sin(a) * (tr + 1));
+      ctx.strokeStyle = i === 4 ? "#EF4444" : "#D1FAE5";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+    ctx.fillStyle = "#E5E7EB";
+    ctx.font = "600 13px Inter, sans-serif";
     ctx.fillText("H", tx + Math.cos(tEnd) * (tr + 12), ty + Math.sin(tEnd) * (tr + 12));
     ctx.fillText("C", tx + Math.cos(tStart) * (tr + 12), ty + Math.sin(tStart) * (tr + 12));
-    ctx.fillStyle = "#94A3B8";
-    ctx.font = "800 9.5px Inter, sans-serif";
-    ctx.fillText("TEMP", cx - faceR * 0.54, cy + faceR * 0.24);
+    this._drawOemIcon(ctx, "coolant", cx - faceR * 0.58, cy + faceR * 0.22, 16, "#D1FAE5");
 
     const tAng = tStart + cltPct * (tEnd - tStart);
     ctx.save();
     ctx.translate(tx, ty);
     ctx.rotate(tAng);
-    ctx.strokeStyle = "#FF5A1F";
+    ctx.strokeStyle = "#FF511A";
     ctx.lineWidth = 2.8;
-    ctx.shadowColor = "#FF5A1F";
-    ctx.shadowBlur = 8;
+    ctx.lineCap = "round";
+    ctx.shadowColor = "#FF511A";
+    ctx.shadowBlur = 7;
     ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(tr - 4, 0); ctx.stroke();
     ctx.restore();
-    ctx.beginPath(); ctx.arc(tx, ty, 7, 0, Math.PI * 2); ctx.fillStyle = "#1E2228"; ctx.fill();
+    ctx.beginPath(); ctx.arc(tx, ty, 8, 0, Math.PI * 2); ctx.fillStyle = "#181B20"; ctx.fill();
+    ctx.strokeStyle = "#333842"; ctx.lineWidth = 1.2; ctx.stroke();
     ctx.restore();
   }
 
-  /* ==================== REPLICA 6A: 1980s EMERALD GREEN VFD CURVED TACHOMETER (IMAGE 6) ==================== */
+  /* ==================== REPLICA 6A: 1980s EMERALD GREEN VFD CURVED TACHOMETER (IMAGE 6 — 1-FOR-1 CLONE) ==================== */
   _drawVfdCurveTach(ctx, w, sim, accent, sweepFrac = null) {
     const rpm = sim.values.rpm || 0;
     const maxRpm = w.max || 7000;
@@ -8635,185 +9578,199 @@ class DashCanvasRenderer {
     const col = w.color || "#34D399";
 
     ctx.save();
-    // Top-left 7-segment "x100 r/min" digital box
-    const bx = w.x + 2, by = w.y + 4, bw = 82, bh = 38;
-    ctx.fillStyle = "#040A08";
+    const bx = w.x + 12, by = w.y + 4, bw = 74, bh = 42;
+    ctx.fillStyle = "#030806";
     ctx.fillRect(bx, by, bw, bh);
-    ctx.strokeStyle = "#1E3A30";
-    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = "#20382F";
+    ctx.lineWidth = 1.3;
     ctx.strokeRect(bx, by, bw, bh);
-    ctx.font = "900 italic 26px 'Cascadia Code', Consolas, monospace";
-    ctx.textAlign = "right";
-    ctx.textBaseline = "middle";
-    ctx.fillStyle = "rgba(52, 211, 153, 0.14)";
-    ctx.fillText("88", bx + bw - 8, by + bh / 2);
-    ctx.fillStyle = "#6EE7B7";
-    ctx.shadowColor = col;
-    ctx.shadowBlur = 10;
-    ctx.fillText(String(Math.round(rpm / 100)).padStart(2, "0"), bx + bw - 8, by + bh / 2);
-    ctx.shadowBlur = 0;
+    this._drawTrue7Seg(ctx, String(Math.round(rpm / 100)).padStart(2, "0"), bx + bw - 10, by + bh / 2, 26, "#6EE7B7", "rgba(52,211,153,0.12)", 2);
 
-    ctx.fillStyle = "#CBD5E1";
+    ctx.fillStyle = "#E2E8F0";
     ctx.font = "700 10px Inter, sans-serif";
     ctx.textAlign = "left";
-    ctx.fillText("x100r/min", bx + bw + 8, by + bh - 8);
+    ctx.textBaseline = "middle";
+    ctx.fillText("×100r/min", bx + bw + 8, by + bh - 8);
 
-    // Sweeping Curved Vertical-Bar Emerald VFD Tachometer Graph (0..7)
-    const gx = w.x + 6;
-    const gw = w.w - 12;
+    const gx = w.x + 12;
+    const gw = w.w - 42;
     const baseY = w.y + w.h - 24;
-    const maxH = w.h - 46;
+    const maxH = w.h - 50;
     const cols = 34;
-    const gap = 3;
+    const gap = 2.6;
     const cw = (gw - gap * (cols - 1)) / cols;
     const litCols = Math.round(pct * cols);
 
-    // Subtle curved red/green upper hood profile line
+    ctx.beginPath();
+    ctx.moveTo(gx - 4, baseY + 3);
+    for (let i = 0; i < cols; i++) {
+      const f = i / (cols - 1);
+      const curveH = maxH * (0.20 + 0.80 * Math.pow(Math.sin(Math.pow(f, 1.18) * Math.PI * 0.66), 1.05));
+      const x0 = gx + i * (cw + gap);
+      ctx.lineTo(x0 + cw / 2, baseY - curveH - 4);
+    }
+    ctx.lineTo(gx + gw + 4, baseY + 3);
+    ctx.closePath();
+    ctx.fillStyle = "rgba(2, 8, 6, 0.72)";
+    ctx.fill();
+
     ctx.beginPath();
     for (let i = 0; i < cols; i++) {
       const f = i / (cols - 1);
-      // Iconic 80s rising S-curve peaking around 5.5k-6.5k RPM!
-      const curveH = maxH * (0.24 + 0.76 * Math.sin(Math.pow(f, 1.15) * Math.PI * 0.68));
+      const curveH = maxH * (0.20 + 0.80 * Math.pow(Math.sin(Math.pow(f, 1.18) * Math.PI * 0.66), 1.05));
       const x0 = gx + i * (cw + gap);
       const yTop = baseY - curveH;
-      if (i === 0) ctx.moveTo(x0, yTop - 3);
-      else ctx.lineTo(x0 + cw / 2, yTop - 3);
+      if (i === 0) ctx.moveTo(x0 - 2, yTop - 4);
+      else ctx.lineTo(x0 + cw / 2, yTop - 4);
 
-      const segs = Math.max(4, Math.round(curveH / 6.5));
+      const segs = Math.max(4, Math.round(curveH / 6.2));
       const segH = curveH / segs;
       const isLit = i < litCols;
       const inRed = f >= 0.82;
       for (let s = 0; s < segs; s++) {
         const sy = baseY - (s + 1) * segH;
-        const on = isLit;
-        ctx.fillStyle = on ? (inRed ? "#EF4444" : "#34D399") : "rgba(52, 211, 153, 0.14)";
-        if (on && s > segs - 4) { ctx.shadowColor = inRed ? "#EF4444" : col; ctx.shadowBlur = 7; }
+        const isLower = s < Math.ceil(segs * 0.45);
+        if (isLit) {
+          ctx.fillStyle = inRed ? "#EF4444" : (isLower ? "#6EE7B7" : "#34D399");
+          if (isLower) { ctx.shadowColor = inRed ? "#EF4444" : col; ctx.shadowBlur = 6; }
+        } else {
+          ctx.fillStyle = inRed ? "rgba(239, 68, 68, 0.14)" : "rgba(52, 211, 153, 0.14)";
+        }
         ctx.fillRect(x0, sy + 1, cw, Math.max(2, segH - 2));
         ctx.shadowBlur = 0;
       }
     }
-    ctx.strokeStyle = "rgba(239, 68, 68, 0.55)";
+    ctx.strokeStyle = "rgba(239, 68, 68, 0.68)";
     ctx.lineWidth = 1.6;
     ctx.stroke();
 
-    // Scale numbers 0..7 along bottom
-    ctx.font = "800 12px Inter, sans-serif";
+    ctx.strokeStyle = "rgba(226, 232, 240, 0.65)";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(gx - 3, baseY + 3); ctx.lineTo(gx + gw + 3, baseY + 3); ctx.stroke();
+    ctx.strokeStyle = "#EF4444";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(gx + gw * 0.80, baseY + 3); ctx.lineTo(gx + gw + 3, baseY + 3); ctx.stroke();
+
+    ctx.font = "800 12.5px Inter, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     for (let n = 0; n <= 7; n++) {
       const nx = gx + (n / 7) * (gw - cw) + cw / 2;
-      ctx.fillStyle = n >= 6 ? "#EF4444" : "#E2E8F0";
-      ctx.fillText(String(n), nx, baseY + 13);
+      ctx.fillStyle = n >= 6 ? "#EF4444" : "#F1F5F9";
+      ctx.fillText(String(n), nx, baseY + 15);
     }
+    ctx.fillStyle = "#CBD5E1";
+    ctx.font = "700 7.5px Inter, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("×1000", gx + gw + 3, baseY + 15);
     ctx.restore();
   }
 
-  /* ==================== REPLICA 6B: 1980s GLOWING GREEN 7-SEGMENT VFD BOX (IMAGE 6) ==================== */
+  /* ==================== REPLICA 6B: 1980s TRUE 7-SEGMENT EMERALD VFD BOX (IMAGE 6 — 1-FOR-1 CLONE) ==================== */
   _drawVfd7SegBox(ctx, w, meta, val, accent) {
-    const col = w.color || "#34D399";
+    const col = w.color || "#6EE7B7";
     const isBig = w.h >= 54;
+    const seamless = Boolean(w.seamless);
     ctx.save();
-    ctx.fillStyle = "#040A08";
-    ctx.fillRect(w.x, w.y, w.w, w.h);
-    ctx.strokeStyle = "#223830";
-    ctx.lineWidth = 1.4;
-    ctx.strokeRect(w.x, w.y, w.w, w.h);
-
-    // Clip cleanly inside the dark glass VFD recess so ghost digits never leak outside
-    ctx.beginPath();
-    ctx.rect(w.x + 2, w.y + 2, w.w - 4, w.h - 4);
-    ctx.clip();
+    if (!seamless) {
+      ctx.fillStyle = "#030806";
+      ctx.fillRect(w.x, w.y, w.w, w.h);
+      ctx.strokeStyle = "#223830";
+      ctx.lineWidth = 1.4;
+      ctx.strokeRect(w.x, w.y, w.w, w.h);
+      ctx.beginPath();
+      ctx.rect(w.x + 2, w.y + 2, w.w - 4, w.h - 4);
+      ctx.clip();
+    }
 
     const valStr = this.fmtValue(w.channel, val);
-    const hasUnit = Boolean(meta.unit);
-    const unitPad = hasUnit ? (w.w < 96 ? 24 : 44) : 10;
-    const lblPad = (w.label && !isBig) ? 48 : 8;
+    const hasUnit = Boolean(meta.unit) && !seamless;
+    const unitPad = hasUnit ? (w.w < 96 ? 18 : 52) : 8;
+    const lblPad = (w.label && !isBig) ? (seamless ? 74 : 52) : 10;
     const availW = Math.max(28, w.w - unitPad - lblPad);
-    const ghostLen = w.w < 96 ? Math.max(2, valStr.length) : Math.max(3, valStr.length);
-    const fSize = Math.max(14, Math.min(isBig ? 46 : 24, w.h * 0.64, availW / (ghostLen * 0.66)));
-    ctx.font = `900 italic ${fSize}px 'Cascadia Code', Consolas, monospace`;
-    ctx.textAlign = "right";
-    ctx.textBaseline = "middle";
+    const minDig = w.w < 96 ? 2 : 3;
+    const digitH = Math.max(14, Math.min(isBig ? 46 : 20, w.h * (isBig ? 0.66 : 0.62), availW / (Math.max(minDig, valStr.length) * 0.72)));
     const vx = w.x + w.w - unitPad;
-    const vy = w.y + w.h / 2 + 1;
+    const vy = w.y + w.h / 2;
 
-    // Ghost unlit 888 segments behind lit green digits!
-    ctx.fillStyle = "rgba(52, 211, 153, 0.12)";
-    ctx.fillText("8".repeat(ghostLen), vx, vy);
-    ctx.fillStyle = "#6EE7B7";
-    ctx.shadowColor = col;
-    ctx.shadowBlur = 12;
-    ctx.fillText(valStr, vx, vy);
-    ctx.shadowBlur = 0;
+    this._drawTrue7Seg(ctx, valStr, vx, vy, digitH, col, "rgba(52, 211, 153, 0.13)", minDig);
 
     if (hasUnit) {
       ctx.fillStyle = "#6EE7B7";
-      ctx.font = `800 ${w.w < 96 ? 10 : 11}px Inter, sans-serif`;
+      ctx.font = `800 ${w.w < 96 ? 10 : 12}px Inter, sans-serif`;
       ctx.textAlign = "left";
-      ctx.fillText(meta.unit.toUpperCase(), vx + 5, vy - 1);
+      ctx.textBaseline = "middle";
+      ctx.fillText(meta.unit.toUpperCase(), vx + 7, vy - 1);
     }
     if (w.label && !isBig) {
-      ctx.fillStyle = "#94A3B8";
+      ctx.fillStyle = "#CBD5E1";
       ctx.font = "700 9.5px Inter, sans-serif";
       ctx.textAlign = "left";
-      ctx.fillText(w.label.toUpperCase(), w.x + 8, vy);
+      ctx.textBaseline = "middle";
+      ctx.fillText(w.label.toUpperCase(), w.x + 4, vy);
     }
     ctx.restore();
   }
 
-  /* ==================== REPLICA 6C: 1980s EMERALD GREEN VERTICAL SEGMENTED VFD BAR (IMAGE 6) ==================== */
+  /* ==================== REPLICA 6C: 1980s EMERALD GREEN VERTICAL SEGMENTED VFD BAR (IMAGE 6 — 1-FOR-1 CLONE) ==================== */
   _drawVfdVertBar(ctx, w, meta, val, accent) {
     const min = w.min ?? meta.min ?? 0;
     const max = w.max ?? meta.max ?? 100;
     const pct = Math.max(0, Math.min(1, (val - min) / Math.max(0.001, max - min)));
     const col = w.color || "#34D399";
+    const isFuel = w.channel === "fuel_level";
 
     ctx.save();
-    // Recessed dark glass well
-    const barX = w.x + 6;
-    const barW = Math.max(16, w.w * 0.48);
-    const topY = w.y + 18;
-    const botY = w.y + w.h - 22;
+    const barX = w.x + 5;
+    const barW = Math.max(16, w.w * 0.46);
+    const topY = w.y + 8;
+    const botY = w.y + w.h - (isFuel ? 18 : 29);
     const barH = Math.max(32, botY - topY);
-    ctx.fillStyle = "#040A08";
-    ctx.fillRect(barX - 3, topY - 3, barW + 6, barH + 6);
-    ctx.strokeStyle = "#223830";
-    ctx.lineWidth = 1.2;
-    ctx.strokeRect(barX - 3, topY - 3, barW + 6, barH + 6);
 
-    const segs = 14;
-    const gap = 2.2;
+    if (isFuel) {
+      ctx.fillStyle = "#030806";
+      ctx.fillRect(barX - 4, topY - 4, w.w - 4, barH + 8);
+      ctx.strokeStyle = "#223830";
+      ctx.lineWidth = 1.3;
+      ctx.strokeRect(barX - 4, topY - 4, w.w - 4, barH + 8);
+    }
+
+    const segs = 16;
+    const gap = 2.0;
     const sh = (barH - gap * (segs - 1)) / segs;
     const lit = Math.round(pct * segs);
     for (let i = 0; i < segs; i++) {
       const sy = botY - (i + 1) * sh - i * gap;
       const on = i < lit;
-      ctx.fillStyle = on ? "#34D399" : "rgba(52, 211, 153, 0.14)";
+      ctx.fillStyle = on ? "#4ADE80" : "rgba(52, 211, 153, 0.14)";
       if (on) { ctx.shadowColor = col; ctx.shadowBlur = 7; }
       ctx.fillRect(barX, sy, barW, sh);
       ctx.shadowBlur = 0;
     }
 
-    // Scale labels on right of bar
+    const rx = barX + barW + 4;
+    ctx.strokeStyle = "#34D399";
+    ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.moveTo(rx, topY + 2); ctx.lineTo(rx, botY - 2); ctx.stroke();
+
     ctx.fillStyle = "#6EE7B7";
     ctx.font = "800 9.5px Inter, sans-serif";
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
-    const rx = barX + barW + 6;
-    const hiLbl = w.channel === "fuel_level" ? "F" : String(Math.round(max));
-    const loLbl = w.channel === "fuel_level" ? "E" : String(Math.round(min));
-    ctx.fillText(hiLbl, rx, topY + 6);
-    if (w.channel === "fuel_level") ctx.fillText("½", rx, topY + barH / 2);
-    ctx.fillText(loLbl, rx, botY - 6);
+    const hiLbl = isFuel ? "F" : String(Math.round(max));
+    const loLbl = isFuel ? "E" : String(Math.round(min));
+    ctx.fillText(hiLbl, rx + 4, topY + 5);
+    if (isFuel) ctx.fillText("½", rx + 4, topY + barH / 2);
+    else if (w.channel === "oil_psi") ctx.fillText("40", rx + 4, topY + barH / 2);
+    ctx.fillText(loLbl, rx + 4, botY - 5);
 
-    // Top title & bottom crisp readout
-    ctx.fillStyle = "#CBD5E1";
-    ctx.font = "800 10px Inter, sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText((w.label || meta.short).toUpperCase(), w.x + w.w / 2, w.y + 8);
-    ctx.fillStyle = "#E2E8F0";
-    ctx.font = "800 11px 'Cascadia Code', monospace";
-    ctx.fillText(`${this.fmtValue(w.channel, val)}${meta.unit ? " " + meta.unit : ""}`, w.x + w.w / 2, w.y + w.h - 9);
+    if (!isFuel) {
+      ctx.fillStyle = "#F1F5F9";
+      ctx.font = "800 10.5px Inter, sans-serif";
+      ctx.textAlign = "center";
+      const uStr = w.channel === "clt" ? "°F" : (meta.unit || "");
+      ctx.fillText(`${this.fmtValue(w.channel, val)} ${uStr}`.trim(), w.x + w.w / 2, w.y + w.h - 8);
+    }
     ctx.restore();
   }
 

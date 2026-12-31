@@ -91,16 +91,27 @@ async function init() {
   requestAnimationFrame(animationLoop);
 }
 
+let _tplThumbGenerated = false;
+let _tplListCache = [];
+
 function renderTemplateGallery(list) {
+  _tplListCache = list;
+  _tplThumbGenerated = false;
   const grid = $("templateGalleryGrid");
   grid.innerHTML = list
     .map(
       (t) => `<div class="tpl-card" data-tpl="${t.id}">
-        <div class="tpl-card-head">
-          <div class="tpl-card-title">${t.name}</div>
-          <span class="tpl-badge">${t.width}×${t.height} · ${t.page_count}p</span>
+        <div class="tpl-thumb-wrap">
+          <img class="tpl-thumb" data-thumb-id="${t.id}" alt="${t.name} preview" />
+          <div class="tpl-thumb-loading">Rendering preview…</div>
         </div>
-        <div class="tpl-card-desc">${t.description}</div>
+        <div class="tpl-card-body">
+          <div class="tpl-card-head">
+            <div class="tpl-card-title">${t.name}</div>
+            <span class="tpl-badge">${t.width}×${t.height} · ${t.page_count}p</span>
+          </div>
+          <div class="tpl-card-desc">${t.description}</div>
+        </div>
       </div>`
     )
     .join("");
@@ -113,6 +124,88 @@ function renderTemplateGallery(list) {
       showToast(`Loaded template: ${tpl.name}`);
     });
   });
+}
+
+function ensureTemplateThumbnails() {
+  if (_tplThumbGenerated || !_tplListCache.length || !state.channelsById) return;
+  _tplThumbGenerated = true;
+
+  // Dedicated offscreen DashCanvasRenderer to snapshot a crisp live picture for EVERY Dash Design card!
+  const offCanvas = document.createElement("canvas");
+  const thumbRenderer = new DashCanvasRenderer(offCanvas, state.channelsById);
+  const previewSim = {
+    values: {
+      rpm: 4600, vss: 78, boost_psi: 18.3, map_kpa: 225, afr1: 12.5, afr_target: 12.4,
+      oil_psi: 72, fuel_psi: 68, iat: 142, clt: 192, trans_temp: 203, batt: 14.1,
+      fuel_level: 68, fuel_range: 194, mpg: 16.4, trip_miles: 42.7, gear: 3,
+      ethanol_pct: 80, tps: 54, inj_duty: 62, timing: 24, knock_ret: 0,
+      turn_left: 1, turn_right: 0, high_beam: 1, ac_on: 1,
+      g_lat: 0.42, g_lon: 0.58,
+    },
+    peaks: { rpm: 6400, vss: 112, boost_psi: 20.4, oil_psi: 78 },
+    history: {
+      boost_psi: [-8, -2, 4, 9, 14, 17, 18.3, 18.1, 16, 18.3],
+      afr1: [14.7, 14.2, 13.4, 12.8, 12.5, 12.4, 12.5, 12.6, 12.5, 12.5],
+    },
+    activeAlerts: [],
+    evaluateAlerts: () => null,
+    drag: { zero60: 3.84, eighth: 6.92, eighthMph: 102.4, quarter: 10.78, quarterMph: 128.6 },
+  };
+
+  const scaleCanvas = document.createElement("canvas");
+  scaleCanvas.width = 400;
+  scaleCanvas.height = 240;
+  const sCtx = scaleCanvas.getContext("2d");
+
+  const renderOne = (t) => {
+    const img = document.querySelector(`.tpl-thumb[data-thumb-id="${t.id}"]`);
+    if (!img || !t.preview) return;
+    const W = t.width || 800;
+    const H = t.height || 480;
+    offCanvas.width = W;
+    offCanvas.height = H;
+    const fakeProj = {
+      width: W,
+      height: H,
+      settings: t.preview.settings || {},
+      shift_light: t.preview.shift_light || { enabled: true, start_rpm: 4800, mid_rpm: 5800, shift_rpm: 6600, redline_rpm: 7000, led_count: 14 },
+      pages: [t.preview.page],
+    };
+    try {
+      thumbRenderer.bgCacheKey = "";
+      thumbRenderer.render(fakeProj, 0, previewSim, null, {
+        showBounds: false,
+        mediaLibrary: state.mediaLibrary || [],
+        nightMode: false,
+      });
+      sCtx.clearRect(0, 0, 400, 240);
+      sCtx.drawImage(offCanvas, 0, 0, W, H, 0, 0, 400, 240);
+      img.src = scaleCanvas.toDataURL("image/jpeg", 0.86);
+      img.classList.add("loaded");
+      const wrap = img.closest(".tpl-thumb-wrap");
+      const ld = wrap && wrap.querySelector(".tpl-thumb-loading");
+      if (ld) ld.remove();
+    } catch (e) {
+      console.warn("Thumb render skipped for", t.id, e);
+    }
+  };
+
+  let idx = 0;
+  const batch = () => {
+    const end = Math.min(_tplListCache.length, idx + 4);
+    for (; idx < end; idx++) renderOne(_tplListCache[idx]);
+    if (idx < _tplListCache.length) {
+      requestAnimationFrame(batch);
+    } else {
+      // Re-render any photo-backed templates once background artwork finishes loading!
+      setTimeout(() => {
+        _tplListCache.forEach((t) => {
+          if ((t.preview?.settings?.bg_style || "") === "usa_bald_eagle_claw") renderOne(t);
+        });
+      }, 450);
+    }
+  };
+  requestAnimationFrame(batch);
 }
 
 function loadProject(proj) {
@@ -1166,7 +1259,10 @@ function bindEvents() {
     }
   });
 
-  $("btnOpenTemplates").addEventListener("click", () => $("templateModal").classList.remove("hidden"));
+  $("btnOpenTemplates").addEventListener("click", () => {
+    $("templateModal").classList.remove("hidden");
+    ensureTemplateThumbnails();
+  });
   $("btnCloseTemplates").addEventListener("click", () => $("templateModal").classList.add("hidden"));
   $("templateModal").addEventListener("click", (e) => {
     if (e.target.id === "templateModal") $("templateModal").classList.add("hidden");

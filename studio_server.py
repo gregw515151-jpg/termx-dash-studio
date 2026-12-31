@@ -102,6 +102,11 @@ def api_meta():
                 "width": t["width"],
                 "height": t["height"],
                 "page_count": len(t["pages"]),
+                "preview": {
+                    "settings": t["settings"],
+                    "page": t["pages"][0] if t["pages"] else {"id": "p0", "name": "DASH", "widgets": []},
+                    "shift_light": t.get("shift_light", {}),
+                },
             }
             for t in TEMPLATES.values()
         ],
