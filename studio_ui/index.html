@@ -6,7 +6,7 @@
   <title>TermX Dash Studio — Holley Terminator X Max ESP32 Builder</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Russo+One&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Pacifico&family=Permanent+Marker&family=Russo+One&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/styles.css?v=13" />
 </head>
 <body>
@@ -126,6 +126,7 @@
           <button class="palette-btn palette-3d" data-add="gauge_3d_bar"><b>🧊</b><span>3D LED Bar</span></button>
           <button class="palette-btn palette-3d" data-add="gauge_3d_pod"><b>📦</b><span>3D Metal Pod</span></button>
           <button class="palette-btn palette-hi" data-add="logo_badge"><b>🛡</b><span>Logo / Badge</span></button>
+          <button class="palette-btn palette-hi" data-add="neon_sign"><b>Aa</b><span>Text / Font Sign</span></button>
           <button class="palette-btn palette-3d" data-add="g_meter"><b>🎯</b><span>G-Force Radar</span></button>
         </div>
         <div class="section-header"><span>FORD MUSTANG ERAS</span></div>
@@ -273,7 +274,7 @@
               <option value="vice_neon_dial">Miami Vice Neon / Pastel Dial (+ Sub-Stats)</option>
               <option value="vice_stars_bar">Vice 5-Star Shift Indicator Bar</option>
               <option value="vice_vert_bar">Vice Vertical Side Bar (Temp / Fuel)</option>
-              <option value="vice_radar_rpm">Vice Tactical Radar &amp; Green RPM Arc</option>
+              <option value="neon_sign">Custom Text / Neon Font Sign Box (8 Styles)</option>
               <option value="silver_purple_dial">Brushed-Silver &amp; Purple Ring Dial</option>
               <option value="silver_hex_pod">Brushed-Silver &amp; Purple Octagon Pod</option>
               <option value="supra_center_dial">Supra MK4 OEM Sculpted Center Dial</option>
@@ -352,6 +353,26 @@
         <div class="field hidden" id="wMediaWrap">
           <label>Assigned Video / Custom PNG</label>
           <select id="wMediaSelect" class="select-dark"></select>
+        </div>
+        <div class="field hidden" id="wNeonSignWrap">
+          <label>Writing / Font Style</label>
+          <select id="wFontStyle" class="select-dark" style="margin-bottom:6px">
+            <option value="gta_script">GTA Vice City Neon Script (Cursive)</option>
+            <option value="miami_deco">Miami Art-Deco Bold Caps (Russo One)</option>
+            <option value="muscle_stencil">Drag / Muscle Stencil (Black Ops One)</option>
+            <option value="graffiti">Street Graffiti Marker Tag</option>
+            <option value="chrome_italic">Hot-Rod 3D Chrome Metallic Italic</option>
+            <option value="retro_80s">1980s Synthwave Arcade Double-Glow</option>
+            <option value="racing_bold">Motorsport Italic Team Lettering</option>
+            <option value="digital_hud">Cyber Digital HUD Monospace</option>
+          </select>
+          <label>Sign Box Frame Style</label>
+          <select id="wBoxStyle" class="select-dark">
+            <option value="neon_plaque">Glowing Neon Glass Plaque</option>
+            <option value="chrome_badge">Machined Billet Chrome Plate</option>
+            <option value="no_box">Floating Text Only (No Box)</option>
+          </select>
+          <div style="font-size:10.5px;color:#94a3b8;margin-top:5px">Tip: Type anything in <b>Label</b> above! Use <code>|</code> for a 2nd line (e.g. <code>WAGON|TURBO</code>).</div>
         </div>
         <div class="field hidden" id="wBadgeWrap">
           <label>Logo / Crest Style</label>
@@ -2176,7 +2197,7 @@
 
   <script src="/static/holley_sim.js?v=5"></script>
   <script src="/static/engine_audio.js?v=5"></script>
-  <script src="/static/dash_renderer.js?v=12"></script>
-  <script src="/static/app.js?v=18"></script>
+  <script src="/static/dash_renderer.js?v=13"></script>
+  <script src="/static/app.js?v=19"></script>
 </body>
 </html>

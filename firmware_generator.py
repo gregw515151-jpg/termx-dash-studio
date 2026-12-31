@@ -72,6 +72,7 @@ WIDGET_TYPE_ENUM = {
     "vfd_curve_tach": "WTYPE_SWEPT_TACH",
     "vfd_7seg_box": "WTYPE_DIGITAL",
     "vfd_vert_bar": "WTYPE_BAR",
+    "neon_sign": "WTYPE_LOGO_BADGE",
     "combo_lfa_ring": "WTYPE_ARC",
     "combo_bugatti_chrono": "WTYPE_ANALOG_DIAL",
     "combo_porsche_pod": "WTYPE_ANALOG_DIAL",

@@ -503,21 +503,6 @@ THEMES = {
         "bg_style": "vice_beach_day",
         "card_style": "minimal_flat",
     },
-    "replica_vice_heat": {
-        "id": "replica_vice_heat",
-        "name": "Vice Heat Level HUD (GTA Night)",
-        "bg": "#060814",
-        "card": "#0A0E1E",
-        "border": "#22C55E",
-        "accent": "#22C55E",
-        "secondary": "#EC4899",
-        "text": "#FFFFFF",
-        "muted": "#94A3B8",
-        "needle": "#22C55E",
-        "bezel": "#22C55E",
-        "bg_style": "vice_city_night",
-        "card_style": "minimal_flat",
-    },
     "replica_silver_purple": {
         "id": "replica_silver_purple",
         "name": "Carbon & Purple Brushed Silver",
@@ -569,9 +554,8 @@ BG_STYLES = [
     {"id": "carbon_dot_matrix",       "name": "Perforated Carbon Dot-Matrix (Stealth Turbo)"},
     {"id": "euro_matte_bezel",        "name": "1980s Euro Matte-Charcoal Molded Cluster"},
     {"id": "vice_sunset_strip",       "name": "Miami Sunset Strip Synthwave (Palms & Grid)"},
-    {"id": "vice_ocean_drive",        "name": "Ocean Drive Art-Deco Neon (Flat Out! Archway)"},
-    {"id": "vice_beach_day",          "name": "Miami Beach Day (Pastel Ocean & Palms)"},
-    {"id": "vice_city_night",         "name": "Vice Heat Level Night Skyline HUD"},
+    {"id": "vice_ocean_drive",        "name": "Ocean Drive Art-Deco Neon (Custom Sign Archway)"},
+    {"id": "vice_beach_day",          "name": "GTA Vice City Miami Beach Day (Palms & Ocean)"},
     {"id": "carbon_purple_chev",      "name": "3K Carbon & Purple Accent Bowtie Trim"},
     {"id": "supra_mk4_hood",          "name": "Supra MK4 Sculpted 3-Pod OEM Binnacle"},
     {"id": "vfd_80s_glass",           "name": "1980s Tinted Glass Green VFD Grid"},
@@ -970,8 +954,8 @@ TEMPLATES = {
     },
     "replica_vice_ocean_drive": {
         "id": "replica_vice_ocean_drive",
-        "name": 'Ocean Drive Neon (Art-Deco Flat Out! Archway)',
-        "description": "1-for-1 clone Miami Ocean Drive Art-Deco neon cluster! Glowing cyan double-pinstripe border, retro 'Flat Out!' neon plaque, stepped cyan Art-Deco BOOST archway, corner mini TEMP/FUEL dials, and twin neon Tach & Speedo!",
+        "name": 'Ocean Drive Neon (Art-Deco Custom Sign Archway)',
+        "description": "1-for-1 clone Miami Ocean Drive Art-Deco neon cluster! Glowing cyan double-pinstripe border, editable custom text/font neon sign box (click it to type anything & pick from 8 writing styles!), stepped cyan BOOST archway, and twin neon dials!",
         "board_id": "waveshare_s3_5",
         "width": 800,
         "height": 480,
@@ -983,6 +967,7 @@ TEMPLATES = {
                 "id": "vice_ocean_main",
                 "name": "OCEAN DRIVE NEON",
                 "widgets": [
+                    {"id": "vo_sign", "type": "neon_sign",      "channel": "rpm",        "label": "Flat|Out!", "x": 334, "y": 24,  "w": 132, "h": 92,  "color": "#F472B6", "bezel_color": "#C026D3", "bg_color": "#120820", "font_style": "gta_script", "box_style": "neon_plaque"},
                     {"id": "vo_temp", "type": "vice_neon_dial", "channel": "clt",        "label": "TEMP", "x": 20,  "y": 24,  "w": 76,  "h": 76,  "color": "#22D3EE", "bezel_color": "#0891B2", "min": 100, "max": 250},
                     {"id": "vo_fuel", "type": "vice_neon_dial", "channel": "fuel_level", "label": "FUEL", "x": 704, "y": 24,  "w": 76,  "h": 76,  "color": "#22D3EE", "bezel_color": "#0891B2", "min": 0,   "max": 100},
 
@@ -999,8 +984,8 @@ TEMPLATES = {
     },
     "replica_vice_beach": {
         "id": "replica_vice_beach",
-        "name": 'Miami Beach Day Tropical (Pastel White & Palms)',
-        "description": "1-for-1 clone daytime tropical Vice Beach cluster! Crisp turquoise sky, radiant golden sunbeams, palms, scalloped ocean waves, sandy beach, pearl-white pink-rimmed dials with embedded digital vitals, and pastel 5-star shift stars!",
+        "name": 'GTA Vice City Miami Beach Day (Palms & Ocean)',
+        "description": "GTA Vice City daytime Miami Beach artwork! Lush swaying tropical palm trees, sunlit golden horizon, sparkling turquoise ocean & sandy beach, pearl-white pink-rimmed dials with embedded digital vitals, and pastel 5-star shift stars!",
         "board_id": "waveshare_s3_5",
         "width": 800,
         "height": 480,
@@ -1023,41 +1008,6 @@ TEMPLATES = {
 
                     {"id": "vb_gear",  "type": "digital",        "channel": "gear",       "label": "",      "x": 362, "y": 266, "w": 76,  "h": 76,  "color": "#FFFFFF", "bg_color": "#1E293B", "bezel_color": "#EC4899"},
                     {"id": "vb_odo",   "type": "digital",        "channel": "trip_miles", "label": "ODO",   "x": 340, "y": 356, "w": 120, "h": 42,  "color": "#0F172A", "bg_color": "#FFFFFF", "bezel_color": "#06B6D4"},
-                ],
-            }
-        ],
-    },
-    "replica_vice_heat_hud": {
-        "id": "replica_vice_heat_hud",
-        "name": 'Vice Heat Level HUD (GTA Tactical Radar & Stars)',
-        "description": "1-for-1 clone GTA night-city tactical HUD! Glowing green segmented RPM ring wrapping a live night-city radar mini-map, police siren bar, huge borderless white MPH, 5 Wanted Stars, green cash-style counter, and neon stat grid!",
-        "board_id": "waveshare_s3_5",
-        "width": 800,
-        "height": 480,
-        "shift_light": default_shift_light(),
-        "alerts": default_alerts(),
-        "settings": make_settings("replica_vice_heat"),
-        "pages": [
-            {
-                "id": "vice_heat_main",
-                "name": "HEAT LEVEL HUD",
-                "widgets": [
-                    {"id": "vh_radar", "type": "vice_radar_rpm", "channel": "rpm",        "label": "RPM",     "x": 20,  "y": 18,  "w": 272, "h": 272, "color": "#22C55E"},
-                    {"id": "vh_fuel",  "type": "bar_gauge",      "channel": "fuel_level", "label": "FUEL",    "x": 20,  "y": 304, "w": 272, "h": 54,  "color": "#22C55E", "min": 0, "max": 100, "redline": 105},
-                    {"id": "vh_clt",   "type": "bar_gauge",      "channel": "clt",        "label": "WATER",   "x": 20,  "y": 366, "w": 272, "h": 54,  "color": "#38BDF8", "min": 100, "max": 250, "redline": 225},
-
-                    {"id": "vh_tl",    "type": "status_pill",    "channel": "turn_left",  "label": "◀",       "x": 318, "y": 34,  "w": 24,  "h": 22,  "color": "#22C55E", "indicator_style": "arrow_tiny"},
-                    {"id": "vh_tr",    "type": "status_pill",    "channel": "turn_right", "label": "▶",       "x": 524, "y": 34,  "w": 24,  "h": 22,  "color": "#22C55E", "indicator_style": "arrow_tiny"},
-                    {"id": "vh_mph",   "type": "digital",        "channel": "vss",        "label": "",        "x": 324, "y": 64,  "w": 226, "h": 156, "color": "#FFFFFF", "borderless": True},
-                    {"id": "vh_gear",  "type": "digital",        "channel": "gear",       "label": "GEAR",    "x": 320, "y": 248, "w": 92,  "h": 168, "color": "#FFFFFF", "bg_color": "#0A0E1E", "bezel_color": "#475569"},
-                    {"id": "vh_rpm",   "type": "digital",        "channel": "rpm",        "label": "RPM",     "x": 420, "y": 248, "w": 136, "h": 168, "color": "#F8FAFC", "bg_color": "#0A0E1E", "bezel_color": "#475569"},
-
-                    {"id": "vh_stars", "type": "vice_stars_bar", "channel": "rpm",        "label": "HEAT",    "x": 574, "y": 14,  "w": 208, "h": 36,  "color": "#FFFFFF"},
-                    {"id": "vh_trip",  "type": "digital",        "channel": "trip_miles", "label": "$",       "x": 574, "y": 58,  "w": 208, "h": 48,  "color": "#4ADE80", "text_color": "#4ADE80", "borderless": True},
-                    {"id": "vh_bst",   "type": "digital",        "channel": "boost_psi",  "label": "BOOST",   "x": 574, "y": 122, "w": 100, "h": 142, "color": "#EC4899", "bg_color": "#0A0E1E", "bezel_color": "#EC4899"},
-                    {"id": "vh_oil",   "type": "digital",        "channel": "oil_psi",    "label": "OIL PSI", "x": 682, "y": 122, "w": 100, "h": 142, "color": "#FACC15", "bg_color": "#0A0E1E", "bezel_color": "#FACC15"},
-                    {"id": "vh_afr",   "type": "digital",        "channel": "afr1",       "label": "AFR",     "x": 574, "y": 274, "w": 100, "h": 142, "color": "#38BDF8", "bg_color": "#0A0E1E", "bezel_color": "#38BDF8"},
-                    {"id": "vh_volt",  "type": "digital",        "channel": "batt",       "label": "VOLTS",   "x": 682, "y": 274, "w": 100, "h": 142, "color": "#22C55E", "bg_color": "#0A0E1E", "bezel_color": "#22C55E"},
                 ],
             }
         ],

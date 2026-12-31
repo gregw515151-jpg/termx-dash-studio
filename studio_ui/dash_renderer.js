@@ -23,6 +23,7 @@ class DashCanvasRenderer {
     this.bgOffscreen = null;
     this.staticBgs = {};
     this._loadStaticBg("usa_bald_eagle_claw", "/static/board_photos/bg_eagle_claw.jpg");
+    this._loadStaticBg("vice_beach_day", "/static/board_photos/bg_vice_beach.jpg");
   }
 
   _loadStaticBg(key, url) {
@@ -1360,27 +1361,7 @@ class DashCanvasRenderer {
       c.lineWidth = 1;
       c.strokeRect(16, 16, W - 32, H - 62);
 
-      // Center top Art-Deco neon sign plaque: "Flat Out!"
-      this.roundRect(c, 336, 26, 128, 92, 10);
-      c.fillStyle = "rgba(18, 8, 32, 0.85)";
-      c.fill();
-      c.strokeStyle = "#C026D3";
-      c.shadowColor = "#EC4899";
-      c.shadowBlur = 10;
-      c.lineWidth = 2;
-      c.stroke();
-      c.shadowBlur = 0;
-
-      c.fillStyle = "#F472B6";
-      c.shadowColor = "#EC4899";
-      c.shadowBlur = 12;
-      c.font = "italic 900 30px Georgia, 'Times New Roman', serif";
-      c.textAlign = "center";
-      c.textBaseline = "middle";
-      c.fillText("Flat", 400, 56);
-      c.fillText("Out!", 400, 92);
-      c.shadowBlur = 0;
-
+      // Center top area kept open for the live editable Custom Text / Neon Font Sign widget!
       // Art-Deco stepped cyan neon archway framing the center BOOST / GEAR / ODO tower
       c.strokeStyle = "#22D3EE";
       c.shadowColor = "#22D3EE";
@@ -1410,83 +1391,19 @@ class DashCanvasRenderer {
       c.fillText("BOOST", 400, 182);
       c.shadowBlur = 0;
     } else if (bgStyle === "vice_beach_day") {
-      // IMAGE 3D (1-FOR-1 CLONE): Bright Miami Beach Day — Pastel Aqua Sky, Radiant Sunburst, Tropical Palms, Scalloped Ocean Waves & Sand!
-      const sky = c.createLinearGradient(0, 0, 0, H * 0.62);
-      sky.addColorStop(0, "#5EEAD4");
-      sky.addColorStop(0.25, "#99F6E4");
-      sky.addColorStop(0.68, "#CCFBF1");
-      sky.addColorStop(0.92, "#FEF3C7");
-      sky.addColorStop(1, "#FBCFE8");
-      c.fillStyle = sky;
-      c.fillRect(0, 0, W, H * 0.65);
-
-      // Radiant Golden Sun with 14 bold radiating sunbeams behind center
-      const sx = W * 0.5, sy = H * 0.37;
-      c.save();
-      for (let i = 0; i < 14; i++) {
-        const a = -Math.PI * 1.04 + (i / 13) * Math.PI * 1.08;
-        c.strokeStyle = "rgba(251, 191, 36, 0.78)";
-        c.lineWidth = 7.5;
-        c.lineCap = "round";
-        c.beginPath();
-        c.moveTo(sx + Math.cos(a) * 52, sy + Math.sin(a) * 52);
-        c.lineTo(sx + Math.cos(a) * 86, sy + Math.sin(a) * 86);
-        c.stroke();
+      // IMAGE 3D (GTA VICE CITY ARTWORK): Lush GTA Vice City Miami Beach Day illustration!
+      const beachImg = this.staticBgs["vice_beach_day"];
+      if (beachImg && beachImg.complete && beachImg.naturalWidth) {
+        c.drawImage(beachImg, 0, 0, W, H);
+      } else {
+        const sky = c.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, "#5EEAD4");
+        sky.addColorStop(0.55, "#FEF3C7");
+        sky.addColorStop(0.76, "#22D3EE");
+        sky.addColorStop(1, "#FDE68A");
+        c.fillStyle = sky;
+        c.fillRect(0, 0, W, H);
       }
-      c.beginPath();
-      c.arc(sx, sy, 44, 0, Math.PI * 2);
-      const sg = c.createRadialGradient(sx, sy - 10, 6, sx, sy, 44);
-      sg.addColorStop(0, "#FEF08A");
-      sg.addColorStop(1, "#F59E0B");
-      c.fillStyle = sg;
-      c.fill();
-      c.restore();
-
-      // Detailed Teal-Green Tropical Palm Trees flanking the sun
-      const drawBeachPalm = (px, by, h, flip) => {
-        c.save();
-        c.strokeStyle = "#0F766E";
-        c.lineWidth = 8;
-        c.lineCap = "round";
-        c.beginPath();
-        c.moveTo(px, by);
-        c.quadraticCurveTo(px + flip * 16, by - h * 0.52, px + flip * 28, by - h);
-        c.stroke();
-        const tx = px + flip * 28, ty = by - h;
-        [-2.7, -2.15, -1.5, -0.85, -0.25, 0.35, 0.9].forEach((a) => {
-          c.strokeStyle = "#0D9488";
-          c.lineWidth = 6;
-          c.beginPath();
-          c.moveTo(tx, ty);
-          c.quadraticCurveTo(tx + Math.cos(a) * 32, ty + Math.sin(a) * 20 - 10, tx + Math.cos(a) * 62, ty + Math.sin(a) * 34 + 14);
-          c.stroke();
-        });
-        c.restore();
-      };
-      drawBeachPalm(302, H * 0.68, 138, 1);
-      drawBeachPalm(498, H * 0.68, 134, -1);
-
-      // Pastel pink + peach horizon stripe + bright turquoise ocean + stylized white scalloped waves
-      c.fillStyle = "#F9A8D4"; c.fillRect(0, H * 0.61, W, 6);
-      c.fillStyle = "#FDE68A"; c.fillRect(0, H * 0.61 + 6, W, 5);
-      c.fillStyle = "#22D3EE"; c.fillRect(0, H * 0.63, W, H * 0.16);
-      c.strokeStyle = "rgba(255,255,255,0.78)";
-      c.lineWidth = 2.4;
-      for (let r = 0; r < 3; r++) {
-        c.beginPath();
-        const wy = H * 0.67 + r * 19;
-        for (let x = 0; x <= W; x += 26) {
-          if (x === 0) c.moveTo(x, wy);
-          else c.quadraticCurveTo(x - 13, wy - 8, x, wy);
-        }
-        c.stroke();
-      }
-      // Warm Pastel Cream Sandy Beach Strip
-      const sand = c.createLinearGradient(0, H * 0.78, 0, H);
-      sand.addColorStop(0, "#FEF3C7");
-      sand.addColorStop(1, "#FDE68A");
-      c.fillStyle = sand;
-      c.fillRect(0, H * 0.78, W, H * 0.22);
     } else if (bgStyle === "vice_city_night") {
       // IMAGE 3B (1-FOR-1 CLONE): GTA Vice Heat Level Dark Night Skyline HUD + Top Police Siren Bar
       const g = c.createLinearGradient(0, 0, 0, H);
@@ -1648,39 +1565,133 @@ class DashCanvasRenderer {
       c.textBaseline = "middle";
       c.fillText("C H E V R O L E T", W * 0.5, 408);
     } else if (bgStyle === "supra_mk4_hood") {
-      // IMAGE 5 (1-FOR-1 CLONE): Sculpted Dark-Anthracite Leather/Vinyl Toyota Supra MK4 3-Pod OEM Binnacle + Curved 6-Icon Warning Trough!
-      c.fillStyle = "#060709";
+      // IMAGE 5 (FACTORY-PLUS SCULPTED 3D OEM+ SUPRA BINNACLE): Deep sculpted 3-pod wave hood, metallic character lines, subtle carbon side bolsters, recessed pod tunnels & brushed-aluminum warning rail!
+      c.fillStyle = "#050608";
       c.fillRect(0, 0, W, H);
+      c.save();
       this.roundRect(c, 8, 8, W - 16, H - 46, 36);
       const hg = c.createLinearGradient(0, 8, 0, H - 38);
-      hg.addColorStop(0, "#464A52");
-      hg.addColorStop(0.10, "#292C31");
-      hg.addColorStop(0.55, "#1E2025");
-      hg.addColorStop(0.90, "#17191D");
-      hg.addColorStop(1, "#2F333A");
+      hg.addColorStop(0, "#3A3E47");
+      hg.addColorStop(0.14, "#24272E");
+      hg.addColorStop(0.55, "#191C22");
+      hg.addColorStop(0.88, "#12151A");
+      hg.addColorStop(1, "#272B33");
       c.fillStyle = hg;
       c.fill();
-      c.strokeStyle = "#0A0B0E";
-      c.lineWidth = 3;
-      c.stroke();
+      c.clip();
 
-      // Subtle OEM textured leather/vinyl stipple across the cluster binnacle
-      for (let i = 0; i < 2400; i++) {
-        const sx = 16 + ((i * 191 + (i >> 3) * 17) % (W - 32));
-        const sy = 16 + ((i * 127 + (i >> 2) * 11) % (H - 60));
-        c.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.025)" : "rgba(0,0,0,0.08)";
-        c.fillRect(sx, sy, 1.4, 1.4);
+      // Subtle micro-weave carbon / dark brushed titanium grain across the sculpted binnacle
+      for (let y = 10; y < H - 40; y += 6) {
+        for (let x = 10; x < W - 10; x += 6) {
+          const b = ((Math.floor(x / 6) + Math.floor(y / 6)) % 4);
+          if (b === 0) {
+            c.fillStyle = "rgba(255,255,255,0.028)";
+            c.fillRect(x, y, 5, 2);
+          } else if (b === 2) {
+            c.fillStyle = "rgba(0,0,0,0.12)";
+            c.fillRect(x, y, 5, 5);
+          }
+        }
       }
 
-      // Authentic recessed curved OEM warning-lamp trough beneath center tach (6 crisp OEM tell-tale icons!)
-      this.roundRect(c, 198, 378, 404, 38, 18);
-      c.fillStyle = "#08090C";
-      c.fill();
+      // Sculpted overhead metallic spotlight & recessed inner dashboard brow shadow
+      const brow = c.createLinearGradient(0, 8, 0, 120);
+      brow.addColorStop(0, "rgba(255,255,255,0.12)");
+      brow.addColorStop(0.35, "rgba(255,255,255,0.03)");
+      brow.addColorStop(1, "rgba(0,0,0,0)");
+      c.fillStyle = brow;
+      c.fillRect(8, 8, W - 16, 120);
+
+      // Deep sculpted 3D recessed pod wells casting real shadow pockets behind all 3 dials!
+      [[140, 206, 134], [400, 188, 160], [660, 206, 134]].forEach(([px, py, pr]) => {
+        const well = c.createRadialGradient(px, py - 8, pr * 0.72, px, py, pr + 12);
+        well.addColorStop(0, "rgba(0,0,0,0.85)");
+        well.addColorStop(0.65, "rgba(0,0,0,0.52)");
+        well.addColorStop(1, "rgba(0,0,0,0)");
+        c.fillStyle = well;
+        c.beginPath(); c.arc(px, py, pr + 12, 0, Math.PI * 2); c.fill();
+        // Outer machined bevel halo around each pod well
+        c.beginPath(); c.arc(px, py, pr, 0, Math.PI * 2);
+        c.strokeStyle = "rgba(148, 163, 184, 0.24)";
+        c.lineWidth = 2;
+        c.stroke();
+      });
+
+      // Flowing OEM+ sculpted metallic-silver & dark-groove character contour lines across upper visor & flanks!
+      const drawSculptLine = (pts, strokeTop, strokeBot, width = 2.2) => {
+        const trace = (dy) => {
+          c.beginPath();
+          c.moveTo(pts[0][0], pts[0][1] + dy);
+          for (let i = 1; i < pts.length; i++) {
+            const p = pts[i];
+            if (p.length === 4) c.quadraticCurveTo(p[0], p[1] + dy, p[2], p[3] + dy);
+            else c.lineTo(p[0], p[1] + dy);
+          }
+        };
+        trace(2.2);
+        c.strokeStyle = strokeBot;
+        c.lineWidth = width + 1;
+        c.stroke();
+        trace(0);
+        c.strokeStyle = strokeTop;
+        c.lineWidth = width;
+        c.stroke();
+      };
+
+      // Top twin-wave visor crest line arching cleanly over Left Pod -> Center Tach -> Right Pod
+      drawSculptLine(
+        [[18, 92], [72, 46, 154, 46], [202, 46], [250, 20, 400, 18], [550, 20, 598, 46], [646, 46], [728, 46, 782, 92]],
+        "rgba(226, 232, 240, 0.42)", "rgba(0, 0, 0, 0.72)", 2.2
+      );
+      // Secondary subtle orange-accent sport pinstripe tracing the visor shoulder
+      drawSculptLine(
+        [[24, 98], [74, 54, 152, 54], [198, 54], [252, 26, 400, 24], [548, 26, 602, 54], [648, 54], [726, 54, 776, 98]],
+        "rgba(255, 90, 31, 0.42)", "rgba(0, 0, 0, 0.55)", 1.3
+      );
+
+      // Lower sculpted sweeping character shoulder lines tying the outer pods into the center warning console!
+      drawSculptLine(
+        [[16, 336], [56, 366], [190, 366], [218, 348], [582, 348], [610, 366], [744, 366], [784, 336]],
+        "rgba(203, 213, 225, 0.34)", "rgba(0, 0, 0, 0.78)", 2.0
+      );
+      drawSculptLine(
+        [[22, 384], [68, 402], [186, 402]],
+        "rgba(148, 163, 184, 0.25)", "rgba(0, 0, 0, 0.65)", 1.5
+      );
+      drawSculptLine(
+        [[614, 402], [732, 402], [778, 384]],
+        "rgba(148, 163, 184, 0.25)", "rgba(0, 0, 0, 0.65)", 1.5
+      );
+
+      // Precision angled machined accent strakes on far left & right lower corners
+      [0, 1, 2].forEach((k) => {
+        const dy = k * 9;
+        c.strokeStyle = "rgba(148, 163, 184, 0.22)";
+        c.lineWidth = 1.6;
+        c.beginPath(); c.moveTo(32 + k * 8, 380 + dy); c.lineTo(148 - k * 6, 380 + dy); c.stroke();
+        c.beginPath(); c.moveTo(652 + k * 6, 380 + dy); c.lineTo(768 - k * 8, 380 + dy); c.stroke();
+      });
+
+      c.restore();
+      // Crisp outer molded bezel border
+      this.roundRect(c, 8, 8, W - 16, H - 46, 36);
+      c.strokeStyle = "#090B0E";
+      c.lineWidth = 3;
+      c.stroke();
+      this.roundRect(c, 11, 11, W - 22, H - 52, 33);
       c.strokeStyle = "rgba(255,255,255,0.12)";
-      c.lineWidth = 1.6;
+      c.lineWidth = 1.2;
       c.stroke();
 
-      const wy = 397;
+      // Authentic recessed curved OEM warning-lamp trough beneath center tach (6 crisp OEM tell-tale icons!)
+      this.roundRect(c, 196, 376, 408, 40, 19);
+      c.fillStyle = "#07080B";
+      c.fill();
+      c.strokeStyle = "rgba(203, 213, 225, 0.26)";
+      c.lineWidth = 1.8;
+      c.stroke();
+
+      const wy = 396;
       // 1. Red Battery
       c.strokeStyle = "#DC2626"; c.lineWidth = 1.7;
       c.strokeRect(224, wy - 6, 18, 12);
@@ -1774,13 +1785,6 @@ class DashCanvasRenderer {
       [[272, "60"], [320, "80"], [368, "100"], [416, "120"], [452, "MPH"]].forEach(([x, t]) => {
         c.fillText(t, x, 125);
       });
-      // "CRUISE CONT." + circular indicator ring
-      c.font = "700 9.5px Inter, sans-serif";
-      c.textAlign = "right";
-      c.fillText("CRUISE CONT.", 518, 86);
-      c.strokeStyle = "rgba(226,232,240,0.75)";
-      c.lineWidth = 1.4;
-      c.beginPath(); c.arc(536, 86, 11, 0, Math.PI * 2); c.stroke();
 
       // Left side "FUEL" + white Gas Pump icon + "PERCENTAGE / UNLEADED FUEL ONLY"
       c.fillStyle = "#F1F5F9";
@@ -2373,6 +2377,11 @@ class DashCanvasRenderer {
     }
     if (w.type === "vfd_vert_bar") {
       this._drawVfdVertBar(ctx, w, meta, val, accent);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "neon_sign") {
+      this._drawNeonSign(ctx, w, accent, settings);
       ctx.restore();
       return;
     }
@@ -9771,6 +9780,120 @@ class DashCanvasRenderer {
       const uStr = w.channel === "clt" ? "°F" : (meta.unit || "");
       ctx.fillText(`${this.fmtValue(w.channel, val)} ${uStr}`.trim(), w.x + w.w / 2, w.y + w.h - 8);
     }
+    ctx.restore();
+  }
+
+  /* ==================== CUSTOM EDITABLE NEON / FONT SIGN BOX (8 WRITING STYLES!) ==================== */
+  _drawNeonSign(ctx, w, accent, settings) {
+    const col = w.color || "#F472B6";
+    const borderCol = w.bezel_color || col;
+    const bgCol = w.bg_color || "#120820";
+    const fStyle = w.font_style || "gta_script";
+    const bStyle = w.box_style || "neon_plaque";
+    const rawText = (w.label && w.label.trim()) ? w.label.trim() : "Flat|Out!";
+    let lines = rawText.split(/\||\n/).map(s => s.trim()).filter(Boolean);
+    if (lines.length === 1 && lines[0].includes(" ") && w.h > w.w * 0.55) {
+      const parts = lines[0].split(/\s+/);
+      const mid = Math.ceil(parts.length / 2);
+      lines = [parts.slice(0, mid).join(" "), parts.slice(mid).join(" ")];
+    }
+
+    ctx.save();
+    // 1. Box Frame Style (Neon Plaque / Billet Chrome Plate / Floating Text Only)
+    if (bStyle === "neon_plaque") {
+      this.roundRect(ctx, w.x, w.y, w.w, w.h, 11);
+      ctx.fillStyle = bgCol;
+      ctx.globalAlpha = 0.88;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = borderCol;
+      ctx.shadowColor = col;
+      ctx.shadowBlur = 12;
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      this.roundRect(ctx, w.x + 4, w.y + 4, w.w - 8, w.h - 8, 8);
+      ctx.strokeStyle = col + "55";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    } else if (bStyle === "chrome_badge") {
+      this.roundRect(ctx, w.x, w.y, w.w, w.h, 10);
+      const cg = ctx.createLinearGradient(w.x, w.y, w.x, w.y + w.h);
+      cg.addColorStop(0, "#334155");
+      cg.addColorStop(0.5, "#0F172A");
+      cg.addColorStop(1, "#1E293B");
+      ctx.fillStyle = cg;
+      ctx.fill();
+      ctx.strokeStyle = "#CBD5E1";
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+      this.roundRect(ctx, w.x + 4, w.y + 4, w.w - 8, w.h - 8, 7);
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+
+    // 2. Pick Font Family & Auto-Scale to Fit Box Cleanly!
+    const longest = Math.max(...lines.map(l => l.length), 3);
+    const maxHPerLine = (w.h - 18) / lines.length;
+    let fsz = Math.max(12, Math.min(maxHPerLine * 0.78, (w.w - 18) / (longest * 0.56)));
+
+    const fontMap = {
+      gta_script:     `400 ${fsz}px 'Pacifico', 'Brush Script MT', Georgia, cursive`,
+      miami_deco:     `400 ${fsz * 0.92}px 'Russo One', 'Arial Black', sans-serif`,
+      muscle_stencil: `400 ${fsz * 0.95}px 'Black Ops One', Impact, sans-serif`,
+      graffiti:       `400 ${fsz * 0.95}px 'Permanent Marker', 'Comic Sans MS', cursive`,
+      chrome_italic:  `italic 900 ${fsz}px Georgia, 'Times New Roman', serif`,
+      retro_80s:      `italic 900 ${fsz}px Impact, 'Arial Black', sans-serif`,
+      racing_bold:    `italic 900 ${fsz * 0.92}px Inter, system-ui, sans-serif`,
+      digital_hud:    `900 ${fsz * 0.88}px 'Cascadia Code', Consolas, monospace`,
+    };
+    ctx.font = fontMap[fStyle] || fontMap.gta_script;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    // Shrink font slightly if actual measured width exceeds box width
+    const maxW = Math.max(...lines.map(l => ctx.measureText(l).width), 1);
+    if (maxW > w.w - 16) {
+      fsz *= (w.w - 16) / maxW;
+      ctx.font = fontMap[fStyle].replace(/\d+(\.\d+)?px/, `${Math.max(10, fsz).toFixed(1)}px`);
+    }
+
+    const cx = w.x + w.w / 2;
+    const lineStep = (w.h - 14) / lines.length;
+    lines.forEach((line, idx) => {
+      const ly = w.y + 7 + lineStep * (idx + 0.5);
+      if (fStyle === "chrome_italic") {
+        const mg = ctx.createLinearGradient(cx, ly - fsz * 0.5, cx, ly + fsz * 0.5);
+        mg.addColorStop(0, "#FFFFFF");
+        mg.addColorStop(0.45, "#CBD5E1");
+        mg.addColorStop(0.55, "#475569");
+        mg.addColorStop(1, "#F8FAFC");
+        ctx.fillStyle = mg;
+        ctx.strokeStyle = "#0F172A";
+        ctx.lineWidth = 2.4;
+        ctx.strokeText(line, cx, ly);
+        ctx.fillText(line, cx, ly);
+      } else if (fStyle === "retro_80s") {
+        ctx.fillStyle = "#22D3EE";
+        ctx.fillText(line, cx + 2.5, ly + 2.5);
+        ctx.fillStyle = col;
+        ctx.shadowColor = col;
+        ctx.shadowBlur = 12;
+        ctx.fillText(line, cx, ly);
+        ctx.shadowBlur = 0;
+      } else {
+        ctx.fillStyle = col;
+        ctx.shadowColor = col;
+        ctx.shadowBlur = fStyle === "gta_script" || fStyle === "graffiti" ? 14 : 10;
+        ctx.fillText(line, cx, ly);
+        ctx.shadowBlur = 0;
+        if (fStyle === "gta_script") {
+          ctx.fillStyle = "rgba(255,255,255,0.45)";
+          ctx.fillText(line, cx, ly);
+        }
+      }
+    });
     ctx.restore();
   }
 

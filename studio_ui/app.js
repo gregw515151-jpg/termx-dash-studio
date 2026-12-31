@@ -200,9 +200,10 @@ function ensureTemplateThumbnails() {
       // Re-render any photo-backed templates once background artwork finishes loading!
       setTimeout(() => {
         _tplListCache.forEach((t) => {
-          if ((t.preview?.settings?.bg_style || "") === "usa_bald_eagle_claw") renderOne(t);
+          const bgs = t.preview?.settings?.bg_style || "";
+          if (bgs === "usa_bald_eagle_claw" || bgs === "vice_beach_day") renderOne(t);
         });
-      }, 450);
+      }, 500);
     }
   };
   requestAnimationFrame(batch);
@@ -455,10 +456,15 @@ function syncInspector() {
   const showMediaPicker = w.type === "media_video" || (w.type === "logo_badge" && w.badge_preset === "custom_upload");
   $("wMediaWrap").classList.toggle("hidden", !showMediaPicker);
   $("wBadgeWrap").classList.toggle("hidden", w.type !== "logo_badge");
+  if ($("wNeonSignWrap")) $("wNeonSignWrap").classList.toggle("hidden", w.type !== "neon_sign");
   $("wTouchBtnWrap").classList.toggle("hidden", w.type !== "touch_btn");
-  $("wChannelWrap").classList.toggle("hidden", ["media_video", "logo_badge", "touch_btn", "g_meter"].includes(w.type));
+  $("wChannelWrap").classList.toggle("hidden", ["media_video", "logo_badge", "neon_sign", "touch_btn", "g_meter"].includes(w.type));
   if (showMediaPicker) $("wMediaSelect").value = w.media_id || "";
   if (w.type === "logo_badge") $("wBadgePreset").value = w.badge_preset || "wagon_crest";
+  if (w.type === "neon_sign") {
+    if ($("wFontStyle")) $("wFontStyle").value = w.font_style || "gta_script";
+    if ($("wBoxStyle")) $("wBoxStyle").value = w.box_style || "neon_plaque";
+  }
   if (w.type === "touch_btn") {
     if ($("wBtnStyle")) $("wBtnStyle").value = w.btn_style || "tactile_pad";
     $("wBtnAction").value = w.btn_action || "relay";
@@ -505,6 +511,7 @@ function addWidgetOfType(type, preset = null) {
     anim_blower:      { w: 240, h: 136, channel: "boost_psi",  label: "BLOWER PSI",  color: "#38BDF8", min: -15, max: 28, redline: 22 },
     anim_liquid_tank: { w: 132, h: 120, channel: "fuel_level", label: "FUEL TANK",   color: "#22C55E", min: 0, max: 100 },
     logo_badge:       { w: 210, h: 52,  channel: "rpm",        label: "WAGON",       color: "#EF4444", badge_preset: "wagon_crest" },
+    neon_sign:        { w: 168, h: 86,  channel: "rpm",        label: "Flat|Out!",   color: "#F472B6", bezel_color: "#C026D3", bg_color: "#120820", font_style: "gta_script", box_style: "neon_plaque" },
     touch_btn:        { w: 136, h: 64,  channel: "rpm",        label: "EXH CUTOUT",  color: "#EF4444", btn_style: "tactile_pad", btn_action: "relay", btn_gpio: 38, btn_active: false },
     gauge_3d_chrono:  { w: 236, h: 236, channel: "rpm",        label: "RPM x1000",   color: "#EF4444", min: 0, max: 8000, redline: 6500 },
     gauge_3d_turbine: { w: 216, h: 216, channel: "boost_psi",  label: "TURBO PSI",   color: "#38BDF8", min: -15, max: 28, redline: 22 },
@@ -1351,6 +1358,8 @@ function bindEvents() {
   bindW("wMediaSelect", "media_id");
   bindW("wBadgePreset", "badge_preset");
   $("wBadgePreset").addEventListener("change", () => syncInspector());
+  if ($("wFontStyle")) bindW("wFontStyle", "font_style");
+  if ($("wBoxStyle")) bindW("wBoxStyle", "box_style");
   if ($("wBtnStyle")) bindW("wBtnStyle", "btn_style");
   bindW("wBtnAction", "btn_action");
   bindW("wBtnGpio", "btn_gpio", true);
