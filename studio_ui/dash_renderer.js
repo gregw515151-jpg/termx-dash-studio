@@ -1753,30 +1753,22 @@ class DashCanvasRenderer {
         c.beginPath(); c.moveTo(16, gy); c.lineTo(W - 16, gy); c.stroke();
       }
 
-      // Authentic OEM white divider hairlines & MPH scale ruler under SPEED
+      // Authentic OEM white divider hairlines separating Fuel, Right Vitals & Bottom Strip
       c.strokeStyle = "rgba(226, 232, 240, 0.55)";
       c.lineWidth = 1.3;
       c.beginPath();
-      c.moveTo(234, 114); c.lineTo(548, 114); // Under SPEED box
       c.moveTo(32, 168); c.lineTo(202, 168);  // Above FUEL bars
       c.moveTo(594, 168); c.lineTo(772, 168); // Above TEMP/OIL/VOLTS bars
       c.moveTo(24, 372); c.lineTo(W - 24, 372); // Above bottom ODO/TRIP strip
       c.stroke();
 
-      // Crisp OEM white section captions matching Photo 6 exactly!
+      // Crisp OEM white section captions
       c.fillStyle = "#F1F5F9";
       c.font = "800 13px Inter, sans-serif";
       c.textAlign = "right";
       c.textBaseline = "middle";
-      c.fillText("SPEED", 224, 100);
+      c.fillText("SPEED", 224, 68);
       c.fillText("TACH", 206, 336);
-
-      // Graduated MPH reference bar under SPEED ("60   80   100   120   MPH")
-      c.font = "700 10px Inter, sans-serif";
-      c.textAlign = "center";
-      [[272, "60"], [320, "80"], [368, "100"], [416, "120"], [452, "MPH"]].forEach(([x, t]) => {
-        c.fillText(t, x, 125);
-      });
 
       // Left side "FUEL" + white Gas Pump icon + "PERCENTAGE / UNLEADED FUEL ONLY"
       c.fillStyle = "#F1F5F9";
@@ -1796,22 +1788,11 @@ class DashCanvasRenderer {
       c.font = "700 7.5px Inter, sans-serif";
       c.fillText("UNLEADED FUEL ONLY", 34, 349);
 
-      // Right side 3 crisp white OEM automotive icons (Thermometer, Oil Can, Battery) above TEMP/OIL/VOLTS!
-      const iy = 151;
-      // 1. Coolant Thermometer icon
-      c.strokeStyle = "#F1F5F9"; c.lineWidth = 1.6;
-      c.beginPath(); c.moveTo(624, iy - 9); c.lineTo(624, iy + 5); c.stroke();
-      c.beginPath(); c.arc(624, iy + 6, 3, 0, Math.PI * 2); c.fillStyle = "#F1F5F9"; c.fill();
-      c.beginPath(); c.moveTo(614, iy + 9); c.quadraticCurveTo(619, iy + 6, 624, iy + 9); c.quadraticCurveTo(629, iy + 12, 634, iy + 9); c.stroke();
-      // 2. Oil Can icon
-      c.beginPath();
-      c.moveTo(672, iy + 6); c.lineTo(690, iy + 6); c.lineTo(698, iy - 2); c.lineTo(692, iy - 2);
-      c.lineTo(687, iy + 1); c.lineTo(677, iy + 1); c.lineTo(672, iy + 6); c.stroke();
-      // 3. Battery icon
-      c.strokeRect(736, iy - 6, 20, 13);
-      c.fillStyle = "#F1F5F9"; c.fillRect(739, iy - 9, 4, 3); c.fillRect(749, iy - 9, 4, 3);
-      c.font = "900 9px Inter, sans-serif"; c.textAlign = "center";
-      c.fillText("-", 741, iy + 1); c.fillText("+", 751, iy + 1);
+      // Right side 3 crisp ISO OEM automotive icons (Coolant Thermometer, Oil Can + Drop, Battery) above TEMP/OIL/VOLTS!
+      const iy = 149;
+      this._drawOemIcon(c, "coolant", 624, iy, 22, "#F1F5F9");
+      this._drawOemIcon(c, "oil",     685, iy, 24, "#F1F5F9");
+      this._drawOemIcon(c, "battery", 745, iy, 22, "#F1F5F9");
 
       // Unified recessed dark glass frame behind the 3 right-hand VFD vertical bars!
       c.fillStyle = "#040A08";
@@ -8020,45 +8001,68 @@ class DashCanvasRenderer {
       ctx.stroke();
       ctx.fillRect(cx - s * 0.82, cy + s * 0.72, s * 1.4, s * 0.18);
     } else if (kind === "coolant") {
+      // Textbook ISO Coolant Thermometer immersed in twin wavy water lines
+      ctx.lineWidth = Math.max(1.6, sz * 0.10);
       ctx.beginPath();
-      ctx.moveTo(cx, cy - s * 0.88);
-      ctx.lineTo(cx, cy + s * 0.35);
+      ctx.moveTo(cx, cy - s * 0.90);
+      ctx.lineTo(cx, cy + s * 0.28);
       ctx.stroke();
       ctx.beginPath();
-      ctx.arc(cx, cy + s * 0.42, s * 0.24, 0, Math.PI * 2);
+      ctx.arc(cx, cy + s * 0.36, s * 0.24, 0, Math.PI * 2);
       ctx.fill();
-      for (let t = -0.62; t <= 0.02; t += 0.32) {
+      // 3 crisp horizontal degree ticks on right side of thermometer stem
+      [-0.72, -0.40, -0.08].forEach((t) => {
         ctx.beginPath();
-        ctx.moveTo(cx + s * 0.12, cy + s * t);
-        ctx.lineTo(cx + s * 0.48, cy + s * t);
+        ctx.moveTo(cx + s * 0.14, cy + s * t);
+        ctx.lineTo(cx + s * 0.54, cy + s * t);
         ctx.stroke();
-      }
+      });
+      // Twin wavy coolant lines (upper split around bulb + full lower wave)
       ctx.beginPath();
-      ctx.moveTo(cx - s * 0.85, cy + s * 0.78);
-      ctx.quadraticCurveTo(cx - s * 0.42, cy + s * 0.52, cx, cy + s * 0.78);
-      ctx.quadraticCurveTo(cx + s * 0.42, cy + s * 1.04, cx + s * 0.85, cy + s * 0.78);
+      ctx.moveTo(cx - s * 0.92, cy + s * 0.42);
+      ctx.quadraticCurveTo(cx - s * 0.62, cy + s * 0.22, cx - s * 0.36, cy + s * 0.42);
+      ctx.moveTo(cx + s * 0.36, cy + s * 0.42);
+      ctx.quadraticCurveTo(cx + s * 0.62, cy + s * 0.22, cx + s * 0.92, cy + s * 0.42);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx - s * 0.92, cy + s * 0.84);
+      ctx.quadraticCurveTo(cx - s * 0.46, cy + s * 0.60, cx, cy + s * 0.84);
+      ctx.quadraticCurveTo(cx + s * 0.46, cy + s * 1.06, cx + s * 0.92, cy + s * 0.84);
       ctx.stroke();
     } else if (kind === "oil") {
+      // Textbook ISO Classic Automotive Oil Pressure Can (body + rear handle + top cap + long spout + falling oil teardrop!)
+      ctx.lineWidth = Math.max(1.5, sz * 0.095);
+      // Main oil can body + angled pouring spout
       ctx.beginPath();
-      ctx.moveTo(cx - s * 0.85, cy + s * 0.35);
-      ctx.lineTo(cx + s * 0.25, cy + s * 0.35);
-      ctx.lineTo(cx + s * 0.88, cy - s * 0.32);
-      ctx.lineTo(cx + s * 0.35, cy - s * 0.22);
-      ctx.lineTo(cx + s * 0.12, cy - s * 0.08);
-      ctx.lineTo(cx - s * 0.55, cy - s * 0.08);
+      ctx.moveTo(cx - s * 0.58, cy + s * 0.42);
+      ctx.lineTo(cx + s * 0.26, cy + s * 0.42);
+      ctx.lineTo(cx + s * 0.86, cy - s * 0.26);
+      ctx.lineTo(cx + s * 0.72, cy - s * 0.34);
+      ctx.lineTo(cx + s * 0.22, cy - s * 0.06);
+      ctx.lineTo(cx + s * 0.08, cy - s * 0.16);
+      ctx.lineTo(cx - s * 0.48, cy - s * 0.16);
       ctx.closePath();
       ctx.stroke();
+      // Rear curved handle loop on left
       ctx.beginPath();
-      ctx.moveTo(cx - s * 0.65, cy - s * 0.08);
-      ctx.lineTo(cx - s * 0.95, cy - s * 0.35);
-      ctx.lineTo(cx - s * 0.72, cy - s * 0.5);
+      ctx.moveTo(cx - s * 0.52, cy + s * 0.08);
+      ctx.lineTo(cx - s * 0.90, cy - s * 0.18);
+      ctx.lineTo(cx - s * 0.76, cy - s * 0.40);
+      ctx.lineTo(cx - s * 0.46, cy - s * 0.16);
       ctx.stroke();
+      // Top filler cap T-stem
       ctx.beginPath();
-      ctx.moveTo(cx - s * 0.32, cy - s * 0.38);
-      ctx.lineTo(cx + s * 0.05, cy - s * 0.38);
+      ctx.moveTo(cx - s * 0.20, cy - s * 0.16);
+      ctx.lineTo(cx - s * 0.20, cy - s * 0.42);
+      ctx.moveTo(cx - s * 0.40, cy - s * 0.42);
+      ctx.lineTo(cx, cy - s * 0.42);
       ctx.stroke();
+      // Falling teardrop oil drop right under the spout tip!
       ctx.beginPath();
-      ctx.arc(cx + s * 0.86, cy + s * 0.08, s * 0.12, 0, Math.PI * 2);
+      ctx.moveTo(cx + s * 0.86, cy - s * 0.04);
+      ctx.quadraticCurveTo(cx + s * 1.04, cy + s * 0.24, cx + s * 0.86, cy + s * 0.34);
+      ctx.quadraticCurveTo(cx + s * 0.68, cy + s * 0.24, cx + s * 0.86, cy - s * 0.04);
+      ctx.closePath();
       ctx.fill();
     } else if (kind === "battery") {
       ctx.strokeRect(cx - s * 0.85, cy - s * 0.52, s * 1.7, s * 1.15);
