@@ -149,7 +149,12 @@ function ensureTemplateThumbnails() {
     },
     activeAlerts: [],
     evaluateAlerts: () => null,
-    drag: { zero60: 3.84, eighth: 6.92, eighthMph: 102.4, quarter: 10.78, quarterMph: 128.6 },
+    drag: { zero60: 3.42, t60_130: 5.88, sixtyFt: 1.54, eighth: 6.48, eighthMph: 109.4, quarter: 10.12, quarterMph: 136.8 },
+    blackbox: {
+      maxRpm: 6820, maxBoost: 19.4, leanestBoostAfr: 11.84, minHotOil: 48.2,
+      maxClt: 198, maxIat: 136, maxTrans: 184, canFps: 412,
+    },
+    tree: { mode: "pro", stage: "A3", rt: 0.038 },
   };
 
   const scaleCanvas = document.createElement("canvas");
@@ -458,7 +463,7 @@ function syncInspector() {
   $("wBadgeWrap").classList.toggle("hidden", w.type !== "logo_badge");
   if ($("wNeonSignWrap")) $("wNeonSignWrap").classList.toggle("hidden", w.type !== "neon_sign");
   $("wTouchBtnWrap").classList.toggle("hidden", w.type !== "touch_btn");
-  $("wChannelWrap").classList.toggle("hidden", ["media_video", "logo_badge", "neon_sign", "touch_btn", "g_meter"].includes(w.type));
+  $("wChannelWrap").classList.toggle("hidden", ["media_video", "logo_badge", "neon_sign", "touch_btn", "g_meter", "black_box", "drag_tree"].includes(w.type));
   if (showMediaPicker) $("wMediaSelect").value = w.media_id || "";
   if (w.type === "logo_badge") $("wBadgePreset").value = w.badge_preset || "wagon_crest";
   if (w.type === "neon_sign") {
@@ -512,6 +517,8 @@ function addWidgetOfType(type, preset = null) {
     anim_liquid_tank: { w: 132, h: 120, channel: "fuel_level", label: "FUEL TANK",   color: "#22C55E", min: 0, max: 100 },
     logo_badge:       { w: 210, h: 52,  channel: "rpm",        label: "WAGON",       color: "#EF4444", badge_preset: "wagon_crest" },
     neon_sign:        { w: 168, h: 86,  channel: "rpm",        label: "Flat|Out!",   color: "#F472B6", bezel_color: "#C026D3", bg_color: "#120820", font_style: "gta_script", box_style: "neon_plaque" },
+    black_box:        { w: 460, h: 252, channel: "rpm",        label: "HOLLEY BLACK BOX · PEAK RECALL", color: "#38BDF8", bg_color: "#09111E", bezel_color: "#1E3A5F" },
+    drag_tree:        { w: 196, h: 360, channel: "rpm",        label: "PRO TREE .400", color: "#F59E0B", bg_color: "#0A0F18", bezel_color: "#334155" },
     touch_btn:        { w: 136, h: 64,  channel: "rpm",        label: "EXH CUTOUT",  color: "#EF4444", btn_style: "tactile_pad", btn_action: "relay", btn_gpio: 38, btn_active: false },
     gauge_3d_chrono:  { w: 236, h: 236, channel: "rpm",        label: "RPM x1000",   color: "#EF4444", min: 0, max: 8000, redline: 6500 },
     gauge_3d_turbine: { w: 216, h: 216, channel: "boost_psi",  label: "TURBO PSI",   color: "#38BDF8", min: -15, max: 28, redline: 22 },
@@ -776,6 +783,17 @@ function syncAlertsAndShiftUI() {
   $("setBright").value = st.brightness;
   $("setDemoFallback").checked = st.demo_fallback;
   $("setAutoLog").checked = st.auto_log_on_launch;
+  if ($("setExtShiftEn")) $("setExtShiftEn").checked = !!st.ext_shift_enabled;
+  if ($("setExtShiftPin")) $("setExtShiftPin").value = st.ext_shift_pin ?? 19;
+  if ($("setExtShiftLeds")) $("setExtShiftLeds").value = st.ext_shift_leds ?? 16;
+  if ($("setExtShiftBright")) $("setExtShiftBright").value = st.ext_shift_bright ?? 75;
+  if ($("setGpsEn")) $("setGpsEn").checked = !!st.gps_enabled;
+  if ($("setGpsRx")) $("setGpsRx").value = st.gps_rx_pin ?? 44;
+  if ($("setGpsTx")) $("setGpsTx").value = st.gps_tx_pin ?? 43;
+  if ($("setGpsUseMph")) $("setGpsUseMph").checked = st.gps_use_for_mph !== false;
+  if ($("setSwBtnEn")) $("setSwBtnEn").checked = !!st.sw_btn_enabled;
+  if ($("setSwBtnPage")) $("setSwBtnPage").value = st.sw_btn_page_pin ?? 105;
+  if ($("setSwBtnLog")) $("setSwBtnLog").value = st.sw_btn_log_pin ?? 106;
 
   renderAlertsTable();
 }
@@ -1156,8 +1174,18 @@ function bindCanvasPointer() {
           showToast(b.btn_active ? "HOLLEY ECU LOG: RECORDING (Ground Trigger ON + SD Log!)" : "HOLLEY ECU LOG: STOPPED");
         } else {
           b.btn_active = !b.btn_active;
+          if (/trans/i.test(b.label || "")) {
+            state.sim.values.transbrake = b.btn_active ? 1 : 0;
+            if (b.btn_active) {
+              state.sim.triggerTree("pro");
+              showToast("TRANSBRAKE ENGAGED — Staging Pro Tree!");
+            } else {
+              showToast("TRANSBRAKE RELEASED!");
+            }
+          } else {
+            showToast(`${b.label}: ${b.btn_active ? "ON" : "OFF"} (ESP32 Pin ${b.btn_gpio || 38})`);
+          }
           syncInspector();
-          showToast(`${b.label}: ${b.btn_active ? "ON" : "OFF"} (ESP32 Pin ${b.btn_gpio || 38})`);
         }
       }
       state.dragOp = null;
@@ -1538,6 +1566,13 @@ function bindEvents() {
   });
 
   $("btnResetPeaks").addEventListener("click", () => { state.sim.resetPeaks(); showToast("Peaks & Drag Slip Reset"); });
+  if ($("btnDropTree")) {
+    $("btnDropTree").addEventListener("click", () => {
+      state.sim.triggerTree("pro");
+      document.querySelectorAll(".sim-mode-btn").forEach((b) => b.classList.toggle("active", b.dataset.sim === "drag"));
+      showToast("🎄 NHRA Pro Tree Staging! Watch the bulbs & Launch Boost!");
+    });
+  }
   $("btnTriggerFuel").addEventListener("click", () => { state.sim.triggerFault("low_fuel", 4000); showToast("Simulating LOW FUEL WARNING (9%)!"); });
   $("btnTriggerOil").addEventListener("click", () => { state.sim.triggerFault("low_oil", 4000); showToast("Simulating CRITICAL Low Oil Pressure!"); });
   $("btnTriggerLean").addEventListener("click", () => { state.sim.triggerFault("lean", 4000); showToast("Simulating CRITICAL Lean Under Boost!"); });
@@ -1598,6 +1633,17 @@ function bindEvents() {
   bindObj("setBright", "settings", "brightness", true);
   bindObj("setDemoFallback", "settings", "demo_fallback", false, true);
   bindObj("setAutoLog", "settings", "auto_log_on_launch", false, true);
+  if ($("setExtShiftEn")) bindObj("setExtShiftEn", "settings", "ext_shift_enabled", false, true);
+  if ($("setExtShiftPin")) bindObj("setExtShiftPin", "settings", "ext_shift_pin", true);
+  if ($("setExtShiftLeds")) bindObj("setExtShiftLeds", "settings", "ext_shift_leds", true);
+  if ($("setExtShiftBright")) bindObj("setExtShiftBright", "settings", "ext_shift_bright", true);
+  if ($("setGpsEn")) bindObj("setGpsEn", "settings", "gps_enabled", false, true);
+  if ($("setGpsRx")) bindObj("setGpsRx", "settings", "gps_rx_pin", true);
+  if ($("setGpsTx")) bindObj("setGpsTx", "settings", "gps_tx_pin", true);
+  if ($("setGpsUseMph")) bindObj("setGpsUseMph", "settings", "gps_use_for_mph", false, true);
+  if ($("setSwBtnEn")) bindObj("setSwBtnEn", "settings", "sw_btn_enabled", false, true);
+  if ($("setSwBtnPage")) bindObj("setSwBtnPage", "settings", "sw_btn_page_pin", true);
+  if ($("setSwBtnLog")) bindObj("setSwBtnLog", "settings", "sw_btn_log_pin", true);
 
   $("btnAddAlert").addEventListener("click", () => {
     state.project.alerts.push({

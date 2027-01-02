@@ -76,11 +76,31 @@ class HolleyTerminatorSim {
       distFt: 0,
       t60: 0,
       t0_60: 0,
+      t60_130: 0,
+      _tAt60: 0,
       t330: 0,
       tEighth: 0,
       mphEighth: 0,
       tQuarter: 0,
       mphQuarter: 0,
+    };
+    // Black Box Peak Recall & CAN Health tracker (#9)
+    this.blackbox = {
+      maxRpm: 4600,
+      maxBoost: 14.2,
+      leanestBoostAfr: 11.72,
+      minHotOil: 38.0,
+      maxClt: 192,
+      maxIat: 118,
+      maxTrans: 179,
+      canFps: 50,
+    };
+    // Interactive NHRA / No-Prep Drag-Strip Christmas Tree (#10)
+    this.tree = {
+      mode: "pro", // "pro" (.400) | "full" (.500)
+      stage: "STAGED", // IDLE | PRE | STAGED | A1 | A2 | A3 | GREEN | FOUL
+      startedAt: 0,
+      rt: 0.042,
     };
     // Live GPS simulation for Map Navigation widget
     this.gps = {
@@ -102,6 +122,26 @@ class HolleyTerminatorSim {
     this.peaks = { ...this.values };
     this.gforce.peakG = 0;
     this.gforce.trail = [];
+    this.blackbox = {
+      maxRpm: this.values.rpm || 0,
+      maxBoost: this.values.boost_psi || 0,
+      leanestBoostAfr: 0,
+      minHotOil: this.values.oil_psi || 60,
+      maxClt: this.values.clt || 180,
+      maxIat: this.values.iat || 80,
+      maxTrans: this.values.trans_temp || 170,
+      canFps: 50,
+    };
+    this.armDrag();
+  }
+
+  triggerTree(mode = null) {
+    if (mode) this.tree.mode = mode;
+    this.tree.startedAt = performance.now();
+    this.tree.stage = "PRE";
+    this.tree.rt = +(0.018 + Math.random() * 0.065).toFixed(3);
+    this.mode = "drag";
+    this.t = 1.6;
     this.armDrag();
   }
 
@@ -112,6 +152,8 @@ class HolleyTerminatorSim {
       distFt: 0,
       t60: 0,
       t0_60: 0,
+      t60_130: 0,
+      _tAt60: 0,
       t330: 0,
       tEighth: 0,
       mphEighth: 0,
@@ -298,9 +340,42 @@ class HolleyTerminatorSim {
     if (this.manualSignals.turn_right) v.turn_right = blinkOn;
     if (this.manualSignals.high_beam) v.high_beam = 1;
 
-    // Update peaks
+    // Update peaks & Black Box (#9)
     for (const k of Object.keys(v)) {
       if (v[k] > (this.peaks[k] ?? -99999)) this.peaks[k] = v[k];
+    }
+    const bb = this.blackbox;
+    if (v.rpm > bb.maxRpm) bb.maxRpm = v.rpm;
+    if (v.boost_psi > bb.maxBoost) bb.maxBoost = v.boost_psi;
+    if (v.boost_psi > 3.0 && v.afr1 > bb.leanestBoostAfr) bb.leanestBoostAfr = v.afr1;
+    if (v.rpm > 700 && v.clt > 150 && v.oil_psi > 1 && v.oil_psi < bb.minHotOil) bb.minHotOil = v.oil_psi;
+    if (v.clt > bb.maxClt) bb.maxClt = v.clt;
+    if (v.iat > bb.maxIat) bb.maxIat = v.iat;
+    if (v.trans_temp > bb.maxTrans) bb.maxTrans = v.trans_temp;
+    bb.canFps = 49 + Math.round(Math.sin(this.t * 3) * 1);
+
+    // Step Drag-Strip Christmas Tree animation (#10)
+    if (this.mode === "drag") {
+      const cyc = this.t % 16.5;
+      if (cyc < 1.2) this.tree.stage = "PRE";
+      else if (cyc < 2.6) this.tree.stage = "STAGED";
+      else if (this.tree.mode === "pro") {
+        if (cyc < 4.1) this.tree.stage = "STAGED";
+        else if (cyc < 4.5) this.tree.stage = "A3";
+        else if (cyc < 12.2) this.tree.stage = "GREEN";
+        else this.tree.stage = "IDLE";
+      } else {
+        if (cyc < 3.0) this.tree.stage = "STAGED";
+        else if (cyc < 3.5) this.tree.stage = "A1";
+        else if (cyc < 4.0) this.tree.stage = "A2";
+        else if (cyc < 4.5) this.tree.stage = "A3";
+        else if (cyc < 12.2) this.tree.stage = "GREEN";
+        else this.tree.stage = "IDLE";
+      }
+    } else if (v.transbrake > 0.5) {
+      this.tree.stage = "STAGED";
+    } else {
+      this.tree.stage = "PRE";
     }
 
     this._stepDragSlip(dt);
@@ -374,7 +449,13 @@ class HolleyTerminatorSim {
       this.drag.elapsed += dt;
       this.drag.distFt += v.vss * 1.466667 * dt;
       if (!this.drag.t60 && this.drag.distFt >= 60) this.drag.t60 = this.drag.elapsed;
-      if (!this.drag.t0_60 && v.vss >= 60) this.drag.t0_60 = this.drag.elapsed;
+      if (!this.drag.t0_60 && v.vss >= 60) {
+        this.drag.t0_60 = this.drag.elapsed;
+        this.drag._tAt60 = this.drag.elapsed;
+      }
+      if (this.drag._tAt60 && !this.drag.t60_130 && v.vss >= 130) {
+        this.drag.t60_130 = this.drag.elapsed - this.drag._tAt60;
+      }
       if (!this.drag.t330 && this.drag.distFt >= 330) this.drag.t330 = this.drag.elapsed;
       if (!this.drag.tEighth && this.drag.distFt >= 660) {
         this.drag.tEighth = this.drag.elapsed;

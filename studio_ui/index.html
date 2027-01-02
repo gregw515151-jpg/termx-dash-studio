@@ -175,7 +175,9 @@
           <button class="palette-btn" data-add="chart"><b>∿</b><span>Live Chart</span></button>
           <button class="palette-btn" data-add="shift_bar"><b>●●●</b><span>Shift Lenses</span></button>
           <button class="palette-btn" data-add="status_pill"><b>◀▶</b><span>Indicator</span></button>
-          <button class="palette-btn" data-add="drag_timer"><b>⏱</b><span>0-60 / Drag</span></button>
+          <button class="palette-btn" data-add="drag_timer"><b>⏱</b><span>0-60 / 60-130</span></button>
+          <button class="palette-btn palette-hi" data-add="drag_tree"><b>🎄</b><span>Drag Tree</span></button>
+          <button class="palette-btn palette-hi" data-add="black_box"><b>📦</b><span>Black Box</span></button>
           <button class="palette-btn" data-add="media_video"><b>▶</b><span>Video / Art</span></button>
         </div>
       </div>
@@ -235,6 +237,7 @@
             <button id="btnSimHiBeam" class="btn-mini">Hi Beam</button>
             <button id="btnSimRight" class="btn-mini">Blink R ▶</button>
             <button id="btnResetPeaks" class="btn-mini">Reset Peaks</button>
+            <button id="btnDropTree" class="btn-mini" style="background:linear-gradient(135deg,#92400e,#b45309);border-color:#f59e0b;color:#fff" title="Stage & Drop the NHRA Pro Christmas Tree for a live Drag Launch!">🎄 Drop Tree!</button>
             <button id="btnTriggerFuel" class="btn-mini btn-warn-mini">Low Fuel</button>
             <button id="btnTriggerOil" class="btn-mini btn-danger-mini">Low Oil</button>
             <button id="btnTriggerLean" class="btn-mini btn-danger-mini">Lean</button>
@@ -350,7 +353,9 @@
               <option value="chart">Live Glowing Waveform Chart</option>
               <option value="shift_bar">Recessed Shift Light Lenses</option>
               <option value="status_pill">Backlit Status / Turn Indicator</option>
-              <option value="drag_timer">0-60 / Drag Slip Timer</option>
+              <option value="drag_timer">0-60 / 60-130 / Drag Slip Timer</option>
+              <option value="drag_tree">NHRA Drag-Strip Christmas Tree &amp; Launch Boost</option>
+              <option value="black_box">Holley Black Box Peak Recall &amp; Tuner Health</option>
               <option value="media_video">Custom Video / Artwork Box</option>
             </optgroup>
           </select>
@@ -629,6 +634,49 @@
         <div class="tool-row" style="margin-top:12px">
           <label class="toggle-inline"><input type="checkbox" id="setDemoFallback" checked /> Auto Demo Mode When Off Car</label>
           <label class="toggle-inline"><input type="checkbox" id="setAutoLog" checked /> Auto-Start SD Log on WOT Launch</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRO HARDWARE ADD-ONS (#1 WS2812B LED SHIFT BAR, #3 10Hz GPS TIMER, #5 STEERING-WHEEL BUTTONS) -->
+    <div class="card" style="margin-top:16px">
+      <div class="section-header" style="flex-wrap:wrap;gap:8px">
+        <h2 style="margin:0">Pro Hardware Add-Ons (LED Shift Bar · 10Hz GPS Dragy Timer · Steering-Wheel Buttons)</h2>
+        <span class="guide-cost-badge">Auto-Compiled Into Your ESP32 Firmware!</span>
+      </div>
+      <p class="muted" style="margin-top:4px">Optional low-cost hardware upgrades ($6–$15 each) that plug straight into your Waveshare ESP32-S3. See <b>Tab 6 → Section 9</b> for exact wiring &amp; part links.</p>
+      <div class="three-col-grid" style="margin-top:10px">
+        <div class="phone-step-card">
+          <h3 style="margin-top:0">💡 1. External WS2812B Shift Light Bar</h3>
+          <p class="muted-sm">Drives a real 8–16 LED addressable strip mounted on top of your dash in sync with your Shift RPM ladder (Green → Amber → Flashing Red/Blue!).</p>
+          <label class="toggle-inline" style="margin:8px 0"><input type="checkbox" id="setExtShiftEn" /> Enable External WS2812B Strip</label>
+          <div class="field-grid-2">
+            <div class="field"><label>Data GPIO Pin</label><input id="setExtShiftPin" type="number" min="0" max="48" value="19" class="input-dark" /></div>
+            <div class="field"><label>LED Count</label><input id="setExtShiftLeds" type="number" min="4" max="32" value="16" class="input-dark" /></div>
+          </div>
+          <div class="field" style="margin-top:6px"><label>Strip Brightness (%)</label><input id="setExtShiftBright" type="number" min="10" max="100" value="75" class="input-dark" /></div>
+        </div>
+
+        <div class="phone-step-card">
+          <h3 style="margin-top:0">🛰 2. 10Hz GPS Speedo &amp; 60-130 Timer</h3>
+          <p class="muted-sm">Plug a $15 <b>BN-220 10Hz UART GPS</b> into Waveshare 7" <code>#7 UART</code> (GPIO 43/44) for dead-accurate MPH &amp; Dragy-style <b>0-60 / 60-130 / 1/4-mile</b> slips!</p>
+          <label class="toggle-inline" style="margin:8px 0"><input type="checkbox" id="setGpsEn" /> Enable 10Hz UART GPS</label>
+          <div class="field-grid-2">
+            <div class="field"><label>ESP32 RX Pin</label><input id="setGpsRx" type="number" min="0" max="48" value="44" class="input-dark" /></div>
+            <div class="field"><label>ESP32 TX Pin</label><input id="setGpsTx" type="number" min="0" max="48" value="43" class="input-dark" /></div>
+          </div>
+          <label class="toggle-inline" style="margin-top:8px"><input type="checkbox" id="setGpsUseMph" checked /> Use GPS MPH When Holley VSS = 0</label>
+        </div>
+
+        <div class="phone-step-card">
+          <h3 style="margin-top:0">🎛 3. Steering-Wheel Physical Buttons</h3>
+          <p class="muted-sm">Wire 2 momentary switches to ground (<code>PCF8574 P5=105</code> &amp; <code>P6=106</code> or free GPIOs) so you never take your hands off the wheel at WOT!</p>
+          <label class="toggle-inline" style="margin:8px 0"><input type="checkbox" id="setSwBtnEn" /> Enable Physical Dash Buttons</label>
+          <div class="field-grid-2">
+            <div class="field"><label>Next Page Pin (P5=105)</label><input id="setSwBtnPage" type="number" min="0" max="107" value="105" class="input-dark" /></div>
+            <div class="field"><label>Log / Reset Pin (P6=106)</label><input id="setSwBtnLog" type="number" min="0" max="107" value="106" class="input-dark" /></div>
+          </div>
+          <div class="muted-sm" style="margin-top:6px">Tap Log pin = Start/Stop Log · Hold 1.5s = Reset Peaks &amp; Arm Drag Timer!</div>
         </div>
       </div>
     </div>
@@ -1054,7 +1102,8 @@
         <a class="guide-pill" href="#g-signals">🚦 5. Turn Signals &amp; High Beam</a>
         <a class="guide-pill" href="#g-relays">⛽ 6. Fuel Sender &amp; Touch Relays</a>
         <a class="guide-pill" href="#g-holleylog">🔴 7. Touch-Button Holley Log</a>
-        <a class="guide-pill" href="#g-phone">📱 8. Phone Control &amp; OTA</a>
+        <a class="guide-pill" href="#g-phone">📱 8. Phone Graphs &amp; OTA</a>
+        <a class="guide-pill" href="#g-pro-addons">🚀 9. Pro Add-Ons (LED / GPS / Btns)</a>
         <a class="guide-pill" id="pillJumpFlashGuide" href="#g-flash">💾 Flash &amp; Troubleshooting (Tab 5) →</a>
       </div>
     </div>
@@ -1275,9 +1324,36 @@
               <td><b>SanDisk 32GB Ultra MicroSDHC Card</b><br/><span class="muted-sm">Format FAT32 (stay ≤ 32GB!)</span></td>
               <td><span class="tag-req">REQUIRED</span></td>
               <td><b>~$8</b></td>
-              <td>Stores your custom <b>Boot Video (<code>/boot.mjpeg</code>)</b> (1989 Camaro Burnout / WAGON Bomb) and saves 20Hz CSV datalogs + 0–60 / 1/4-mile drag slips.</td>
+              <td>Stores your custom <b>Boot Video (<code>/boot.mjpeg</code>)</b> (1989 Camaro Burnout / WAGON Bomb) and saves 20Hz CSV datalogs + 0–60 / 60–130 / 1/4-mile drag slips.</td>
               <td class="link-cell">
                 <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=SanDisk+32GB+Ultra+microSDHC+card">Amazon ↗</a>
+              </td>
+            </tr>
+            <tr>
+              <td><b>WS2812B 5V 16-LED Addressable Shift Light Bar</b><br/><span class="muted-sm">Optional Pro Add-On #1 (See Sec. 9)</span></td>
+              <td><span class="tag-opt">PRO ADD-ON</span></td>
+              <td><b>~$8</b></td>
+              <td>Mount right on top of your dash pad! Syncs directly with your ESP32 RPM ladder (Green → Amber → Flashing Red/Blue at Shift RPM).</td>
+              <td class="link-cell">
+                <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=WS2812B+5V+16+LED+stick+bar+addressable">Amazon ↗</a>
+              </td>
+            </tr>
+            <tr>
+              <td><b>Beitian BN-220 10Hz Dual GPS + GLONASS UART Module</b><br/><span class="muted-sm">Optional Pro Add-On #2 (Plugs Into 7" #7 UART!)</span></td>
+              <td><span class="tag-opt">PRO ADD-ON</span></td>
+              <td><b>~$15</b></td>
+              <td>Gives you dead-accurate <b>10Hz GPS MPH</b> (even with zero transmission VSS sensor!) plus Dragy-style <b>0–60, 60–130 MPH, 1/8 &amp; 1/4-mile</b> time slips saved to SD!</td>
+              <td class="link-cell">
+                <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=Beitian+BN-220+GPS+GLONASS+UART+module">Amazon ↗</a>
+              </td>
+            </tr>
+            <tr>
+              <td><b>12mm Waterproof Momentary Push-Buttons (2-Pack)</b><br/><span class="muted-sm">Optional Pro Add-On #3 (Steering Wheel / Console)</span></td>
+              <td><span class="tag-opt">PRO ADD-ON</span></td>
+              <td><b>~$6</b></td>
+              <td>Wire to spare PCF8574 pins (<code>P5=105</code> Next Page, <code>P6=106</code> Start/Stop Log &amp; Hold to Reset Peaks) so you never take your hands off the wheel!</td>
+              <td class="link-cell">
+                <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=12mm+waterproof+momentary+push+button+switch+car">Amazon ↗</a>
               </td>
             </tr>
             <tr>
@@ -2244,14 +2320,82 @@
 
         <div class="phone-step-card">
           <div class="step-num">C</div>
-          <h3>Swap Your Boot Video From Your Phone</h3>
+          <h3>Datalog Graph, Drag Slips, Black Box &amp; Boot Video on Your Phone!</h3>
           <ol class="guide-steps">
-            <li>Want a new startup video or car-show loop without pulling the microSD card out?</li>
-            <li>Upload any MP4, GIF, or image in <b>Tab 2</b> — Studio automatically converts it to an ESP32 <code>.mjpeg</code> file in <code>media_uploads/</code>.</li>
-            <li>Open <b class="mono">http://192.168.4.1</b> on your phone or laptop → scroll to <b>"5. Upload New Boot Video (.mjpeg)"</b>.</li>
-            <li>Select the <code>.mjpeg</code> file and tap <b>Upload Boot Video to SD</b> — the ESP32 saves it straight to <code>/boot.mjpeg</code> on the microSD card and reboots to play it!</li>
+            <li>Right inside <b class="mono">http://192.168.4.1</b>, your ESP32 now serves an interactive <b>Live Run Graph</b> plotting your last pass (<b>RPM, Boost PSI, Wideband AFR &amp; Oil PSI</b>) right on your phone screen!</li>
+            <li>Scroll down to see your <b>Black Box Peak Recall</b> (Max RPM, Peak Boost, Leanest AFR Under Boost, Lowest Hot Oil PSI) and <b>Drag Slip History</b> (0–60, 60–130, 1/8, 1/4-mile).</li>
+            <li>Want a new startup video without pulling the microSD card out? Scroll to <b>"Upload New Boot Video (.mjpeg)"</b>, pick the file from <code>media_uploads/</code>, and tap <b>Upload Boot Video to SD</b>!</li>
           </ol>
         </div>
+      </div>
+    </div>
+
+    <!-- SECTION 9: WIRING PRO ADD-ONS (WS2812B LED SHIFT BAR, 10Hz GPS, STEERING BUTTONS) -->
+    <div id="g-pro-addons" class="card guide-section">
+      <div class="section-header" style="flex-wrap:wrap;gap:8px">
+        <h2 style="margin:0">9. Wiring Pro Add-Ons: External LED Shift Bar, 10Hz GPS Timer &amp; Steering-Wheel Buttons</h2>
+        <span class="guide-cost-badge">Total Optional Upgrades: ~$29</span>
+      </div>
+      <p class="muted">Turn each add-on ON in <b>Tab 3 → Pro Hardware Add-Ons</b> before compiling your firmware — the Studio automatically generates the C++ drivers for all three!</p>
+
+      <div class="diagram-wrap" style="margin:12px 0">
+        <svg viewBox="0 0 1120 340" style="width:100%;height:auto;border-radius:12px;background:#070b14;border:1px solid #1e293b">
+          <!-- LEFT: WAVESHARE 7" / 5" ESP32-S3 HUB -->
+          <rect x="24" y="24" width="276" height="292" rx="12" fill="#0d1526" stroke="#38bdf8" stroke-width="2"/>
+          <text x="162" y="50" text-anchor="middle" fill="#38bdf8" font-size="13.5" font-weight="900">WAVESHARE ESP32-S3 BOARD</text>
+          <text x="162" y="68" text-anchor="middle" fill="#94a3b8" font-size="10.5">5" or 7" Touch (Back Connectors)</text>
+
+          <!-- Port 1: #7 UART -->
+          <rect x="44" y="88" width="236" height="58" rx="8" fill="#091a16" stroke="#22c55e" stroke-width="1.5"/>
+          <text x="58" y="109" fill="#4ade80" font-size="11.5" font-weight="900">#7 UART PORT (4-Pin JST)</text>
+          <text x="58" y="126" fill="#cbd5e1" font-size="10">TX = GPIO 43 · RX = GPIO 44 · 3V3/5V · GND</text>
+          <circle cx="280" cy="117" r="5" fill="#22c55e"/>
+
+          <!-- Port 2: #10 I2C PCF8574 -->
+          <rect x="44" y="160" width="236" height="58" rx="8" fill="#171029" stroke="#a855f7" stroke-width="1.5"/>
+          <text x="58" y="181" fill="#c084fc" font-size="11.5" font-weight="900">#10 I2C → PCF8574 (#5545)</text>
+          <text x="58" y="198" fill="#cbd5e1" font-size="10">Spare Pins: P5 (105) &amp; P6 (106) + GND</text>
+          <circle cx="280" cy="189" r="5" fill="#a855f7"/>
+
+          <!-- Port 3: Free GPIO + 5V Buck -->
+          <rect x="44" y="232" width="236" height="64" rx="8" fill="#26130b" stroke="#f59e0b" stroke-width="1.5"/>
+          <text x="58" y="253" fill="#fbbf24" font-size="11.5" font-weight="900">FREE GPIO (e.g. GPIO 19) + 5V BUCK</text>
+          <text x="58" y="270" fill="#cbd5e1" font-size="10">Data from ESP32 · Power LED Strip from 5V Buck</text>
+          <text x="58" y="284" fill="#94a3b8" font-size="9.2">(Add 330Ω inline resistor on Data wire!)</text>
+          <circle cx="280" cy="264" r="5" fill="#f59e0b"/>
+
+          <!-- CONNECTING LINES -->
+          <path d="M 280 117 L 390 117 L 390 76 L 456 76" stroke="#22c55e" stroke-width="3" fill="none"/>
+          <path d="M 280 189 L 456 189" stroke="#a855f7" stroke-width="3" fill="none"/>
+          <path d="M 280 264 L 390 264 L 390 282 L 456 282" stroke="#f59e0b" stroke-width="3" fill="none"/>
+
+          <!-- RIGHT CARD 1: BN-220 10Hz GPS -->
+          <rect x="456" y="24" width="640" height="92" rx="10" fill="#091a16" stroke="#22c55e" stroke-width="1.8"/>
+          <text x="476" y="48" fill="#4ade80" font-size="13" font-weight="900">🛰 BEITIAN BN-220 10Hz GPS MODULE (~$15)</text>
+          <text x="476" y="68" fill="#e2e8f0" font-size="11">• GPS VCC → 5V (or 3.3V)   ·   GPS GND → GND   ·   GPS TX → ESP32 RX (GPIO 44)   ·   GPS RX → ESP32 TX (GPIO 43)</text>
+          <text x="476" y="88" fill="#94a3b8" font-size="10.2">Mount flat on top of your dash with a clear view of the windshield. Gives real 10Hz MPH + 0-60 / 60-130 / 1/4-mile saved to /slips.csv!</text>
+          <text x="476" y="104" fill="#86efac" font-size="9.8" font-weight="700">✓ Enable in Tab 3 → 10Hz GPS Speedo &amp; 60-130 Timer (RX=44, TX=43)</text>
+
+          <!-- RIGHT CARD 2: STEERING-WHEEL BUTTONS -->
+          <rect x="456" y="132" width="640" height="92" rx="10" fill="#171029" stroke="#a855f7" stroke-width="1.8"/>
+          <text x="476" y="156" fill="#c084fc" font-size="13" font-weight="900">🎛 STEERING-WHEEL / CONSOLE MOMENTARY BUTTONS (~$6)</text>
+          <text x="476" y="176" fill="#e2e8f0" font-size="11">• Button 1 (NEXT PAGE): One side to PCF8574 P5 (Pin 105), other side to Chassis GND</text>
+          <text x="476" y="194" fill="#e2e8f0" font-size="11">• Button 2 (LOG / RESET): One side to PCF8574 P6 (Pin 106), other side to Chassis GND</text>
+          <text x="476" y="212" fill="#d8b4fe" font-size="9.8" font-weight="700">✓ Tap Button 2 = Toggle SD Datalog · Hold 1.5 sec = Reset Black Box Peaks &amp; Arm Drag Timer!</text>
+
+          <!-- RIGHT CARD 3: WS2812B LED SHIFT LIGHT BAR -->
+          <rect x="456" y="240" width="640" height="80" rx="10" fill="#26130b" stroke="#f59e0b" stroke-width="1.8"/>
+          <text x="476" y="264" fill="#fbbf24" font-size="13" font-weight="900">💡 WS2812B 5V 16-LED EXTERNAL SHIFT LIGHT BAR (~$8)</text>
+          <text x="476" y="284" fill="#e2e8f0" font-size="11">• Strip 5V → 5V Buck Converter (NOT ESP32 3V3!)   ·   Strip GND → Common GND   ·   Strip DIN → 330Ω → ESP32 GPIO 19</text>
+          <text x="476" y="304" fill="#fde68a" font-size="9.8" font-weight="700">✓ Lights up Green → Amber → Flashing Red/Blue in exact sync with your Tab 3 Shift RPM ladder!</text>
+        </svg>
+      </div>
+
+      <div class="buy-exact-bar">
+        <span>🛒 <b>Buy Exact Pro Add-On Parts Shown Above:</b></span>
+        <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=WS2812B+5V+16+LED+stick+bar+addressable">WS2812B 16-LED Shift Bar ↗</a>
+        <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=Beitian+BN-220+GPS+GLONASS+UART+module">Beitian BN-220 10Hz GPS ↗</a>
+        <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=12mm+waterproof+momentary+push+button+switch+car">12mm Steering Push-Buttons ↗</a>
       </div>
     </div>
 
@@ -2270,9 +2414,9 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="/static/holley_sim.js?v=5"></script>
+  <script src="/static/holley_sim.js?v=6"></script>
   <script src="/static/engine_audio.js?v=5"></script>
-  <script src="/static/dash_renderer.js?v=16"></script>
-  <script src="/static/app.js?v=20"></script>
+  <script src="/static/dash_renderer.js?v=17"></script>
+  <script src="/static/app.js?v=21"></script>
 </body>
 </html>

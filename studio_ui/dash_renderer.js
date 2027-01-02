@@ -2358,6 +2358,16 @@ class DashCanvasRenderer {
       ctx.restore();
       return;
     }
+    if (w.type === "black_box") {
+      this._drawBlackBox(ctx, w, sim, accent, settings);
+      ctx.restore();
+      return;
+    }
+    if (w.type === "drag_tree") {
+      this._drawDragTree(ctx, w, sim, accent, now);
+      ctx.restore();
+      return;
+    }
 
     // Hidden-until-lit Pop-Up Indicator (Turn Signals, High Beam, Warnings!)
     if (w.type === "status_pill" && w.popup_only && val <= 0.5) {
@@ -6375,8 +6385,8 @@ class DashCanvasRenderer {
 
     const rows = [
       ["0 - 60 MPH", drag.t0_60 ? `${drag.t0_60.toFixed(2)} s` : "--.-- s"],
+      ["60 - 130 MPH", drag.t60_130 ? `${drag.t60_130.toFixed(2)} s` : "--.-- s"],
       ["60 FT", drag.t60 ? `${drag.t60.toFixed(2)} s` : "--.-- s"],
-      ["330 FT", drag.t330 ? `${drag.t330.toFixed(2)} s` : "--.-- s"],
       ["1/8 MILE", drag.tEighth ? `${drag.tEighth.toFixed(2)}s @ ${drag.mphEighth.toFixed(0)}` : "--.--s"],
       ["1/4 MILE", drag.tQuarter ? `${drag.tQuarter.toFixed(2)}s @ ${drag.mphQuarter.toFixed(0)}` : "--.--s"],
     ];
@@ -9889,6 +9899,230 @@ class DashCanvasRenderer {
         }
       }
     });
+    ctx.restore();
+  }
+
+  /* ==================== #9: BLACK BOX PEAK RECALL & HOLLEY CAN HEALTH PANEL ==================== */
+  _drawBlackBox(ctx, w, sim, accent, settings) {
+    const bb = sim.blackbox || {
+      maxRpm: sim.peaks?.rpm || 6200, maxBoost: sim.peaks?.boost_psi || 18.3,
+      leanestBoostAfr: 11.82, minHotOil: 38, maxClt: 196, maxIat: 124, maxTrans: 184, canFps: 50,
+    };
+    ctx.save();
+    this.roundRect(ctx, w.x, w.y, w.w, w.h, 12);
+    const bg = ctx.createLinearGradient(w.x, w.y, w.x, w.y + w.h);
+    bg.addColorStop(0, "#0D1320");
+    bg.addColorStop(1, "#070A12");
+    ctx.fillStyle = bg;
+    ctx.fill();
+    ctx.strokeStyle = accent || "#38BDF8";
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    // Header strip
+    ctx.fillStyle = accent || "#38BDF8";
+    ctx.font = "900 11px Inter, system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText((w.label || "BLACK BOX PEAK RECALL & CAN HEALTH").toUpperCase(), w.x + 12, w.y + 16);
+
+    ctx.fillStyle = "#4ADE80";
+    ctx.font = "800 10px 'Cascadia Code', monospace";
+    ctx.textAlign = "right";
+    ctx.fillText(`CAN ${bb.canFps || 50}Hz · 10Hz GPS OK`, w.x + w.w - 12, w.y + 16);
+
+    ctx.strokeStyle = "rgba(148,163,184,0.22)";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(w.x + 10, w.y + 28); ctx.lineTo(w.x + w.w - 10, w.y + 28); ctx.stroke();
+
+    const leanBad = bb.leanestBoostAfr > 12.4;
+    const oilBad = bb.minHotOil < 24;
+    const cltBad = bb.maxClt > 215;
+    const cells = [
+      { k: "MAX RPM",          v: `${Math.round(bb.maxRpm)}`,                          c: "#F59E0B" },
+      { k: "MAX BOOST",        v: `${bb.maxBoost.toFixed(1)} PSI`,                     c: "#38BDF8" },
+      { k: "LEANEST @ BOOST",  v: bb.leanestBoostAfr ? bb.leanestBoostAfr.toFixed(2) : "--", c: leanBad ? "#EF4444" : "#4ADE80" },
+      { k: "LOWEST HOT OIL",   v: `${Math.round(bb.minHotOil)} PSI`,                   c: oilBad ? "#EF4444" : "#4ADE80" },
+      { k: "MAX COOLANT",      v: `${Math.round(bb.maxClt)} °F`,                       c: cltBad ? "#EF4444" : "#A78BFA" },
+      { k: "MAX INTAKE IAT",   v: `${Math.round(bb.maxIat)} °F`,                       c: "#FB923C" },
+      { k: "MAX TRANS TEMP",   v: `${Math.round(bb.maxTrans)} °F`,                     c: "#FACC15" },
+      { k: "BEST 60-130 MPH",  v: sim.drag?.t60_130 ? `${sim.drag.t60_130.toFixed(2)}s` : "ARMED", c: "#22D3EE" },
+    ];
+
+    const cols = w.w >= 340 ? 4 : 2;
+    const rows = Math.ceil(cells.length / cols);
+    const padX = 10, padY = 34;
+    const cw = (w.w - padX * 2 - (cols - 1) * 8) / cols;
+    const ch = (w.h - padY - 10 - (rows - 1) * 8) / rows;
+
+    cells.forEach((cell, idx) => {
+      const col = idx % cols;
+      const row = Math.floor(idx / cols);
+      const cx = w.x + padX + col * (cw + 8);
+      const cy = w.y + padY + row * (ch + 8);
+      this.roundRect(ctx, cx, cy, cw, ch, 7);
+      ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+      ctx.fill();
+      ctx.strokeStyle = cell.c + "55";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      ctx.fillStyle = "#94A3B8";
+      ctx.font = "800 8.5px Inter, sans-serif";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      ctx.fillText(cell.k, cx + 8, cy + 7);
+
+      ctx.fillStyle = cell.c;
+      ctx.font = `900 ${Math.min(18, Math.max(12, ch * 0.36))}px 'Cascadia Code', monospace`;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "bottom";
+      ctx.fillText(cell.v, cx + 8, cy + ch - 7);
+    });
+    ctx.restore();
+  }
+
+  /* ==================== #10: DRAG-STRIP CHRISTMAS TREE & STAGING / TRANSBRAKE HUD ==================== */
+  _drawDragTree(ctx, w, sim, accent, now) {
+    const tr = sim.tree || { mode: "pro", stage: "STAGED", rt: 0.042 };
+    const st = tr.stage || "STAGED";
+    const v = sim.values || {};
+    const tbOn = (v.transbrake || 0) > 0.5;
+    const boost = v.boost_psi || 0;
+
+    ctx.save();
+    this.roundRect(ctx, w.x, w.y, w.w, w.h, 12);
+    const bg = ctx.createLinearGradient(w.x, w.y, w.x, w.y + w.h);
+    bg.addColorStop(0, "#12151E");
+    bg.addColorStop(1, "#07090E");
+    ctx.fillStyle = bg;
+    ctx.fill();
+    ctx.strokeStyle = tbOn ? "#F59E0B" : (st === "GREEN" ? "#22C55E" : "#334155");
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Left/Center Christmas Tree Pole Housing
+    const wide = w.w >= 175;
+    const poleCx = wide ? w.x + w.w * 0.27 : w.x + w.w * 0.5;
+    const poleW = Math.min(68, wide ? w.w * 0.36 : w.w - 20);
+    const topY = w.y + 26;
+    const botY = w.y + w.h - 14;
+    const poleH = Math.max(120, botY - topY);
+
+    // Header
+    ctx.fillStyle = "#F8FAFC";
+    ctx.font = "900 9.5px Inter, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(tr.mode === "pro" ? "PRO TREE (.400)" : "FULL TREE (.500)", w.x + w.w * 0.5, w.y + 13);
+
+    // Metallic tree housing spine
+    this.roundRect(ctx, poleCx - poleW / 2, topY, poleW, poleH, 8);
+    ctx.fillStyle = "#090B10";
+    ctx.fill();
+    ctx.strokeStyle = "#334155";
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    const drawBulb = (bx, by, br, col, lit) => {
+      ctx.beginPath();
+      ctx.arc(bx, by, br, 0, Math.PI * 2);
+      if (lit) {
+        ctx.fillStyle = col;
+        ctx.shadowColor = col;
+        ctx.shadowBlur = 14;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "rgba(255,255,255,0.65)";
+        ctx.beginPath(); ctx.arc(bx - br * 0.28, by - br * 0.28, br * 0.28, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.fillStyle = "#1E222B";
+        ctx.fill();
+        ctx.strokeStyle = "#334155";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    };
+
+    const preOn = ["PRE", "STAGED", "A1", "A2", "A3", "GREEN"].includes(st);
+    const stgOn = ["STAGED", "A1", "A2", "A3", "GREEN"].includes(st);
+    const a1On = (tr.mode === "pro" ? st === "A3" : ["A1", "A2", "A3"].includes(st));
+    const a2On = (tr.mode === "pro" ? st === "A3" : ["A2", "A3"].includes(st));
+    const a3On = st === "A3";
+    const grnOn = st === "GREEN";
+    const redOn = st === "FOUL";
+
+    const stepY = poleH / 7.2;
+    const smR = Math.min(7, stepY * 0.28);
+    const lgR = Math.min(13, stepY * 0.42);
+    // Pre-stage & Stage twin white bulbs
+    drawBulb(poleCx - 12, topY + stepY * 0.75, smR, "#FEF08A", preOn);
+    drawBulb(poleCx + 12, topY + stepY * 0.75, smR, "#FEF08A", preOn);
+    drawBulb(poleCx - 12, topY + stepY * 1.55, smR, "#FEF08A", stgOn);
+    drawBulb(poleCx + 12, topY + stepY * 1.55, smR, "#FEF08A", stgOn);
+    // 3 Amber countdown bulbs
+    drawBulb(poleCx, topY + stepY * 2.65, lgR, "#F59E0B", a1On);
+    drawBulb(poleCx, topY + stepY * 3.80, lgR, "#F59E0B", a2On);
+    drawBulb(poleCx, topY + stepY * 4.95, lgR, "#F59E0B", a3On);
+    // Green GO + Red FOUL
+    drawBulb(poleCx - 14, topY + stepY * 6.25, lgR * 0.88, "#22C55E", grnOn);
+    drawBulb(poleCx + 14, topY + stepY * 6.25, lgR * 0.88, "#EF4444", redOn);
+
+    // Right Staging / Boost-on-Brake Telemetry Column (when widget is wide)
+    if (wide) {
+      const rx = w.x + w.w * 0.50;
+      const rw = w.w * 0.45;
+      const ry = topY;
+      // Status badge
+      this.roundRect(ctx, rx, ry, rw, 34, 7);
+      ctx.fillStyle = grnOn ? "#052e16" : tbOn ? "#451a03" : "#0F172A";
+      ctx.fill();
+      ctx.strokeStyle = grnOn ? "#22C55E" : tbOn ? "#F59E0B" : "#475569";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = grnOn ? "#4ADE80" : tbOn ? "#FDE047" : "#CBD5E1";
+      ctx.font = "900 10.5px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(grnOn ? "GO! WOT" : tbOn ? "ON BRAKE" : "STAGING", rx + rw / 2, ry + 17);
+
+      // Reaction Time readout
+      const rtY = ry + 42;
+      this.roundRect(ctx, rx, rtY, rw, 48, 7);
+      ctx.fillStyle = "#080C14";
+      ctx.fill();
+      ctx.strokeStyle = "#1E293B";
+      ctx.stroke();
+      ctx.fillStyle = "#94A3B8";
+      ctx.font = "800 8px Inter, sans-serif";
+      ctx.fillText("REACTION", rx + rw / 2, rtY + 13);
+      ctx.fillStyle = "#38BDF8";
+      ctx.font = "900 15px 'Cascadia Code', monospace";
+      ctx.fillText(`${(tr.rt || 0.042).toFixed(3)}s`, rx + rw / 2, rtY + 33);
+
+      // Boost-on-the-Brake vertical bar!
+      const bY = rtY + 56;
+      const bH = Math.max(52, botY - bY);
+      this.roundRect(ctx, rx, bY, rw, bH, 7);
+      ctx.fillStyle = "#080C14";
+      ctx.fill();
+      ctx.strokeStyle = "#1E293B";
+      ctx.stroke();
+      ctx.fillStyle = "#94A3B8";
+      ctx.font = "800 8px Inter, sans-serif";
+      ctx.fillText("LAUNCH BST", rx + rw / 2, bY + 12);
+      const bPct = Math.max(0, Math.min(1, (boost + 5) / 25));
+      const barY = bY + 24;
+      const barH = Math.max(12, bH - 48);
+      ctx.fillStyle = "#1E293B";
+      ctx.fillRect(rx + 10, barY, rw - 20, barH);
+      const fH = barH * bPct;
+      ctx.fillStyle = boost > 8 ? "#F59E0B" : "#38BDF8";
+      ctx.fillRect(rx + 10, barY + barH - fH, rw - 20, fH);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "900 11.5px 'Cascadia Code', monospace";
+      ctx.fillText(`${boost.toFixed(1)} PSI`, rx + rw / 2, bY + bH - 12);
+    }
     ctx.restore();
   }
 
