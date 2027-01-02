@@ -350,6 +350,14 @@ function switchLogBoardPhoto(key) {
   if ($("logSvgWrap-ws7")) $("logSvgWrap-ws7").classList.toggle("hidden", key !== "ws7");
 }
 
+function switchProBoardPhoto(key) {
+  document.querySelectorAll("[data-prophoto]").forEach((b) => {
+    b.classList.toggle("active", b.dataset.prophoto === key);
+  });
+  if ($("proSvgWrap-ws5")) $("proSvgWrap-ws5").classList.toggle("hidden", key !== "ws5");
+  if ($("proSvgWrap-ws7")) $("proSvgWrap-ws7").classList.toggle("hidden", key !== "ws7");
+}
+
 function updateBoardBadges() {
   const board = state.boardsById[state.project.board_id] || state.boards[0];
   if (!board) return;
@@ -386,11 +394,13 @@ function syncGuideDynamicInfo() {
       switchFuelBoardPhoto("ws7");
       switchSigBoardPhoto("ws7");
       switchLogBoardPhoto("ws7");
+      switchProBoardPhoto("ws7");
     } else {
       switchCanBoardPhoto("ws5");
       switchFuelBoardPhoto("ws5");
       switchSigBoardPhoto("ws5");
       switchLogBoardPhoto("ws5");
+      switchProBoardPhoto("ws5");
     }
   }
   const src = st.fuel_source || "esp32_adc";
@@ -1247,6 +1257,10 @@ function bindEvents() {
 
   document.querySelectorAll("[data-logphoto]").forEach((btn) => {
     btn.addEventListener("click", () => switchLogBoardPhoto(btn.dataset.logphoto));
+  });
+
+  document.querySelectorAll("[data-prophoto]").forEach((btn) => {
+    btn.addEventListener("click", () => switchProBoardPhoto(btn.dataset.prophoto));
   });
 
   if ($("btnJumpFullGuide")) {

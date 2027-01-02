@@ -2330,72 +2330,343 @@
       </div>
     </div>
 
-    <!-- SECTION 9: WIRING PRO ADD-ONS (WS2812B LED SHIFT BAR, 10Hz GPS, STEERING BUTTONS) -->
+    <!-- SECTION 9: COMPLETE WRITE-UP & REAL-BOARD WIRING FOR ALL 6 PRO UPGRADES -->
     <div id="g-pro-addons" class="card guide-section">
-      <div class="section-header" style="flex-wrap:wrap;gap:8px">
-        <h2 style="margin:0">9. Wiring Pro Add-Ons: External LED Shift Bar, 10Hz GPS Timer &amp; Steering-Wheel Buttons</h2>
-        <span class="guide-cost-badge">Total Optional Upgrades: ~$29</span>
+      <div class="section-header" style="flex-wrap:wrap;gap:10px;margin-bottom:6px">
+        <h2 style="margin:0">9. Pro Upgrades Guide: LED Shift Bar, 10Hz GPS, Steering Buttons, Phone Graphs, Black Box &amp; Drag Tree</h2>
+        <div class="board-photo-tabs">
+          <button type="button" class="bp-tab active" data-prophoto="ws7">Waveshare 7" S3 (Real Board + #7 UART2 GPS)</button>
+          <button type="button" class="bp-tab" data-prophoto="ws5">Waveshare 5" S3 (Real Board + #14 I2C)</button>
+        </div>
       </div>
-      <p class="muted">Turn each add-on ON in <b>Tab 3 → Pro Hardware Add-Ons</b> before compiling your firmware — the Studio automatically generates the C++ drivers for all three!</p>
+      <p class="muted">Flip your real ESP32 board over and follow the exact color-coded wires below for the 3 optional hardware add-ons (<b>~$29 total</b>), followed by the complete step-by-step setup guide for all <b>6 Pro features</b> (including the 3 zero-wiring software features: <b>Phone Datalog Graphs</b>, <b>Black Box Peak Recall</b>, and <b>Drag-Strip Christmas Tree</b>)!</p>
 
-      <div class="diagram-wrap" style="margin:12px 0">
-        <svg viewBox="0 0 1120 340" style="width:100%;height:auto;border-radius:12px;background:#070b14;border:1px solid #1e293b">
-          <!-- LEFT: WAVESHARE 7" / 5" ESP32-S3 HUB -->
-          <rect x="24" y="24" width="276" height="292" rx="12" fill="#0d1526" stroke="#38bdf8" stroke-width="2"/>
-          <text x="162" y="50" text-anchor="middle" fill="#38bdf8" font-size="13.5" font-weight="900">WAVESHARE ESP32-S3 BOARD</text>
-          <text x="162" y="68" text-anchor="middle" fill="#94a3b8" font-size="10.5">5" or 7" Touch (Back Connectors)</text>
+      <div class="guide-callout callout-info" style="margin-bottom:14px">
+        <b>CRITICAL 5V RULE FOR LED STRIPS:</b> Always power a <b>WS2812B 16-LED Shift Light Bar</b> from your <b>12V→5V 3A Buck Converter</b> (NEVER from the ESP32's tiny 3.3V pin!). Only the <b>Data wire</b> (with a <b>330 Ω resistor</b> inline) and <b>Common GND</b> go to the ESP32!
+      </div>
 
-          <!-- Port 1: #7 UART -->
-          <rect x="44" y="88" width="236" height="58" rx="8" fill="#091a16" stroke="#22c55e" stroke-width="1.5"/>
-          <text x="58" y="109" fill="#4ade80" font-size="11.5" font-weight="900">#7 UART PORT (4-Pin JST)</text>
-          <text x="58" y="126" fill="#cbd5e1" font-size="10">TX = GPIO 43 · RX = GPIO 44 · 3V3/5V · GND</text>
-          <circle cx="280" cy="117" r="5" fill="#22c55e"/>
+      <!-- REAL BOARD PHOTO DIAGRAM 1: WAVESHARE 7" S3 — GPS (#7 UART2), LED SHIFT BAR (#8 / FREE GPIO) & STEERING BUTTONS (#10 I2C -> REAL PCF8574) -->
+      <div id="proSvgWrap-ws7" class="svg-diagram-wrap" style="margin-bottom:14px">
+        <svg viewBox="0 0 1140 500" xmlns="http://www.w3.org/2000/svg" class="wiring-svg" style="max-width:1140px">
+          <!-- TOP FULL-WIDTH BANNER -->
+          <rect x="12" y="10" width="1116" height="48" rx="10" fill="#071a14" stroke="#22c55e" stroke-width="1.8"/>
+          <text x="28" y="30" fill="#4ade80" font-size="12.5" font-weight="900">WAVESHARE 7" S3 — REAL-BOARD WIRING FOR 10Hz GPS (#7 UART2), WS2812B SHIFT BAR &amp; STEERING BUTTONS (#10 I2C)</text>
+          <text x="28" y="47" fill="#cbd5e1" font-size="10.4">Plug BN-220 GPS straight into #7 UART2 (flip #15 switch to UART2!) · Steering Buttons share the EXACT same #10 I2C PCF8574 board on spare pins P5 &amp; P6!</text>
 
-          <!-- Port 2: #10 I2C PCF8574 -->
-          <rect x="44" y="160" width="236" height="58" rx="8" fill="#171029" stroke="#a855f7" stroke-width="1.5"/>
-          <text x="58" y="181" fill="#c084fc" font-size="11.5" font-weight="900">#10 I2C → PCF8574 (#5545)</text>
-          <text x="58" y="198" fill="#cbd5e1" font-size="10">Spare Pins: P5 (105) &amp; P6 (106) + GND</text>
-          <circle cx="280" cy="189" r="5" fill="#a855f7"/>
+          <!-- REAL WAVESHARE 7" S3 BACK PCB PHOTO (CENTER-LEFT) -->
+          <rect x="236" y="70" width="392" height="254" rx="12" fill="#ffffff" stroke="#38bdf8" stroke-width="2.2"/>
+          <image href="/static/board_photos/waveshare_7_pinout.jpg" x="242" y="76" width="380" height="240.6" />
 
-          <!-- Port 3: Free GPIO + 5V Buck -->
-          <rect x="44" y="232" width="236" height="64" rx="8" fill="#26130b" stroke="#f59e0b" stroke-width="1.5"/>
-          <text x="58" y="253" fill="#fbbf24" font-size="11.5" font-weight="900">FREE GPIO (e.g. GPIO 19) + 5V BUCK</text>
-          <text x="58" y="270" fill="#cbd5e1" font-size="10">Data from ESP32 · Power LED Strip from 5V Buck</text>
-          <text x="58" y="284" fill="#94a3b8" font-size="9.2">(Add 330Ω inline resistor on Data wire!)</text>
-          <circle cx="280" cy="264" r="5" fill="#f59e0b"/>
+          <!-- HIGHLIGHT #7 UART2 PLUG ON REAL 7" PHOTO -->
+          <rect x="291" y="106" width="20" height="32" rx="4" fill="none" stroke="#22c55e" stroke-width="2.3"/>
+          <rect x="246" y="78" width="118" height="19" rx="5" fill="#052e16" stroke="#22c55e" stroke-width="1.3"/>
+          <text x="305" y="91" text-anchor="middle" fill="#86efac" font-size="9" font-weight="900">#7 UART2 (GPS)</text>
+          <line x1="301" y1="97" x2="301" y2="106" stroke="#22c55e" stroke-width="1.8" stroke-dasharray="3,2"/>
 
-          <!-- CONNECTING LINES -->
-          <path d="M 280 117 L 390 117 L 390 76 L 456 76" stroke="#22c55e" stroke-width="3" fill="none"/>
-          <path d="M 280 189 L 456 189" stroke="#a855f7" stroke-width="3" fill="none"/>
-          <path d="M 280 264 L 390 264 L 390 282 L 456 282" stroke="#f59e0b" stroke-width="3" fill="none"/>
+          <!-- HIGHLIGHT #15 UART1/UART2 SWITCH ON REAL 7" PHOTO -->
+          <rect x="448" y="264" width="28" height="18" rx="4" fill="none" stroke="#facc15" stroke-width="2.2"/>
+          <line x1="462" y1="282" x2="462" y2="334" stroke="#facc15" stroke-width="2" stroke-dasharray="3,2"/>
+          <rect x="310" y="334" width="302" height="36" rx="7" fill="#291d06" stroke="#facc15" stroke-width="1.6"/>
+          <text x="461" y="350" text-anchor="middle" fill="#fde047" font-size="10" font-weight="900">⚡ SWITCH #15 → SLIDE TO "UART2" FOR GPS!</text>
+          <text x="461" y="364" text-anchor="middle" fill="#fef08a" font-size="8.8">(Flash ESP32 via #5 native USB-C port so #15 stays on UART2!)</text>
 
-          <!-- RIGHT CARD 1: BN-220 10Hz GPS -->
-          <rect x="456" y="24" width="640" height="92" rx="10" fill="#091a16" stroke="#22c55e" stroke-width="1.8"/>
-          <text x="476" y="48" fill="#4ade80" font-size="13" font-weight="900">🛰 BEITIAN BN-220 10Hz GPS MODULE (~$15)</text>
-          <text x="476" y="68" fill="#e2e8f0" font-size="11">• GPS VCC → 5V (or 3.3V)   ·   GPS GND → GND   ·   GPS TX → ESP32 RX (GPIO 44)   ·   GPS RX → ESP32 TX (GPIO 43)</text>
-          <text x="476" y="88" fill="#94a3b8" font-size="10.2">Mount flat on top of your dash with a clear view of the windshield. Gives real 10Hz MPH + 0-60 / 60-130 / 1/4-mile saved to /slips.csv!</text>
-          <text x="476" y="104" fill="#86efac" font-size="9.8" font-weight="700">✓ Enable in Tab 3 → 10Hz GPS Speedo &amp; 60-130 Timer (RX=44, TX=43)</text>
+          <!-- HIGHLIGHT #8 SENSOR AD (FREE GPIO 6) ON REAL 7" PHOTO -->
+          <rect x="534" y="121" width="22" height="26" rx="4" fill="none" stroke="#f59e0b" stroke-width="2.2"/>
+          <rect x="488" y="78" width="132" height="19" rx="5" fill="#2a1408" stroke="#f59e0b" stroke-width="1.3"/>
+          <text x="554" y="91" text-anchor="middle" fill="#fcd34d" font-size="9" font-weight="900">#8 Sensor AD (GPIO 6)</text>
+          <line x1="545" y1="97" x2="545" y2="121" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="3,2"/>
 
-          <!-- RIGHT CARD 2: STEERING-WHEEL BUTTONS -->
-          <rect x="456" y="132" width="640" height="92" rx="10" fill="#171029" stroke="#a855f7" stroke-width="1.8"/>
-          <text x="476" y="156" fill="#c084fc" font-size="13" font-weight="900">🎛 STEERING-WHEEL / CONSOLE MOMENTARY BUTTONS (~$6)</text>
-          <text x="476" y="176" fill="#e2e8f0" font-size="11">• Button 1 (NEXT PAGE): One side to PCF8574 P5 (Pin 105), other side to Chassis GND</text>
-          <text x="476" y="194" fill="#e2e8f0" font-size="11">• Button 2 (LOG / RESET): One side to PCF8574 P6 (Pin 106), other side to Chassis GND</text>
-          <text x="476" y="212" fill="#d8b4fe" font-size="9.8" font-weight="700">✓ Tap Button 2 = Toggle SD Datalog · Hold 1.5 sec = Reset Black Box Peaks &amp; Arm Drag Timer!</text>
+          <!-- HIGHLIGHT #10 I2C PLUG ON REAL 7" PHOTO -->
+          <rect x="536" y="162" width="22" height="28" rx="4" fill="none" stroke="#a855f7" stroke-width="2.2"/>
 
-          <!-- RIGHT CARD 3: WS2812B LED SHIFT LIGHT BAR -->
-          <rect x="456" y="240" width="640" height="80" rx="10" fill="#26130b" stroke="#f59e0b" stroke-width="1.8"/>
-          <text x="476" y="264" fill="#fbbf24" font-size="13" font-weight="900">💡 WS2812B 5V 16-LED EXTERNAL SHIFT LIGHT BAR (~$8)</text>
-          <text x="476" y="284" fill="#e2e8f0" font-size="11">• Strip 5V → 5V Buck Converter (NOT ESP32 3V3!)   ·   Strip GND → Common GND   ·   Strip DIN → 330Ω → ESP32 GPIO 19</text>
-          <text x="476" y="304" fill="#fde68a" font-size="9.8" font-weight="700">✓ Lights up Green → Amber → Flashing Red/Blue in exact sync with your Tab 3 Shift RPM ladder!</text>
+          <!-- ==================== LEFT: BEITIAN BN-220 10Hz GPS MODULE ==================== -->
+          <rect x="12" y="76" width="194" height="218" rx="11" fill="#071a14" stroke="#22c55e" stroke-width="2.2"/>
+          <text x="109" y="99" text-anchor="middle" fill="#4ade80" font-size="12" font-weight="900">BEITIAN BN-220</text>
+          <text x="109" y="114" text-anchor="middle" fill="#86efac" font-size="10" font-weight="800">10Hz GPS + GLONASS (~$15)</text>
+          <rect x="46" y="124" width="126" height="44" rx="6" fill="#0f2920" stroke="#22c55e" stroke-dasharray="4,2" stroke-width="1.4"/>
+          <text x="109" y="143" text-anchor="middle" fill="#e2e8f0" font-size="10" font-weight="800">Ceramic Patch Top</text>
+          <text x="109" y="158" text-anchor="middle" fill="#94a3b8" font-size="8.6">(Face UP on Dash Pad!)</text>
+
+          <text x="196" y="191" text-anchor="end" fill="#fca5a5" font-size="9.5" font-weight="900">VCC (3.3–5V)</text>
+          <text x="196" y="211" text-anchor="end" fill="#cbd5e1" font-size="9.5" font-weight="900">GND</text>
+          <text x="196" y="231" text-anchor="end" fill="#4ade80" font-size="9.5" font-weight="900">TX → #7 RXD</text>
+          <text x="196" y="251" text-anchor="end" fill="#38bdf8" font-size="9.5" font-weight="900">RX → #7 TXD</text>
+          <text x="109" y="279" text-anchor="middle" fill="#fde68a" font-size="8.8" font-weight="800">Tab 3: RX=44 · TX=43 · 10Hz ON</text>
+
+          <!-- 4 GPS WIRES: BN-220 (x=206) -> REAL #7 UART2 PLUG (x=301 @ y=113,120,126,133) -->
+          <!-- VCC (RED) -> 3V3 (301,113) -->
+          <path d="M 206 187 L 216 187 L 216 113 L 301 113" stroke="#ef4444" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="206" cy="187" r="3.6" fill="#ef4444"/><circle cx="301" cy="113" r="3.3" fill="#ef4444" stroke="#fff" stroke-width="1"/>
+          <!-- GND (GRAY) -> GND (301,120) -->
+          <path d="M 206 207 L 222 207 L 222 120 L 301 120" stroke="#94a3b8" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="206" cy="207" r="3.6" fill="#94a3b8"/><circle cx="301" cy="120" r="3.3" fill="#94a3b8" stroke="#fff" stroke-width="1"/>
+          <!-- GPS TX (GREEN) -> #7 RXD GPIO 44 (301,126) -->
+          <path d="M 206 227 L 228 227 L 228 126 L 301 126" stroke="#22c55e" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="206" cy="227" r="3.6" fill="#22c55e"/><circle cx="301" cy="126" r="3.3" fill="#22c55e" stroke="#fff" stroke-width="1"/>
+          <!-- GPS RX (CYAN) -> #7 TXD GPIO 43 (301,133) -->
+          <path d="M 206 247 L 234 247 L 234 133 L 301 133" stroke="#38bdf8" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="206" cy="247" r="3.6" fill="#38bdf8"/><circle cx="301" cy="133" r="3.3" fill="#38bdf8" stroke="#fff" stroke-width="1"/>
+
+          <!-- ==================== TOP-RIGHT: WS2812B 16-LED SHIFT LIGHT BAR ==================== -->
+          <rect x="688" y="70" width="440" height="122" rx="11" fill="#1f1108" stroke="#f59e0b" stroke-width="2.2"/>
+          <text x="706" y="92" fill="#fbbf24" font-size="12" font-weight="900">💡 WS2812B 5V 16-LED SHIFT LIGHT BAR (~$8)</text>
+          <!-- MINI GRAPHIC OF 12 GLOWING SHIFT LEDS -->
+          <g transform="translate(706,101)">
+            <rect x="0" y="0" width="402" height="22" rx="5" fill="#090d14" stroke="#334155"/>
+            <circle cx="20" cy="11" r="6" fill="#22c55e"/><circle cx="48" cy="11" r="6" fill="#22c55e"/><circle cx="76" cy="11" r="6" fill="#22c55e"/><circle cx="104" cy="11" r="6" fill="#22c55e"/>
+            <circle cx="132" cy="11" r="6" fill="#22c55e"/><circle cx="160" cy="11" r="6" fill="#facc15"/><circle cx="188" cy="11" r="6" fill="#facc15"/><circle cx="216" cy="11" r="6" fill="#facc15"/>
+            <circle cx="244" cy="11" r="6" fill="#f59e0b"/><circle cx="272" cy="11" r="6" fill="#ef4444"/><circle cx="300" cy="11" r="6" fill="#ef4444"/><circle cx="328" cy="11" r="6" fill="#ef4444"/>
+            <circle cx="356" cy="11" r="6" fill="#3b82f6"/><circle cx="384" cy="11" r="6" fill="#3b82f6"/>
+          </g>
+          <text x="706" y="142" fill="#fde68a" font-size="10" font-weight="800">• DIN → 330 Ω Resistor → #8 Sensor AD (GPIO 6)*   (*or any free GPIO set in Tab 3)</text>
+          <text x="706" y="159" fill="#fca5a5" font-size="10" font-weight="800">• +5V → Direct to 12V→5V 3A Buck Converter (NEVER ESP32 3.3V!)</text>
+          <text x="706" y="176" fill="#cbd5e1" font-size="9.8">• GND → Common Chassis / ESP32 GND   ·   *If #8 AD is used for Fuel, put Fuel on ADS1115!</text>
+
+          <!-- ORANGE DATA WIRE FROM #8 AD (545,127) -> 330 OHM RESISTOR -> WS2812B DIN (688,127) -->
+          <line x1="545" y1="127" x2="622" y2="127" stroke="#f59e0b" stroke-width="3.2"/>
+          <circle cx="545" cy="127" r="3.8" fill="#f59e0b" stroke="#fff" stroke-width="1.2"/>
+          <rect x="622" y="115" width="46" height="24" rx="5" fill="#2a1b0e" stroke="#facc15" stroke-width="1.8"/>
+          <text x="645" y="130" text-anchor="middle" fill="#fde047" font-size="9.5" font-weight="900">330 Ω</text>
+          <line x1="668" y1="127" x2="688" y2="127" stroke="#f59e0b" stroke-width="3.2"/>
+          <circle cx="688" cy="127" r="4" fill="#f59e0b" stroke="#fff" stroke-width="1.2"/>
+
+          <!-- ==================== BOTTOM-RIGHT: REAL PCF8574 + STEERING-WHEEL BUTTONS ==================== -->
+          <rect x="766" y="211" width="114" height="19" rx="5" fill="#1e1035" stroke="#a855f7" stroke-width="1.2"/>
+          <text x="823" y="224" text-anchor="middle" fill="#e9d5ff" font-size="9.2" font-weight="900">PCF8574 (P5 &amp; P6)</text>
+          <rect x="688" y="234" width="188" height="136" rx="10" fill="#0f172a" stroke="#a855f7" stroke-width="2.2"/>
+          <image href="/static/board_photos/pcf8574_board.jpg" x="694" y="240" width="176" height="124.4" />
+
+          <!-- 4 I2C WIRES: REAL 7" #10 I2C (546 @ y=169,174,179,184) -> REAL PCF8574 BOTTOM PADS (741,757,774,790 @ y=343) -->
+          <!-- SCL (PURPLE) -> 774,343 -->
+          <path d="M 546 169 L 656 169 L 656 426 L 774 426 L 774 343" stroke="#a78bfa" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="546" cy="169" r="3.2" fill="#a78bfa" stroke="#fff" stroke-width="1"/><circle cx="774" cy="343" r="3.8" fill="#a78bfa" stroke="#fff" stroke-width="1.2"/>
+          <!-- SDA (CYAN) -> 790,343 -->
+          <path d="M 546 174 L 648 174 L 648 412 L 790 412 L 790 343" stroke="#38bdf8" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="546" cy="174" r="3.2" fill="#38bdf8" stroke="#fff" stroke-width="1"/><circle cx="790" cy="343" r="3.8" fill="#38bdf8" stroke="#fff" stroke-width="1.2"/>
+          <!-- GND (GRAY) -> 757,343 + BUTTON GROUNDS -->
+          <path d="M 546 179 L 640 179 L 640 398 L 1018 398 L 1018 370" stroke="#94a3b8" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="757" y1="398" x2="757" y2="343" stroke="#94a3b8" stroke-width="2.6"/>
+          <circle cx="546" cy="179" r="3.2" fill="#94a3b8" stroke="#fff" stroke-width="1"/><circle cx="757" cy="343" r="3.8" fill="#94a3b8" stroke="#fff" stroke-width="1.2"/>
+          <!-- VCC 3.3V (RED) -> 741,343 -->
+          <path d="M 546 184 L 632 184 L 632 384 L 741 384 L 741 343" stroke="#ef4444" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="546" cy="184" r="3.2" fill="#ef4444" stroke="#fff" stroke-width="1"/><circle cx="741" cy="343" r="3.8" fill="#ef4444" stroke="#fff" stroke-width="1.2"/>
+
+          <!-- I2C BUS LABEL -->
+          <rect x="444" y="394" width="176" height="22" rx="5" fill="#0d1526" stroke="#38bdf8" stroke-width="1.2"/>
+          <text x="532" y="408" text-anchor="middle" fill="#bae6fd" font-size="9.2" font-weight="800">#10 I2C → PCF8574 (4 Wires)</text>
+
+          <!-- STEERING-WHEEL BUTTONS BOX (FAR RIGHT) -->
+          <rect x="912" y="210" width="216" height="160" rx="11" fill="#171029" stroke="#c084fc" stroke-width="2.2"/>
+          <text x="1020" y="232" text-anchor="middle" fill="#d8b4fe" font-size="11.5" font-weight="900">🎛 STEERING BUTTONS (~$6)</text>
+          <text x="1020" y="247" text-anchor="middle" fill="#94a3b8" font-size="9">2× 12mm Momentary Push-Buttons</text>
+
+          <rect x="926" y="258" width="188" height="36" rx="6" fill="#0b101d" stroke="#a855f7" stroke-width="1.3"/>
+          <text x="1020" y="274" text-anchor="middle" fill="#f3e8ff" font-size="10" font-weight="900">BTN 1: NEXT PAGE</text>
+          <text x="1020" y="288" text-anchor="middle" fill="#c084fc" font-size="8.8">P5 (Pin 105) ↔ Chassis GND</text>
+
+          <rect x="926" y="304" width="188" height="40" rx="6" fill="#0b101d" stroke="#f472b6" stroke-width="1.3"/>
+          <text x="1020" y="320" text-anchor="middle" fill="#fce7f3" font-size="10" font-weight="900">BTN 2: LOG / RESET</text>
+          <text x="1020" y="335" text-anchor="middle" fill="#f472b6" font-size="8.5">P6 (Pin 106) ↔ GND (Hold 1.5s = Reset!)</text>
+
+          <!-- P5 (757,260) -> BTN 1 (926,276) -->
+          <path d="M 757 260 L 757 203 L 896 203 L 896 276 L 926 276" stroke="#c084fc" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="757" cy="260" r="4.2" fill="#c084fc" stroke="#fff" stroke-width="1.3"/>
+          <circle cx="926" cy="276" r="3.8" fill="#c084fc"/>
+
+          <!-- P6 (741,260) -> BTN 2 (926,324) -->
+          <path d="M 741 260 L 741 196 L 888 196 L 888 324 L 926 324" stroke="#f472b6" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="741" cy="260" r="4.2" fill="#f472b6" stroke="#fff" stroke-width="1.3"/>
+          <circle cx="926" cy="324" r="3.8" fill="#f472b6"/>
+
+          <!-- BOTTOM SUMMARY BAR -->
+          <rect x="12" y="454" width="1116" height="34" rx="8" fill="#0a1220" stroke="#334155" stroke-width="1.5"/>
+          <text x="570" y="475" text-anchor="middle" fill="#bae6fd" font-size="10.8" font-weight="800">✓ Every single PCF8574 pin accounted for: P0–P3 = Turn/Hi-Beam/Dim (Sec. 5) · P4 = Holley Log Relay (Sec. 7) · P5–P6 = Steering Buttons · P7 = Spare Relay!</text>
         </svg>
       </div>
 
-      <div class="buy-exact-bar">
+      <!-- REAL BOARD PHOTO DIAGRAM 2: WAVESHARE 5" S3 — STEERING BUTTONS (#14 I2C -> REAL PCF8574) & WS2812B SHIFT BAR -->
+      <div id="proSvgWrap-ws5" class="svg-diagram-wrap hidden" style="margin-bottom:14px">
+        <svg viewBox="0 0 1140 492" xmlns="http://www.w3.org/2000/svg" class="wiring-svg" style="max-width:1140px">
+          <!-- TOP FULL-WIDTH BANNER -->
+          <rect x="12" y="10" width="1116" height="48" rx="10" fill="#071526" stroke="#38bdf8" stroke-width="1.8"/>
+          <text x="28" y="30" fill="#38bdf8" font-size="12.5" font-weight="900">WAVESHARE 5" S3 — REAL-BOARD WIRING FOR STEERING BUTTONS (#14 I2C SCREWS) &amp; WS2812B SHIFT BAR</text>
+          <text x="28" y="47" fill="#cbd5e1" font-size="10.4">Screw 4 wires from #14 I2C into the real PCF8574 for Steering Buttons (P5/P6) · Drive WS2812B LED bar from the onboard PWM pad + 5V Buck Converter!</text>
+
+          <!-- REAL WAVESHARE 5" S3 BACK PCB PHOTO (LEFT) -->
+          <rect x="12" y="70" width="522" height="334" rx="12" fill="#ffffff" stroke="#38bdf8" stroke-width="2.2"/>
+          <image href="/static/board_photos/waveshare_5_pinout.jpg" x="18" y="76" width="510" height="321.6" />
+
+          <!-- HIGHLIGHT #14 I2C GREEN SCREWS ON REAL 5" PHOTO -->
+          <rect x="211" y="312" width="46" height="20" rx="4" fill="none" stroke="#a855f7" stroke-width="2.5"/>
+          <rect x="160" y="280" width="148" height="20" rx="5" fill="#1e1035" stroke="#a855f7" stroke-width="1.4"/>
+          <text x="234" y="294" text-anchor="middle" fill="#e9d5ff" font-size="9.6" font-weight="900">#14 I2C Green Screws</text>
+          <line x1="234" y1="300" x2="234" y2="312" stroke="#a855f7" stroke-width="1.8" stroke-dasharray="3,2"/>
+
+          <!-- HIGHLIGHT ONBOARD PWM / GND PADS ABOVE RIBBON #8 ON REAL 5" PHOTO -->
+          <circle cx="295" cy="212" r="8" fill="none" stroke="#f59e0b" stroke-width="2.4"/>
+          <rect x="268" y="128" width="170" height="22" rx="5" fill="#2a1408" stroke="#f59e0b" stroke-width="1.4"/>
+          <text x="353" y="143" text-anchor="middle" fill="#fde047" font-size="9.6" font-weight="900">PWM / Free GPIO Pad + GND</text>
+          <line x1="330" y1="150" x2="299" y2="205" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="3,2"/>
+
+          <!-- TOP-RIGHT: WS2812B 16-LED SHIFT LIGHT BAR -->
+          <rect x="598" y="70" width="530" height="114" rx="11" fill="#1f1108" stroke="#f59e0b" stroke-width="2.2"/>
+          <text x="616" y="92" fill="#fbbf24" font-size="12" font-weight="900">💡 WS2812B 5V 16-LED SHIFT LIGHT BAR (~$8)</text>
+          <text x="616" y="114" fill="#fde68a" font-size="10.2" font-weight="800">• DIN → 330 Ω Resistor → Free GPIO / PWM Pad (match pin number in Tab 3!)</text>
+          <text x="616" y="134" fill="#fca5a5" font-size="10.2" font-weight="800">• +5V → Direct to 12V→5V 3A Buck Converter (NEVER ESP32 3.3V!)</text>
+          <text x="616" y="154" fill="#cbd5e1" font-size="10">• GND → Common GND (#14 GND screw / Buck Converter GND)</text>
+          <text x="616" y="172" fill="#94a3b8" font-size="9.2">Note: On the 5" screen, Holley CAN VSS already drives 0–60 / 60–130 / 1/4-mile with zero GPS needed!</text>
+
+          <!-- ORANGE DATA WIRE FROM PWM PAD (295,212) -> 330 OHM -> WS2812B (598,120) -->
+          <path d="M 295 212 L 548 212 L 548 120 L 598 120" stroke="#f59e0b" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="546" y="148" width="46" height="22" rx="5" fill="#2a1b0e" stroke="#facc15" stroke-width="1.6"/>
+          <text x="569" y="162" text-anchor="middle" fill="#fde047" font-size="9.2" font-weight="900">330 Ω</text>
+
+          <!-- BOTTOM-RIGHT: REAL PCF8574 + STEERING-WHEEL BUTTONS -->
+          <rect x="676" y="206" width="112" height="19" rx="5" fill="#1e1035" stroke="#a855f7" stroke-width="1.2"/>
+          <text x="732" y="219" text-anchor="middle" fill="#e9d5ff" font-size="9.2" font-weight="900">PCF8574 (P5 &amp; P6)</text>
+          <rect x="598" y="230" width="188" height="136" rx="10" fill="#0f172a" stroke="#a855f7" stroke-width="2.2"/>
+          <image href="/static/board_photos/pcf8574_board.jpg" x="604" y="236" width="176" height="124.4" />
+
+          <!-- 4 I2C WIRES: REAL 5" #14 SCREWS (218,228,238,248 @ y=322) -> REAL PCF8574 BOTTOM PADS (651,667,684,700 @ y=339) -->
+          <path d="M 248 322 L 248 394 L 684 394 L 684 339" stroke="#a78bfa" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="248" cy="322" r="3.4" fill="#a78bfa" stroke="#fff" stroke-width="1.1"/><circle cx="684" cy="339" r="3.8" fill="#a78bfa" stroke="#fff" stroke-width="1.2"/>
+          <path d="M 238 322 L 238 408 L 700 408 L 700 339" stroke="#38bdf8" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="238" cy="322" r="3.4" fill="#38bdf8" stroke="#fff" stroke-width="1.1"/><circle cx="700" cy="339" r="3.8" fill="#38bdf8" stroke="#fff" stroke-width="1.2"/>
+          <path d="M 228 322 L 228 422 L 990 422 L 990 366" stroke="#94a3b8" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="667" y1="422" x2="667" y2="339" stroke="#94a3b8" stroke-width="2.8"/>
+          <circle cx="228" cy="322" r="3.4" fill="#94a3b8" stroke="#fff" stroke-width="1.1"/><circle cx="667" cy="339" r="3.8" fill="#94a3b8" stroke="#fff" stroke-width="1.2"/>
+          <path d="M 218 322 L 218 436 L 651 436 L 651 339" stroke="#ef4444" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="218" cy="322" r="3.4" fill="#ef4444" stroke="#fff" stroke-width="1.1"/><circle cx="651" cy="339" r="3.8" fill="#ef4444" stroke="#fff" stroke-width="1.2"/>
+
+          <!-- STEERING-WHEEL BUTTONS BOX -->
+          <rect x="854" y="206" width="274" height="160" rx="11" fill="#171029" stroke="#c084fc" stroke-width="2.2"/>
+          <text x="991" y="228" text-anchor="middle" fill="#d8b4fe" font-size="11.5" font-weight="900">🎛 STEERING-WHEEL BUTTONS (~$6)</text>
+          <text x="991" y="243" text-anchor="middle" fill="#94a3b8" font-size="9">2× 12mm Momentary Push-Buttons (Normally Open)</text>
+
+          <rect x="870" y="254" width="242" height="38" rx="6" fill="#0b101d" stroke="#a855f7" stroke-width="1.3"/>
+          <text x="991" y="270" text-anchor="middle" fill="#f3e8ff" font-size="10.2" font-weight="900">BTN 1: NEXT DASH PAGE</text>
+          <text x="991" y="285" text-anchor="middle" fill="#c084fc" font-size="9">Wire to PCF8574 P5 (Pin 105) + Chassis GND</text>
+
+          <rect x="870" y="302" width="242" height="42" rx="6" fill="#0b101d" stroke="#f472b6" stroke-width="1.3"/>
+          <text x="991" y="318" text-anchor="middle" fill="#fce7f3" font-size="10.2" font-weight="900">BTN 2: LOG / RESET PEAKS</text>
+          <text x="991" y="334" text-anchor="middle" fill="#f472b6" font-size="8.8">P6 (Pin 106) + GND · Tap=Log · Hold 1.5s=Reset!</text>
+
+          <!-- P5 (667,256) -> BTN 1 (870,273) & P6 (651,256) -> BTN 2 (870,323) -->
+          <path d="M 667 256 L 667 199 L 832 199 L 832 273 L 870 273" stroke="#c084fc" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="667" cy="256" r="4.2" fill="#c084fc" stroke="#fff" stroke-width="1.3"/>
+          <path d="M 651 256 L 651 192 L 822 192 L 822 323 L 870 323" stroke="#f472b6" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="651" cy="256" r="4.2" fill="#f472b6" stroke="#fff" stroke-width="1.3"/>
+
+          <!-- BOTTOM SUMMARY BAR -->
+          <rect x="12" y="450" width="1116" height="32" rx="8" fill="#0a1220" stroke="#334155" stroke-width="1.5"/>
+          <text x="570" y="470" text-anchor="middle" fill="#bae6fd" font-size="10.6" font-weight="800">✓ Keep 5" jumper #20 on 3.3V · ✓ Can daisy-chain ADS1115 (Fuel) + PCF8574 (Buttons) on the SAME #14 I2C bus (different addresses: 0x48 vs 0x20)!</text>
+        </svg>
+      </div>
+
+      <div class="buy-exact-bar" style="margin-bottom:16px">
         <span>🛒 <b>Buy Exact Pro Add-On Parts Shown Above:</b></span>
         <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=WS2812B+5V+16+LED+stick+bar+addressable">WS2812B 16-LED Shift Bar ↗</a>
+        <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=330+ohm+1%2F4+watt+resistor">330Ω Data Resistor ↗</a>
         <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=Beitian+BN-220+GPS+GLONASS+UART+module">Beitian BN-220 10Hz GPS ↗</a>
+        <a target="_blank" rel="noopener" href="https://www.adafruit.com/product/5545">Adafruit PCF8574 #5545 ↗</a>
         <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=12mm+waterproof+momentary+push+button+switch+car">12mm Steering Push-Buttons ↗</a>
+      </div>
+
+      <!-- STEP-BY-STEP WRITE-UPS FOR ALL 6 PRO UPGRADES -->
+      <div class="two-col-grid" style="margin-bottom:14px">
+        <div class="choose-card choose-5in">
+          <div class="choose-head">
+            <span class="choose-badge badge-green">9A · HARDWARE ADD-ON (~$8)</span>
+            <h3>💡 External WS2812B LED Shift Light Bar</h3>
+          </div>
+          <ol class="guide-steps">
+            <li><b>Mount the Bar:</b> Stick a 5V WS2812B 8-, 12-, or 16-LED strip across the top of your dash bezel or steering column pod so you see it in your peripheral vision at WOT.</li>
+            <li><b>Power Safely (5V Buck):</b> Wire the strip's <b>+5V</b> wire directly to your <b>12V→5V 3A Buck Converter</b> (NOT the ESP32 3.3V pin!) and tie the strip's <b>GND</b> to common Chassis/ESP32 GND.</li>
+            <li><b>Connect Data Wire:</b> Solder a <b>330 Ω resistor</b> inline from the strip's <b>DIN</b> (Data-In arrow!) to your free ESP32 GPIO (on the 7", <code>#8 Sensor AD = GPIO 6</code> if Fuel runs on Holley/ADS1115 — or set any free GPIO in Tab 3!).</li>
+            <li><b>Enable in Studio:</b> Open <b>Tab 3 → Pro Hardware Add-Ons</b> → check <b>Enable External WS2812B Strip</b>, match your GPIO &amp; LED count, and set your <b>Start / Mid / Shift RPM</b> ladder right above it.</li>
+            <li><b>How It Works:</b> Sweeps bright <b>Green → Amber → Red</b> as RPM climbs, then strobes <b>Red/Blue</b> at your exact Shift RPM!</li>
+          </ol>
+        </div>
+
+        <div class="choose-card choose-7in">
+          <div class="choose-head">
+            <span class="choose-badge badge-cyan">9B · HARDWARE ADD-ON (~$15)</span>
+            <h3>🛰 10Hz UART GPS Speedo &amp; Dragy 60–130 Timer</h3>
+          </div>
+          <ol class="guide-steps">
+            <li><b>Plug Into Waveshare 7" <code>#7 UART2</code>:</b> Match the 4 wires from the Beitian BN-220 GPS to the real <code>#7</code> white plug on the top-left of the 7" back: <code>VCC → 3V3</code>, <code>GND → GND</code>, <b><code>GPS TX → #7 RXD (GPIO 44)</code></b>, and <b><code>GPS RX → #7 TXD (GPIO 43)</code></b> <i>(TX crosses to RX!)</i>.</li>
+            <li><b>Flip Switch <code>#15</code> to <code>UART2</code>:</b> Slide the tiny silver switch at the bottom of the 7" board (marked <code>#15</code> in the photo above) to <b><code>UART2</code></b>. Use the lower <b><code>#5 USB</code></b> native USB-C port for PC flashing so <code>#15</code> can stay on <code>UART2</code> forever!</li>
+            <li><b>Mount the Antenna:</b> Place the BN-220 ceramic square facing <b>UP</b> on top of the dash with a clear view of the windshield (not under sheet metal!).</li>
+            <li><b>Enable in Studio:</b> Open <b>Tab 3 → Pro Hardware Add-Ons</b> → check <b>Enable 10Hz UART GPS</b> (<code>RX=44, TX=43</code>) and check <b>Use GPS MPH When Holley VSS = 0</b>.</li>
+            <li><b>Auto-Saved Drag Slips:</b> Every pass automatically logs <b>0–60, 60–130 MPH, 60 ft, 1/8-mile &amp; 1/4-mile</b> to <code>/slips.csv</code> on your microSD card AND displays them on your phone!</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="two-col-grid" style="margin-bottom:14px">
+        <div class="choose-card choose-5in">
+          <div class="choose-head">
+            <span class="choose-badge badge-green">9C · HARDWARE ADD-ON (~$6)</span>
+            <h3>🎛 Steering-Wheel / Console Physical Buttons</h3>
+          </div>
+          <ol class="guide-steps">
+            <li><b>Share Your Existing PCF8574 Board:</b> If you already installed the $6 <b>Adafruit PCF8574 #5545</b> for Turn Signals (<code>P0–P3</code>) and Holley Log (<code>P4</code>), you still have <b><code>P5</code> and <code>P6</code> completely free</b> on that exact same board!</li>
+            <li><b>Wire 2 Momentary Push-Buttons:</b>
+              <ul>
+                <li><b>Button 1 (Next Page):</b> One wire to PCF8574 <b><code>P5</code></b> (Pin <code>105</code>), other wire to <b>Chassis Ground</b>.</li>
+                <li><b>Button 2 (Log / Reset):</b> One wire to PCF8574 <b><code>P6</code></b> (Pin <code>106</code>), other wire to <b>Chassis Ground</b>.</li>
+              </ul>
+            </li>
+            <li><b>Enable in Studio:</b> Open <b>Tab 3 → Pro Hardware Add-Ons</b> → check <b>Enable Physical Dash Buttons</b> (default <code>Page=105</code>, <code>Log/Reset=106</code>).</li>
+            <li><b>Hands-On-The-Wheel Controls:</b> Tap Button 1 to flip between your Street, Black Box, and Drag Tree pages at 120 MPH. Tap Button 2 to start/stop logging — <b>hold Button 2 for 1.5 seconds</b> to reset Black Box peaks &amp; re-arm your Drag Timer!</li>
+          </ol>
+        </div>
+
+        <div class="choose-card choose-7in">
+          <div class="choose-head">
+            <span class="choose-badge badge-cyan">9D · ZERO WIRING (BUILT INTO WI-FI!)</span>
+            <h3>📈 Phone Datalog Graph, Black Box &amp; Drag Slips</h3>
+          </div>
+          <ol class="guide-steps">
+            <li><b>Zero Extra Parts or Internet Needed:</b> Every firmware you compile now includes an upgraded offline web app inside your ESP32 at <b><code>http://192.168.4.1</code></b>.</li>
+            <li><b>Connect After a Pull:</b> Pull off the track or cruise strip, connect your iPhone or Android to Wi-Fi <b><code>TermX-Wagon</code></b> (password <code>holley1234</code>), and open <b><code>http://192.168.4.1</code></b>.</li>
+            <li><b>Review Your Live Run Graph:</b> Section <b>2B</b> plots the last 30 seconds of your run right on your phone — <b>RPM (Red)</b>, <b>Boost PSI (Cyan)</b>, <b>Wideband AFR (Green)</b>, and <b>Oil PSI (Amber)</b> — so you can spot a lean spike or oil-pressure drop immediately!</li>
+            <li><b>Check Peaks &amp; Slips:</b> Section <b>2C</b> lists your <b>Black Box Peak Recall</b> and your last 8 <b>0–60 / 60–130 / 1/8 / 1/4-mile</b> passes side-by-side.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="two-col-grid">
+        <div class="choose-card choose-5in">
+          <div class="choose-head">
+            <span class="choose-badge badge-green">9E · ZERO WIRING (SOFTWARE FEATURE!)</span>
+            <h3>📦 Holley Black Box Peak Recall &amp; Tuner Health</h3>
+          </div>
+          <ol class="guide-steps">
+            <li><b>Load the Full Screen or Drop the Widget Anywhere:</b> Click <b>🎨 Dash Designs → Holley Black Box Peak Recall &amp; Tuner Health</b>, OR drop the <b>📦 Black Box</b> widget onto any custom page from Tab 1's palette!</li>
+            <li><b>Smart Engine-Saver Tracking:</b> Unlike basic max-value recall, Black Box uses smart Holley gates so idle/decel never pollutes your numbers:
+              <ul>
+                <li><b>Leanest AFR @ Boost:</b> Only records peak AFR while Boost is <b>&gt; 4 PSI</b> (turns <b>RED</b> if &gt; 12.4 AFR!).</li>
+                <li><b>Lowest Hot Oil PSI:</b> Only records minimum Oil PSI while engine is running (<b>&gt; 650 RPM</b>) and warmed up (<b>&gt; 140°F</b>).</li>
+                <li>Also tracks <b>Max RPM</b>, <b>Max Boost</b>, <b>Max Coolant</b>, <b>Max IAT</b>, <b>Max Trans Temp</b>, and <b>Best 60–130 MPH</b>.</li>
+              </ul>
+            </li>
+            <li><b>Clear Between Passes:</b> Tap the on-screen <b>RESET PEAKS</b> button, tap <b>PEAK</b> on the bottom bar, or hold Steering Button 2 for 1.5s.</li>
+          </ol>
+        </div>
+
+        <div class="choose-card choose-7in">
+          <div class="choose-head">
+            <span class="choose-badge badge-cyan">9F · ZERO EXTRA WIRING (USES HOLLEY CAN!)</span>
+            <h3>🎄 Drag-Strip Christmas Tree, Transbrake &amp; 60–130</h3>
+          </div>
+          <ol class="guide-steps">
+            <li><b>Load It Instantly:</b> Click <b>🎨 Dash Designs → Drag-Strip Christmas Tree &amp; 60-130 Timer</b> (includes <b>Page 1: DRAG TREE</b> + <b>Page 2: BLACK BOX</b>!).</li>
+            <li><b>Auto-Armed by Holley Transbrake CAN:</b> Whenever Holley Terminator X Max broadcasts <b>Transbrake Active</b> (<code>0x1E221000</code>), the dash automatically arms your <b>Dragy Slip</b>, shows <b>ON BRAKE</b> + your live <b>Launch Boost</b> bar, and starts timing the exact millisecond you release the button (or cross 2.5 MPH at &gt;40% TPS)!</li>
+            <li><b>Auto-Starts SD Datalogging:</b> With <b>Auto-Start SD Log on WOT Launch</b> checked in Tab 3, releasing the transbrake automatically triggers a 20Hz CSV log on your microSD card.</li>
+            <li><b>Test It Right Now in Studio:</b> Load the Drag Tree layout on Tab 1 and click the orange <b>🎄 Drop Tree!</b> button in the simulator bar (or tap the on-screen <b>TRANS BRK</b> missile switch) to watch the Pro Tree bulbs drop and time a full WOT pass!</li>
+          </ol>
+        </div>
       </div>
     </div>
 
@@ -2417,6 +2688,6 @@
   <script src="/static/holley_sim.js?v=6"></script>
   <script src="/static/engine_audio.js?v=5"></script>
   <script src="/static/dash_renderer.js?v=17"></script>
-  <script src="/static/app.js?v=21"></script>
+  <script src="/static/app.js?v=22"></script>
 </body>
 </html>
