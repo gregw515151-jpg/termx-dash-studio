@@ -1064,6 +1064,8 @@ function bindCanvasPointer() {
       } else if (pt.x > state.project.width - 75) {
         state.sim.resetPeaks();
         showToast("Peaks & Drag Slip Reset");
+      } else if (pt.x > state.project.width - 150) {
+        toggleSimDatalog(true);
       }
       return;
     }
@@ -1176,12 +1178,13 @@ function bindCanvasPointer() {
           state.sim.resetPeaks();
           showToast("Peaks & 0-60 Timer Reset!");
         } else if (b.btn_action === "sd_log") {
-          b.btn_active = !b.btn_active;
-          showToast(b.btn_active ? "SD Card Datalogging STARTED" : "SD Card Datalogging STOPPED");
-        } else if (b.btn_action === "holley_log") {
-          b.btn_active = !b.btn_active;
+          toggleSimDatalog(false);
+          b.btn_active = simLogger.recording;
           syncInspector();
-          showToast(b.btn_active ? "HOLLEY ECU LOG: RECORDING (Ground Trigger ON + SD Log!)" : "HOLLEY ECU LOG: STOPPED");
+        } else if (b.btn_action === "holley_log") {
+          toggleSimDatalog(true);
+          b.btn_active = simLogger.recording;
+          syncInspector();
         } else {
           b.btn_active = !b.btn_active;
           if (/trans/i.test(b.label || "")) {
@@ -1757,9 +1760,374 @@ function animationLoop(now) {
       });
     }
     updateCanMapLive(now);
+    stepSimDatalogger(now);
   }
   requestAnimationFrame(animationLoop);
 }
+
+/* ==================== LIVE 20Hz DATALOGGER & PHONE PORTAL (192.168.4.1) TEST SIMULATOR ==================== */
+const simLogger = {
+  recording: false,
+  holleyRelayOn: false,
+  startMs: 0,
+  lastCsvMs: 0,
+  lastRingMs: 0,
+  lastUiMs: 0,
+  csvHeader: "ms,rpm,boost_psi,afr1,afr_tgt,oil_psi,fuel_psi,clt,iat,trans_f,timing,knock,tps,vss,gear,batt",
+  csvRows: [],
+  ring: [],        // 4Hz rolling 160-sample buffer (last 40s) for phone graph
+  slips: [],       // Recorded completed drag passes
+  lastSlipSig: "",
+  hoverIdx: -1,
+};
+
+function toggleSimDatalog(withHolleyRelay = true) {
+  simLogger.recording = !simLogger.recording;
+  simLogger.holleyRelayOn = simLogger.recording && withHolleyRelay;
+  if (simLogger.recording) {
+    simLogger.startMs = performance.now();
+    showToast(
+      withHolleyRelay
+        ? "🔴 LOGGING ACTIVE: ESP32 20Hz CSV + Holley Relay Ground Trigger CLOSED!"
+        : "🔴 ESP32 20Hz MicroSD Datalogging STARTED!"
+    );
+  } else {
+    showToast(`⏹ Datalog Stopped (${simLogger.csvRows.length} rows saved — open 📱 Phone Log Test to inspect or download .CSV!)`);
+  }
+  syncSimLogButtons();
+}
+
+function syncSimLogButtons() {
+  const simBtn = $("btnSimRecordLog");
+  if (simBtn) {
+    simBtn.textContent = simLogger.recording ? `⏹ Stop Log (${simLogger.csvRows.length})` : "🔴 Record Log";
+    simBtn.style.background = simLogger.recording ? "#dc2626" : "#3f1116";
+    simBtn.style.color = "#ffffff";
+  }
+  const plRec = $("plBtnRec");
+  if (plRec) {
+    plRec.textContent = simLogger.recording ? "⏹ Stop Recording Log" : "🔴 Start 20Hz SD + Holley Log";
+    plRec.classList.toggle("recording", simLogger.recording);
+  }
+  const pill = $("plRecPill");
+  if (pill) {
+    pill.textContent = simLogger.recording ? "● REC 20Hz" : "STANDBY";
+    pill.classList.toggle("recording", simLogger.recording);
+  }
+  const rBadge = $("plRelayBadge");
+  if (rBadge) {
+    rBadge.textContent = simLogger.holleyRelayOn ? "CLOSED → LOGGING .DL!" : "OPEN (IDLE)";
+    rBadge.classList.toggle("active", simLogger.holleyRelayOn);
+  }
+  const coil = $("plRelayCoil");
+  const coilTxt = $("plRelayCoilTxt");
+  const hIn = $("plHolleyIn");
+  const hInTxt = $("plHolleyInTxt");
+  if (coil) coil.classList.toggle("active", simLogger.holleyRelayOn);
+  if (coilTxt) coilTxt.textContent = simLogger.holleyRelayOn ? "ENERGIZED (ON)" : "COIL OFF";
+  if (hIn) hIn.classList.toggle("active", simLogger.holleyRelayOn);
+  if (hInTxt) hInTxt.textContent = simLogger.holleyRelayOn ? "GROUNDED → REC .DL" : "FLOATING";
+}
+
+function renderPhoneLogPages() {
+  const row = $("plPagesRow");
+  if (!row || !state.project) return;
+  row.innerHTML =
+    (state.project.pages || [])
+      .map(
+        (p, i) =>
+          `<button type="button" class="btn-mini ${i === state.pageIdx ? "active-sig" : ""}" data-plpage="${i}">${i + 1}. ${p.name}</button>`
+      )
+      .join("") +
+    `<button type="button" class="btn-mini" id="plRemoteNight">${state.nightMode ? "☀️ Day Mode" : "🌙 Night Mode"}</button>`;
+  row.querySelectorAll("[data-plpage]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.pageIdx = Number(btn.dataset.plpage);
+      renderPageList();
+      syncInspector();
+      renderPhoneLogPages();
+      showToast(`Phone Remote switched dash to: ${state.project.pages[state.pageIdx].name}`);
+    });
+  });
+  const ng = $("plRemoteNight");
+  if (ng) {
+    ng.addEventListener("click", () => {
+      $("btnNightMode").click();
+      renderPhoneLogPages();
+    });
+  }
+}
+
+function drawPhoneLogGraph() {
+  const cv = $("plGraphCanvas");
+  if (!cv) return;
+  const ctx = cv.getContext("2d");
+  const W = cv.width;
+  const H = cv.height;
+  ctx.fillStyle = "#05080f";
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle horizontal gridlines
+  ctx.strokeStyle = "#162033";
+  ctx.lineWidth = 1;
+  for (let i = 1; i < 4; i++) {
+    ctx.beginPath();
+    ctx.moveTo(0, (H * i) / 4);
+    ctx.lineTo(W, (H * i) / 4);
+    ctx.stroke();
+  }
+
+  const samples = simLogger.ring;
+  if (samples.length < 2) {
+    ctx.fillStyle = "#64748b";
+    ctx.font = "700 13px Inter, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("Collecting live Holley telemetry...", W / 2, H / 2);
+    return;
+  }
+
+  const drawTrace = (getter, minV, maxV, col) => {
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    samples.forEach((s, i) => {
+      const x = (i / (samples.length - 1)) * (W - 12) + 6;
+      const pct = Math.max(0, Math.min(1, (getter(s) - minV) / (maxV - minV)));
+      const y = H - 10 - pct * (H - 20);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  };
+
+  drawTrace((s) => s.rpm, 0, 7500, "#ef4444");
+  drawTrace((s) => s.boost, -15, 28, "#38bdf8");
+  drawTrace((s) => s.afr, 10.0, 16.5, "#22c55e");
+  drawTrace((s) => s.oil, 0, 90, "#f59e0b");
+
+  // Interactive hover crosshair!
+  const hi = simLogger.hoverIdx;
+  if (hi >= 0 && hi < samples.length) {
+    const s = samples[hi];
+    const hx = (hi / (samples.length - 1)) * (W - 12) + 6;
+    ctx.strokeStyle = "rgba(248, 250, 252, 0.55)";
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.moveTo(hx, 0);
+    ctx.lineTo(hx, H);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    const rd = $("plGraphReadout");
+    if (rd) {
+      rd.innerHTML = `<b>${s.rpm.toFixed(0)}</b> RPM · <b style="color:#38bdf8">${s.boost.toFixed(1)}</b> PSI · <b style="color:#4ade80">${s.afr.toFixed(2)}</b> AFR · <b style="color:#fbbf24">${s.oil.toFixed(0)}</b> Oil · <b>${s.vss.toFixed(0)}</b> MPH`;
+    }
+  }
+}
+
+function stepSimDatalogger(now) {
+  const v = state.sim?.values;
+  if (!v) return;
+
+  // 1) Always feed 4Hz rolling phone graph ring buffer (just like ESP32 RAM ring buffer!)
+  if (now - simLogger.lastRingMs >= 200) {
+    simLogger.lastRingMs = now;
+    simLogger.ring.push({
+      t: now,
+      rpm: v.rpm || 0,
+      boost: v.boost_psi || 0,
+      afr: v.afr1 || 14.2,
+      oil: v.oil_psi || 0,
+      vss: v.vss || 0,
+    });
+    if (simLogger.ring.length > 160) simLogger.ring.shift();
+  }
+
+  // 2) Capture completed drag slips into leaderboard
+  const dr = state.sim.drag;
+  if (dr && (dr.t0_60 || dr.tEighth || dr.tQuarter)) {
+    const sig = `${(dr.t0_60 || 0).toFixed(2)}_${(dr.t60_130 || 0).toFixed(2)}_${(dr.tQuarter || 0).toFixed(2)}`;
+    if (sig !== simLogger.lastSlipSig && (dr.tQuarter || (dr.status === "DONE" && dr.t0_60))) {
+      simLogger.lastSlipSig = sig;
+      simLogger.slips.push({
+        z60: dr.t0_60,
+        s60130: dr.t60_130,
+        s60ft: dr.t60,
+        e8: dr.tEighth,
+        m8: dr.mphEighth,
+        q4: dr.tQuarter,
+        mq: dr.mphQuarter,
+      });
+      if (simLogger.slips.length > 8) simLogger.slips.shift();
+    }
+  }
+
+  // 3) If recording, write real 20Hz CSV rows (every 50ms) matching firmware_generator.py exact columns!
+  if (simLogger.recording && now - simLogger.lastCsvMs >= 50) {
+    simLogger.lastCsvMs = now;
+    const ms = Math.round(now - simLogger.startMs);
+    const row = [
+      ms,
+      (v.rpm || 0).toFixed(0),
+      (v.boost_psi || 0).toFixed(2),
+      (v.afr1 || 0).toFixed(2),
+      (v.afr_target || 0).toFixed(2),
+      (v.oil_psi || 0).toFixed(1),
+      (v.fuel_psi || 0).toFixed(1),
+      (v.clt || 0).toFixed(1),
+      (v.iat || 0).toFixed(1),
+      (v.trans_temp || 0).toFixed(1),
+      (v.timing || 0).toFixed(1),
+      (v.knock_ret || 0).toFixed(1),
+      (v.tps || 0).toFixed(1),
+      (v.vss || 0).toFixed(1),
+      (v.gear || 0).toFixed(0),
+      (v.batt || 0).toFixed(2),
+    ].join(",");
+    simLogger.csvRows.push(row);
+    if (simLogger.csvRows.length > 6000) simLogger.csvRows.shift(); // Cap ~5 min RAM
+  }
+
+  // 4) Update live UI counters & modal at ~5Hz
+  if (now - simLogger.lastUiMs >= 200) {
+    simLogger.lastUiMs = now;
+    if (simLogger.recording && $("btnSimRecordLog")) {
+      $("btnSimRecordLog").textContent = `⏹ Stop Log (${simLogger.csvRows.length})`;
+    }
+    const modal = $("phoneLogModal");
+    if (modal && !modal.classList.contains("hidden")) {
+      drawPhoneLogGraph();
+      const bb = state.sim.blackbox || {};
+      const pkEl = $("plPeaksGrid");
+      if (pkEl) {
+        const leanBad = (bb.leanestBoostAfr || 0) > 12.4;
+        const oilBad = bb.minHotOil < 25 && bb.minHotOil > 0;
+        pkEl.innerHTML =
+          `<div class="pl-peak-tile"><div class="lbl">MAX RPM</div><div class="val" style="color:#f97316">${(bb.maxRpm || 0).toFixed(0)}</div></div>` +
+          `<div class="pl-peak-tile"><div class="lbl">PEAK BOOST</div><div class="val" style="color:#38bdf8">${(bb.maxBoost || 0).toFixed(1)} PSI</div></div>` +
+          `<div class="pl-peak-tile"><div class="lbl">LEANEST @ BST</div><div class="val" style="color:${leanBad ? "#ef4444" : "#4ade80"}">${bb.leanestBoostAfr > 0 ? bb.leanestBoostAfr.toFixed(2) : "--"}</div></div>` +
+          `<div class="pl-peak-tile"><div class="lbl">MIN HOT OIL</div><div class="val" style="color:${oilBad ? "#ef4444" : "#fbbf24"}">${bb.minHotOil < 900 ? bb.minHotOil.toFixed(0) + " PSI" : "--"}</div></div>` +
+          `<div class="pl-peak-tile"><div class="lbl">MAX COOLANT</div><div class="val" style="color:#a78bfa">${(bb.maxClt || 0).toFixed(0)} °F</div></div>` +
+          `<div class="pl-peak-tile"><div class="lbl">MAX IAT / TRN</div><div class="val" style="color:#fb923c">${(bb.maxIat || 0).toFixed(0)} / ${(bb.maxTrans || 0).toFixed(0)}°</div></div>`;
+      }
+      const slEl = $("plSlipsList");
+      if (slEl) {
+        const liveRunning = dr && (dr.status === "RUNNING" || dr.t0_60 || dr.tEighth);
+        const rowsHtml = [];
+        if (liveRunning) {
+          rowsHtml.push(
+            `<div class="pl-slip-row" style="border-color:#22c55e"><b style="color:#4ade80">LIVE PASS (${dr.status}):</b> 0-60: <b>${dr.t0_60 ? dr.t0_60.toFixed(2) + "s" : "--"}</b> · 60-130: <b>${dr.t60_130 ? dr.t60_130.toFixed(2) + "s" : "--"}</b> · 60ft: <b>${dr.t60 ? dr.t60.toFixed(2) + "s" : "--"}</b> · 1/8: <b>${dr.tEighth ? dr.tEighth.toFixed(2) + "s@" + (dr.mphEighth || 0).toFixed(0) : "--"}</b> · 1/4: <b>${dr.tQuarter ? dr.tQuarter.toFixed(2) + "s@" + (dr.mphQuarter || 0).toFixed(0) : "--"}</b></div>`
+          );
+        }
+        simLogger.slips
+          .slice()
+          .reverse()
+          .slice(0, 4)
+          .forEach((r, idx) => {
+            rowsHtml.push(
+              `<div class="pl-slip-row"><b>Run #${simLogger.slips.length - idx}:</b> 0-60: <b>${r.z60 ? r.z60.toFixed(2) + "s" : "--"}</b> · 60-130: <b>${r.s60130 ? r.s60130.toFixed(2) + "s" : "--"}</b> · 1/8: <b>${r.e8 ? r.e8.toFixed(2) + "s@" + (r.m8 || 0).toFixed(0) : "--"}</b> · 1/4: <b>${r.q4 ? r.q4.toFixed(2) + "s@" + (r.mq || 0).toFixed(0) : "--"}</b></div>`
+            );
+          });
+        if (rowsHtml.length) slEl.innerHTML = rowsHtml.join("");
+      }
+      if ($("plRowCount")) $("plRowCount").textContent = String(simLogger.csvRows.length);
+      const stream = $("plCsvStream");
+      if (stream && simLogger.csvRows.length) {
+        const tail = simLogger.csvRows.slice(-14).join("\n");
+        stream.textContent = simLogger.csvHeader + "\n" + tail;
+        stream.scrollTop = stream.scrollHeight;
+        const kb = ((simLogger.csvHeader.length + simLogger.csvRows.length * 76) / 1024).toFixed(1);
+        if ($("plCsvMeta")) $("plCsvMeta").textContent = `/termx_sim.csv · ${simLogger.csvRows.length} rows (${kb} KB)`;
+      }
+    }
+  }
+}
+
+function initPhoneLogSimulator() {
+  const openModal = () => {
+    const modal = $("phoneLogModal");
+    if (!modal) return;
+    modal.classList.remove("hidden");
+    syncSimLogButtons();
+    renderPhoneLogPages();
+    drawPhoneLogGraph();
+  };
+  if ($("btnOpenPhoneLog")) $("btnOpenPhoneLog").addEventListener("click", openModal);
+  if ($("btnTopPhoneLog")) $("btnTopPhoneLog").addEventListener("click", openModal);
+  if ($("btnClosePhoneLog")) $("btnClosePhoneLog").addEventListener("click", () => $("phoneLogModal").classList.add("hidden"));
+  if ($("phoneLogModal")) {
+    $("phoneLogModal").addEventListener("click", (e) => {
+      if (e.target.id === "phoneLogModal") $("phoneLogModal").classList.add("hidden");
+    });
+  }
+  if ($("btnSimRecordLog")) $("btnSimRecordLog").addEventListener("click", () => toggleSimDatalog(true));
+  if ($("plBtnRec")) $("plBtnRec").addEventListener("click", () => toggleSimDatalog(true));
+  if ($("plBtnWot")) {
+    $("plBtnWot").addEventListener("click", () => {
+      if (!simLogger.recording) toggleSimDatalog(true);
+      state.sim.triggerTree("pro");
+      document.querySelectorAll(".sim-mode-btn").forEach((b) => b.classList.toggle("active", b.dataset.sim === "drag"));
+      showToast("🏁 WOT Pull + 20Hz Log Started! Watch RPM, Boost, AFR & 0-60/60-130 live!");
+    });
+  }
+  if ($("plBtnLean")) {
+    $("plBtnLean").addEventListener("click", () => {
+      state.sim.triggerFault("lean", 3500);
+      showToast("⚠️ Injected LEAN AFR Spike Under Boost — Watch Graph & Black Box Turn RED!");
+    });
+  }
+  if ($("plBtnReset")) {
+    $("plBtnReset").addEventListener("click", () => {
+      state.sim.resetPeaks();
+      simLogger.csvRows = [];
+      simLogger.slips = [];
+      simLogger.lastSlipSig = "";
+      if ($("plCsvStream")) $("plCsvStream").textContent = simLogger.csvHeader + "\n(Cleared — click Start 20Hz Log or Run WOT Pull!)";
+      if ($("plCsvMeta")) $("plCsvMeta").textContent = "/termx_sim.csv · 0 rows (0.0 KB)";
+      if ($("plSlipsList")) $("plSlipsList").innerHTML = "Cleared — click <b>🏁 Run WOT Pull + Tree!</b> to record a fresh pass!";
+      syncSimLogButtons();
+      showToast("Reset Peaks, Drag Slips & CSV Buffer!");
+    });
+  }
+  if ($("plBtnDownloadCsv")) {
+    $("plBtnDownloadCsv").addEventListener("click", () => {
+      // If user hasn't recorded yet, snapshot the rolling ring buffer so download always works!
+      let rows = simLogger.csvRows;
+      if (!rows.length && simLogger.ring.length) {
+        const t0 = simLogger.ring[0].t;
+        rows = simLogger.ring.map((s) =>
+          `${Math.round(s.t - t0)},${s.rpm.toFixed(0)},${s.boost.toFixed(2)},${s.afr.toFixed(2)},12.40,${s.oil.toFixed(1)},62.0,190.0,118.0,178.0,22.0,0.0,50.0,${s.vss.toFixed(1)},3,14.20`
+        );
+      }
+      const csv = simLogger.csvHeader + "\n" + rows.join("\n") + "\n";
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `termx_holley_datalog_${Date.now()}.csv`;
+      a.click();
+      showToast(`Downloaded real ESP32 format CSV (${rows.length} rows)! Open in Excel or MegaLogViewer!`);
+    });
+  }
+  const cv = $("plGraphCanvas");
+  if (cv) {
+    const updateHover = (clientX) => {
+      const rect = cv.getBoundingClientRect();
+      const frac = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+      simLogger.hoverIdx = Math.round(frac * Math.max(0, simLogger.ring.length - 1));
+      drawPhoneLogGraph();
+    };
+    cv.addEventListener("mousemove", (e) => updateHover(e.clientX));
+    cv.addEventListener("mouseleave", () => {
+      simLogger.hoverIdx = -1;
+      if ($("plGraphReadout")) $("plGraphReadout").textContent = "Hover graph to inspect exact RPM / Boost / AFR / Oil";
+    });
+    cv.addEventListener("touchmove", (e) => {
+      if (e.touches[0]) updateHover(e.touches[0].clientX);
+    }, { passive: true });
+  }
+}
+
+initPhoneLogSimulator();
 
 function initWelcomeSplash() {
   const overlay = $("welcomeOverlay");

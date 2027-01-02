@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Pacifico&family=Permanent+Marker&family=Russo+One&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=15" />
+  <link rel="stylesheet" href="/static/styles.css?v=16" />
 </head>
 <body>
   <!-- WELCOME USA · 1989 TURBO CAMARO STARTUP SPLASH -->
@@ -48,6 +48,7 @@
       <button id="btnKeySweep" class="btn btn-secondary" title="Play Key-On Needle Sweep & Lamp Test">⚡ Sweep</button>
       <button id="btnNightMode" class="btn btn-secondary" title="Toggle Headlights-On Night Auto-Dimmer">🌙 Night</button>
       <button id="btnPreviewBoot" class="btn btn-secondary" title="Play Custom Boot Video/Image on Dash">▶ Boot</button>
+      <button id="btnTopPhoneLog" class="btn btn-secondary" style="border-color:#38bdf8;color:#7dd3fc" title="Live Test: ESP32 Datalogger + Phone Graph Viewer (192.168.4.1)">📱 Test Log</button>
       <button id="btnSave" class="btn btn-secondary">Save</button>
       <button id="btnDownloadZip" class="btn btn-secondary">ZIP</button>
       <button id="btnQuickFlash" class="btn btn-primary">Flash ESP32</button>
@@ -238,6 +239,8 @@
             <button id="btnSimRight" class="btn-mini">Blink R ▶</button>
             <button id="btnResetPeaks" class="btn-mini">Reset Peaks</button>
             <button id="btnDropTree" class="btn-mini" style="background:linear-gradient(135deg,#92400e,#b45309);border-color:#f59e0b;color:#fff" title="Stage & Drop the NHRA Pro Christmas Tree for a live Drag Launch!">🎄 Drop Tree!</button>
+            <button id="btnSimRecordLog" class="btn-mini" style="background:#3f1116;border-color:#ef4444;color:#fecaca" title="Start/Stop Live 20Hz CSV Datalog Recording + Holley Relay Trigger">🔴 Record Log</button>
+            <button id="btnOpenPhoneLog" class="btn-mini" style="background:linear-gradient(135deg,#075985,#0284c7);border-color:#38bdf8;color:#fff" title="Open Live Interactive 192.168.4.1 Phone Portal & Datalog Graph Test!">📱 Phone Log Test</button>
             <button id="btnTriggerFuel" class="btn-mini btn-warn-mini">Low Fuel</button>
             <button id="btnTriggerOil" class="btn-mini btn-danger-mini">Low Oil</button>
             <button id="btnTriggerLean" class="btn-mini btn-danger-mini">Lean</button>
@@ -2683,11 +2686,121 @@
     </div>
   </div>
 
+  <!-- LIVE PHONE PORTAL (192.168.4.1) & 20Hz DATALOGGER TEST SIMULATOR MODAL -->
+  <div id="phoneLogModal" class="modal-backdrop hidden">
+    <div class="modal-box phone-log-modal-box">
+      <div class="section-header" style="margin-bottom:10px;flex-wrap:wrap;gap:8px">
+        <div>
+          <h2 style="margin:0;font-size:17px">📱 Live Datalogger &amp; Phone Portal Test <span style="color:#38bdf8;font-size:13px;font-weight:700">· http://192.168.4.1 (TermX-Wagon Wi-Fi)</span></h2>
+          <div class="muted-sm">Interactive live preview of what your ESP32 records to microSD, sends to your Holley ECU log trigger, and graphs right on your phone!</div>
+        </div>
+        <button id="btnClosePhoneLog" class="btn-mini btn-danger-mini">Close ✕</button>
+      </div>
+
+      <!-- ONE-CLICK LIVE TEST ACTION BAR -->
+      <div class="pl-action-bar">
+        <button id="plBtnRec" type="button" class="btn btn-sm pl-btn-rec">🔴 Start 20Hz SD + Holley Log</button>
+        <button id="plBtnWot" type="button" class="btn btn-sm" style="background:#92400e;border:1px solid #f59e0b;color:#fff">🏁 Run WOT Pull + Tree!</button>
+        <button id="plBtnLean" type="button" class="btn btn-sm btn-danger-mini" style="padding:6px 12px">⚠️ Inject Lean Spike</button>
+        <button id="plBtnReset" type="button" class="btn btn-secondary btn-sm">↺ Reset Peaks / Log</button>
+        <button id="plBtnDownloadCsv" type="button" class="btn btn-sm" style="background:#065f46;border:1px solid #22c55e;color:#fff;margin-left:auto">⬇ Download Real .CSV (<span id="plRowCount">0</span> rows)</button>
+      </div>
+
+      <div class="pl-grid">
+        <!-- LEFT COLUMN: SIMULATED IPHONE / ANDROID PORTAL (http://192.168.4.1) -->
+        <div class="pl-phone-frame">
+          <div class="pl-phone-notch">
+            <span>📶 TermX-Wagon</span>
+            <span class="mono" style="color:#7dd3fc">http://192.168.4.1</span>
+            <span id="plRecPill" class="pl-rec-pill">STANDBY</span>
+          </div>
+
+          <!-- LIVE INTERACTIVE RUN GRAPH -->
+          <div class="pl-card">
+            <div class="pl-card-head">
+              <b>2B. Live Phone Datalog Graph (Hover / Drag to Inspect!)</b>
+              <span id="plGraphReadout" class="mono" style="font-size:11px;color:#7dd3fc">Hover graph to inspect exact RPM / Boost / AFR / Oil</span>
+            </div>
+            <canvas id="plGraphCanvas" width="640" height="210" class="pl-graph-canvas"></canvas>
+            <div class="pl-legend">
+              <span style="color:#ef4444">■ RPM</span>
+              <span style="color:#38bdf8">■ BOOST PSI</span>
+              <span style="color:#22c55e">■ WIDEBAND AFR</span>
+              <span style="color:#f59e0b">■ OIL PSI</span>
+              <span class="muted-sm" style="margin-left:auto">4Hz Live Ring Buffer (Last 35s)</span>
+            </div>
+          </div>
+
+          <!-- LIVE BLACK BOX PEAK RECALL -->
+          <div class="pl-card">
+            <div class="pl-card-head">
+              <b>2C. Black Box Peak Recall (Live Engine-Saver)</b>
+              <span class="muted-sm">Auto-flags Lean &gt; 12.4 @ Boost &amp; Low Hot Oil</span>
+            </div>
+            <div id="plPeaksGrid" class="pl-peaks-grid"></div>
+          </div>
+
+          <!-- LIVE DRAG SLIP LEADERBOARD -->
+          <div class="pl-card">
+            <div class="pl-card-head">
+              <b>🏁 Drag Slip Leaderboard (0-60 · 60-130 · 60ft · 1/8 · 1/4)</b>
+              <span class="muted-sm">Saved to /slips.csv on SD</span>
+            </div>
+            <div id="plSlipsList" class="pl-slips-list">Click <b>🏁 Run WOT Pull + Tree!</b> above to record a live 0-60 / 60-130 / 1/4-mile pass!</div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: DUAL-LOG MONITOR (HOLLEY RELAY TRIGGER + REAL 20Hz MICROSD CSV STREAM) -->
+        <div class="pl-side-col">
+          <!-- HOLLEY TERMINATOR X MAX RELAY TRIGGER STATUS -->
+          <div class="pl-card">
+            <div class="pl-card-head">
+              <b>⚡ Path 1: Holley ECU Internal <code>.dl</code> Trigger</b>
+              <span id="plRelayBadge" class="pl-relay-badge">OPEN (IDLE)</span>
+            </div>
+            <div class="muted-sm" style="margin-bottom:8px">
+              When you tap <b>HOLLEY LOG</b> (or <b>Record Log</b>), ESP32 closes <b>PCF8574 P4 → Mini Relay COM/NO</b> to ground Holley's spare Input pin — triggering a genuine <b>Holley <code>.dl</code> datalog</b> on your ECU's SD card!
+            </div>
+            <div class="pl-relay-visual" id="plRelayVisual">
+              <div class="pl-relay-node">PCF8574 P4<br/><small>(Pin 104)</small></div>
+              <div class="pl-relay-wire">──▶</div>
+              <div class="pl-relay-node" id="plRelayCoil">3.3V Mini Relay<br/><small id="plRelayCoilTxt">COIL OFF</small></div>
+              <div class="pl-relay-wire">──▶</div>
+              <div class="pl-relay-node" id="plHolleyIn">Holley Input #3<br/><small id="plHolleyInTxt">FLOATING</small></div>
+            </div>
+          </div>
+
+          <!-- REAL MICROSD 20Hz CSV STREAM -->
+          <div class="pl-card" style="flex:1;display:flex;flex-direction:column">
+            <div class="pl-card-head">
+              <b>💾 Path 2: ESP32 MicroSD 20Hz CSV Stream</b>
+              <span id="plCsvMeta" class="mono muted-sm">/termx_sim.csv · 0.0 KB</span>
+            </div>
+            <div class="muted-sm" style="margin-bottom:6px">
+              Exact comma-separated rows written at 20Hz to your ESP32's microSD card (opens directly in Excel, Google Sheets, or MegaLogViewer!):
+            </div>
+            <pre id="plCsvStream" class="pl-csv-stream">ms,rpm,boost_psi,afr1,afr_tgt,oil_psi,fuel_psi,clt,iat,trans_f,timing,knock,tps,vss,gear,batt
+(Click "🔴 Start 20Hz SD + Holley Log" or "🏁 Run WOT Pull!" to record live rows...)</pre>
+          </div>
+
+          <!-- PHONE REMOTE DASH CONTROLS -->
+          <div class="pl-card">
+            <div class="pl-card-head">
+              <b>🎛 Phone Remote Dash Control (Live!)</b>
+              <span class="muted-sm">Controls the dash behind this window</span>
+            </div>
+            <div id="plPagesRow" class="pl-remote-row"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden"></div>
 
   <script src="/static/holley_sim.js?v=6"></script>
   <script src="/static/engine_audio.js?v=5"></script>
   <script src="/static/dash_renderer.js?v=17"></script>
-  <script src="/static/app.js?v=22"></script>
+  <script src="/static/app.js?v=23"></script>
 </body>
 </html>
